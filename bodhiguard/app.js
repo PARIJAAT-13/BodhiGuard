@@ -450,6 +450,9 @@
   const elPinnedReflectCard = $("pinned-reflect-card");
   const elPinnedReflectTs = $("pinned-reflect-ts");
   const elPinnedReflectText = $("pinned-reflect-text");
+  const elLiveProofStrip = $("live-proof-strip");
+  const elLiveProofBadge = $("live-proof-badge");
+  const elLiveProofMetrics = $("live-proof-metrics");
 
   const elEvidenceToggle = $("evidence-toggle");
   const elEvidenceToggleLabel = $("evidence-toggle-label");
@@ -531,12 +534,16 @@
       state.bankItems = Array.isArray(data.items) ? data.items : [];
       if (data.live_ready) {
         state.liveBackend = true;
+        state.bankMemoryCount = typeof data.memory_count === "number" ? data.memory_count : 0;
         elEngineTag.textContent = "LIVE API";
         elEngineTag.title = "Connected live to Groq (qwen/qwen3.8-27b) + Hindsight Cloud";
         elEngineTag.classList.add("live");
       } else {
-        elEngineTag.textContent = "SIM MODE";
-        elEngineTag.title = "Add HINDSIGHT_API_KEY and GROQ_API_KEY in .env for live API";
+        state.liveBackend = false;
+        state.bankMemoryCount = currentScenario().evidence.length;
+        elEngineTag.textContent = "DEMO SIM";
+        elEngineTag.title = "Interactive Sandbox Mode (Add HINDSIGHT_API_KEY + GROQ_API_KEY in Render Environment for Live API)";
+        elEngineTag.classList.remove("live");
       }
       const bankInput = $("bank-id-input");
       if (bankInput) bankInput.value = state.bankName;
@@ -544,9 +551,26 @@
       if (sutraLbl) sutraLbl.textContent = `Synthesized Operational Rule (Bank: ${state.bankName})`;
       updateBankPill();
       renderBankMemoryList();
+      renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : currentScenario().memoriesCount);
     } catch (_) {
       state.bankMemoryCount = currentScenario().evidence.length;
       updateBankPill();
+      renderLiveProof(false, 384, currentScenario().memoriesCount);
+    }
+  }
+
+  function renderLiveProof(isLiveCall, latencyMs, recalledCount) {
+    if (!elLiveProofStrip || !elLiveProofBadge || !elLiveProofMetrics) return;
+    elLiveProofStrip.classList.toggle("verified-live", Boolean(isLiveCall));
+    if (isLiveCall) {
+      elLiveProofBadge.textContent = "● LIVE GROQ + HINDSIGHT";
+      elLiveProofMetrics.textContent = `qwen3.8-27b · ${Math.round(latencyMs)}ms · recall(): ${recalledCount} facts`;
+    } else if (state.liveBackend) {
+      elLiveProofBadge.textContent = "● LIVE API READY";
+      elLiveProofMetrics.textContent = `Click ⚡ Run Triage · bank: ${state.bankMemoryCount} mem`;
+    } else {
+      elLiveProofBadge.textContent = "● DEMO SANDBOX";
+      elLiveProofMetrics.textContent = `qwen3.8-27b · ${Math.round(latencyMs)}ms · recall(): ${recalledCount} facts`;
     }
   }
 
@@ -576,7 +600,7 @@
   }
 
   function updateBankPill() {
-    elBankPillText.textContent = `HINDSIGHT: ${state.bankName} · ${state.bankMemoryCount} MEM`;
+    elBankPillText.textContent = `BANK: ${state.bankName} · ${state.bankMemoryCount} MEM`;
   }
 
   // ------------------------------------------------------------------------
@@ -743,11 +767,13 @@
     document.body.classList.toggle("state-healed", effectiveHealthy);
     document.body.classList.toggle("mode-ghost", isGhost);
 
-    // Mode pill active tabs
+    // Mode pill active tabs + aria-selected
     document.querySelectorAll(".mode-tab").forEach((btn) => {
       btn.classList.remove("active-live", "active-ghost", "active-verified");
       const m = btn.dataset.mode;
-      if (m === state.mode) {
+      const isActive = m === state.mode;
+      btn.setAttribute("aria-selected", String(isActive));
+      if (isActive) {
         btn.classList.add(`active-${m}`);
       }
     });
@@ -1066,7 +1092,7 @@
       }
     } else {
       elExecBtn.classList.remove("executed");
-      elExecBtnLabel.textContent = "Simulate Verified Fix (Sandbox)";
+      elExecBtnLabel.textContent = "Simulate Fix (Sandbox)";
       elExecTerminal.classList.remove("visible");
       elExecTerminal.textContent = "";
       if (elCopyPostMortemBtn) {
@@ -1107,7 +1133,37 @@
 
     renderDualBrain();
     renderTopology();
+    if (!state.liveBackend) {
+      state.bankMemoryCount = SCENARIOS[dayNum].evidence.length;
+      updateBankPill();
+    }
+    renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : SCENARIOS[dayNum].memoriesCount);
     showToast(`Scrubbed cockpit to Day ${dayNum} (${SCENARIOS[dayNum].id})`, "emerald");
+  }
+
+  function resetDemoState() {
+    state.customScenario = null;
+    state.activeDay = 9;
+    state.healed = false;
+    state.mode = "live";
+    state.elapsedSeconds = SCENARIOS[9].startSeconds;
+    state.evidenceOpen = false;
+    elEvidenceToggle.classList.remove("open");
+    elEvidenceToggle.setAttribute("aria-expanded", "false");
+    elEvidenceDrawer.classList.remove("open");
+    closeNodeInspector();
+    closeAllModals();
+    document.querySelectorAll(".milestone-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.day) === 9);
+    });
+    if (!state.liveBackend) {
+      state.bankMemoryCount = SCENARIOS[9].evidence.length;
+      updateBankPill();
+    }
+    renderDualBrain();
+    renderTopology();
+    renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : SCENARIOS[9].memoriesCount);
+    showToast("↺ Demo state reset to clean Day 9 SEV-1 interception.", "emerald");
   }
 
   // ------------------------------------------------------------------------
@@ -1278,10 +1334,12 @@
           }
           if (data.hindsight) {
             const memCount = data.hindsight.memories_used_count ?? 0;
+            const hLat = data.hindsight.latency_ms || 420;
             elBodhiMemPill.textContent = `${memCount} ${memCount === 1 ? "Memory" : "Memories"} Recalled`;
             elBodhiConfPill.textContent = `${String(data.hindsight.confidence || "high").toUpperCase()} CONF`;
             elBodhiReasoning.textContent = data.hindsight.root_cause;
             elBodhiCmd.textContent = data.hindsight.recommended_command;
+            renderLiveProof(true, hLat, memCount);
             const warnings = data.hindsight.anti_pattern_warnings || [];
             if (warnings.length > 0) {
               sc.locked = true;
@@ -1329,8 +1387,10 @@
 
       // Smooth simulated dual-brain inference if offline / keys not set
       await new Promise((r) => setTimeout(r, 420));
-      elAmnesiaLatency.textContent = `${268 + Math.floor(Math.random() * 90)} ms`;
+      const simLat = 268 + Math.floor(Math.random() * 90);
+      elAmnesiaLatency.textContent = `${simLat} ms`;
       renderDualBrain();
+      renderLiveProof(false, simLat + 95, sc.memoriesCount);
       showToast(
         `Dual-Brain Triage complete · ${sc.memoriesCount} Hindsight memories recalled`,
         "emerald"
@@ -1646,7 +1706,9 @@
   // Modals & Cmd+K Tactical Command Palette
   // ------------------------------------------------------------------------
   function openModal(id) {
-    $(id).classList.add("open");
+    const el = $(id);
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
     if (id === "modal-palette") {
       const inp = $("palette-input");
       inp.value = "";
@@ -1663,11 +1725,16 @@
   }
 
   function closeModal(id) {
-    $(id).classList.remove("open");
+    const el = $(id);
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
   }
 
   function closeAllModals() {
-    document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+    document.querySelectorAll(".modal-backdrop.open").forEach((m) => {
+      m.classList.remove("open");
+      m.setAttribute("aria-hidden", "true");
+    });
   }
 
   const PALETTE_COMMANDS = [
@@ -1675,6 +1742,7 @@
     { name: "Toggle Ghost Preview (Stateless Crash)", desc: "Simulate 240/100 thundering herd", kbd: "SPACE", run: () => toggleGhostPreview() },
     { name: "Simulate Verified Fix (Sandbox)", desc: "Heal topology & freeze outage clock", kbd: "HEAL", run: () => executeVerifiedFix() },
     { name: "Copy Post-Mortem Markdown", desc: "Export incident report + reflect() rule", kbd: "COPY", run: () => copyPostMortem() },
+    { name: "Reset Demo State", desc: "Clean replay back to Day 9 SEV-1", kbd: "RESET", run: () => resetDemoState() },
     { name: "Run Hindsight reflect()", desc: "Neural consolidation & memory graph", kbd: "REFLECT", run: () => runReflect() },
     { name: "Inject Custom Production Log", desc: "Paste any stack trace live", kbd: "INJECT", run: () => openModal("modal-inject") },
     { name: "Scrub to Day 1 (INC-101 Crimson Scar)", desc: "Cold-start billing-worker v2.4", kbd: "DAY 1", run: () => selectDay(1) },
@@ -1727,6 +1795,7 @@
     // Topbar triggers
     $("btn-run-triage").addEventListener("click", () => runDualBrainTriage());
     $("btn-inject-log").addEventListener("click", () => openModal("modal-inject"));
+    $("btn-reset-demo").addEventListener("click", resetDemoState);
     $("btn-cmd-k").addEventListener("click", () => openModal("modal-palette"));
     $("bank-pill").addEventListener("click", () => {
       syncBankStatus(state.bankName);

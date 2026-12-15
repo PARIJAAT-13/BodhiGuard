@@ -50,10 +50,10 @@
 
       <button id="bank-pill" class="bank-pill" title="Switch Hindsight Bank & Inspect Stored Memories">
         <span class="bank-dot"></span>
-        <span id="bank-pill-text">HINDSIGHT: bodhiguard-prod-sre · 0 MEM</span>
+        <span id="bank-pill-text">BANK: bodhiguard-prod-sre · 3 MEM</span>
       </button>
 
-      <span id="engine-mode-tag" class="engine-mode-tag" title="Backend connection status">TELEMETRY SIM</span>
+      <span id="engine-mode-tag" class="engine-mode-tag" title="Backend connection status">DEMO SIM</span>
     </div>
 
     <!-- Center Live Ticking Outage Clock -->
@@ -73,7 +73,10 @@
         <span>Run Dual-Brain Triage</span>
       </button>
       <button id="btn-inject-log" class="hud-btn">
-        <span>+ Inject Custom Log</span>
+        <span>+ Custom Log</span>
+      </button>
+      <button id="btn-reset-demo" class="hud-btn hud-btn-icon" title="Reset Demo State (Clean 3-Stage Replay)">
+        <span>↺</span>
       </button>
       <button id="btn-cmd-k" class="hud-btn hud-btn-kbd" title="Open Tactical Command Palette (Cmd+K / Ctrl+K)">
         <span class="kbd-chip">⌘K</span>
@@ -96,7 +99,7 @@
       <div class="topology-header">
         <div class="topology-header-row">
           <div class="stage-meta">
-            <div class="stage-eyebrow" id="stage-eyebrow">LIVE TOPOLOGY · DAY 9 · INC-103</div>
+            <div class="stage-eyebrow" id="stage-eyebrow">STATELESS AMNESIA VS. ANTI-PATTERN MEMORY · DAY 9 · INC-103</div>
             <div class="stage-title">
               <span id="stage-title-text">billing-worker v2.6 → pgbouncer-prod-01</span>
               <span class="stage-env-pill" id="stage-env-pill">prod-us-east-1</span>
@@ -105,17 +108,18 @@
 
           <div class="mode-switch-wrap">
             <div class="mode-pill" role="tablist" aria-label="Topology Simulation Mode">
-              <button id="mode-live" class="mode-tab active-live" data-mode="live" role="tab">
+              <button id="mode-live" class="mode-tab active-live" data-mode="live" role="tab" aria-selected="true">
                 Live Telemetry
               </button>
-              <button id="mode-ghost" class="mode-tab" data-mode="ghost" role="tab">
+              <button id="mode-ghost" class="mode-tab" data-mode="ghost" role="tab" aria-selected="false">
                 👻 Ghost Preview
               </button>
-              <button id="mode-verified" class="mode-tab" data-mode="verified" role="tab">
+              <button id="mode-verified" class="mode-tab" data-mode="verified" role="tab" aria-selected="false">
                 🛡️ Verified Fix
               </button>
             </div>
-            <div class="mode-hint"><span class="kbd-chip">Space</span> Ghost Preview · Click node to inspect</div>
+            <div class="mode-hint desktop-hint"><span class="kbd-chip">Space</span> Ghost Preview · Click node to inspect</div>
+            <div class="mode-hint mobile-hint">Tap mode tabs or any service node to inspect</div>
           </div>
         </div>
 
@@ -341,6 +345,11 @@
           </div>
         </div>
 
+        <div id="live-proof-strip" class="live-proof-strip">
+          <span id="live-proof-badge" class="proof-dot-label">● DEMO PRESET</span>
+          <span id="live-proof-metrics" class="mono">qwen3.8-27b · 384ms · recall(): 3 facts</span>
+        </div>
+
         <p id="bodhi-reasoning" class="brain-reasoning">
           Helm drift reverted DB_POOL_SIZE to 25 on v2.6 pods, exhausting pgbouncer-prod-01 (98/100). Blocked pod restart anti-pattern; draining PgBouncer and capping worker pool to 15 restores stability without dropping active charges.
         </p>
@@ -352,11 +361,11 @@
         <div class="exec-actions-row">
           <button id="btn-exec-verified" class="btn-exec-verified">
             <span>▶</span>
-            <span id="btn-exec-verified-label">Simulate Verified Fix (Sandbox)</span>
+            <span id="btn-exec-verified-label">Simulate Fix (Sandbox)</span>
           </button>
           <button id="btn-copy-postmortem" class="btn-postmortem" disabled title="Simulate Verified Fix first to export incident Post-Mortem">
             <span>📋</span>
-            <span>Copy Post-Mortem</span>
+            <span>Post-Mortem</span>
           </button>
         </div>
 
@@ -405,7 +414,7 @@
         <div>
           <div class="milestone-day">DAY 1 · INC-101</div>
           <div class="milestone-name">Crimson Scar</div>
-          <div class="milestone-tag">billing-worker restart trap</div>
+          <div class="milestone-tag">Pod restart trap</div>
         </div>
       </button>
 
@@ -414,7 +423,7 @@
         <div>
           <div class="milestone-day">DAY 4 · INC-102</div>
           <div class="milestone-name">Emerald Sutra</div>
-          <div class="milestone-tag">invoice-gen shared PgBouncer</div>
+          <div class="milestone-tag">Shared PgBouncer cap</div>
         </div>
       </button>
 
@@ -423,7 +432,7 @@
         <div>
           <div class="milestone-day">DAY 9 · INC-103</div>
           <div class="milestone-name">Active Interception</div>
-          <div class="milestone-tag">Auto-blocked · Fix verified</div>
+          <div class="milestone-tag">Scar blocked · Fixed</div>
         </div>
       </button>
     </div>
@@ -447,7 +456,7 @@
   <!-- =====================================================================
        MODAL 1: + Inject Custom Log
        ===================================================================== -->
-  <div id="modal-inject" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inject-modal-title">
+  <div id="modal-inject" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inject-modal-title">
     <div class="modal-window">
       <div class="modal-header">
         <div id="inject-modal-title" class="modal-title">
@@ -484,7 +493,7 @@
   <!-- =====================================================================
        MODAL 2: Cmd+K Tactical Command Palette
        ===================================================================== -->
-  <div id="modal-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Tactical Command Palette">
+  <div id="modal-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Tactical Command Palette">
     <div class="modal-window palette-window">
       <div class="palette-search-row">
         <span class="mono" style="color:var(--emerald); font-size:0.82rem;">⌘K</span>
@@ -498,7 +507,7 @@
   <!-- =====================================================================
        MODAL 3: Post-Incident reflect() Memory Graph
        ===================================================================== -->
-  <div id="modal-reflect" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reflect-modal-title">
+  <div id="modal-reflect" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reflect-modal-title">
     <div class="modal-window wide">
       <div class="modal-header">
         <div id="reflect-modal-title" class="modal-title">
