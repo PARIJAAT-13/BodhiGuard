@@ -27,7 +27,8 @@ load_dotenv(override=True)
 
 ROOT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = ROOT_DIR / "bodhiguard"
-DEFAULT_PORT = int(os.getenv("BODHIGUARD_PORT", "8080"))
+DEFAULT_HOST = os.environ.get("HOST", "0.0.0.0")
+DEFAULT_PORT = int(os.environ.get("PORT", os.environ.get("BODHIGUARD_PORT", "8080")))
 
 
 def _key_ready(var_name: str) -> bool:
@@ -68,6 +69,10 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed_path = urlparse(self.path).path
+        if parsed_path == "/health":
+            self._send_json(200, {"status": "ok", "service": "bodhiguard"})
+            return
+
         if parsed_path == "/api/status":
             load_dotenv(override=True)
             live_ready = _key_ready("HINDSIGHT_API_KEY") and _key_ready("GROQ_API_KEY")
@@ -168,8 +173,8 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", DEFAULT_PORT), BodhiGuardHandler)
-    print(f"BodhiGuard Spatial Cockpit running at http://127.0.0.1:{DEFAULT_PORT}")
+    server = ThreadingHTTPServer((DEFAULT_HOST, DEFAULT_PORT), BodhiGuardHandler)
+    print(f"BodhiGuard Spatial Cockpit running at http://{DEFAULT_HOST}:{DEFAULT_PORT}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

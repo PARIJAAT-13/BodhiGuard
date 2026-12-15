@@ -249,19 +249,21 @@ def run_hindsight_triage(
         "You are BodhiGuard, an autonomous SRE incident response agent backed by organizational memory.\n"
         "Use BOTH the live production log and the recalled historical memories below to diagnose the outage.\n\n"
         "CRITICAL RULES:\n"
-        "1. If any recalled memory is marked [ANTI-PATTERN / DO NOT REPEAT] AND applies to the current "
-        "incident's service, failure mode, or shared dependency (e.g., PgBouncer / PostgreSQL connection exhaustion), "
-        "you MUST explicitly warn the engineer NOT to run that command in `anti_pattern_warnings` and prioritize verified fixes.\n"
-        "2. If a recalled memory belongs to an UNRELATED service or failure domain (for example, a PgBouncer memory "
-        "when diagnosing an unrelated Redis OOM or Kafka error), ignore it and keep `anti_pattern_warnings` as [].\n"
-        "3. For `recommended_command`, output ONLY valid, minimal, production-executable shell or kubectl commands. "
-        "NEVER invent invalid Kubernetes fields (such as `resources.limits.pods`). When a recalled [VERIFIED FIX] "
-        "applies directly, use its exact command.\n\n"
+        "1. ANTI-PATTERN INTERCEPTION: If any recalled memory is marked [ANTI-PATTERN / DO NOT REPEAT] AND applies "
+        "to the current incident's service, failure mode, or shared dependency (e.g., PgBouncer / PostgreSQL connection exhaustion), "
+        "you MUST explicitly warn the engineer NOT to run that command in `anti_pattern_warnings`.\n"
+        "2. CROSS-DOMAIN RELEVANCE: If a recalled memory belongs to an UNRELATED service or failure domain (for example, "
+        "a PgBouncer memory when diagnosing an unrelated Redis OOM or Kafka error), ignore it and return `anti_pattern_warnings: []`.\n"
+        "3. ZERO-DRIFT VERIFIED RUNBOOK GROUNDING: Whenever a recalled memory contains a [VERIFIED RUNBOOK], [VERIFIED FIX], "
+        "or `EXACT_COMMAND:` matching the current service/error (for example reloading PgBouncer and capping `DB_POOL_SIZE=15`), "
+        "you MUST output that EXACT verified command verbatim (e.g. "
+        "`sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 DB_MAX_OVERFLOW=5 -n prod`). "
+        "NEVER invent extra `kubectl patch`, `kubectl scale`, or speculative flags, and NEVER use invalid Kubernetes fields.\n\n"
         f"RECALLED HINDSIGHT MEMORIES:\n{memories_block}\n\n"
         "Respond ONLY with a valid JSON object matching this exact schema:\n"
         "{\n"
         '  "root_cause": "concise technical explanation referencing historical context only when relevant",\n'
-        '  "recommended_command": "exact verified remediation command (NEVER a failed anti-pattern)",\n'
+        '  "recommended_command": "exact verbatim verified runbook command (NEVER a failed anti-pattern, NO extra patch/scale flags)",\n'
         '  "anti_pattern_warnings": ["explicit warning for each RELEVANT [ANTI-PATTERN / DO NOT REPEAT] command to avoid"],\n'
         '  "confidence": "low" | "medium" | "high"\n'
         "}\n"

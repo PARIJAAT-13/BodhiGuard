@@ -210,11 +210,11 @@
 
           <!-- Production Service Nodes -->
           <g id="nodes-layer">
-            <!-- NODE 1: billing-worker -->
+            <!-- NODE 1: billing-worker (dynamic primary service) -->
             <g id="node-billing" class="topo-node status-critical" data-node="billing-worker" transform="translate(56, 86)">
               <rect class="node-bg" width="222" height="118" rx="10" />
               <circle id="dot-billing" cx="18" cy="22" r="4.5" fill="#FF2A4B" />
-              <text class="node-label" x="30" y="26">billing-worker</text>
+              <text id="label-billing" class="node-label" x="30" y="26">billing-worker</text>
               <text id="sub-billing" class="node-sub" x="18" y="44">v2.6 · 24 pods · pool=25</text>
               <rect id="badge-bg-billing" x="152" y="12" width="56" height="18" rx="4" fill="rgba(255,42,75,0.18)" stroke="rgba(255,42,75,0.6)" />
               <text id="badge-txt-billing" class="node-badge-text" x="180" y="24" text-anchor="middle" fill="#FF6B81">SEV-1</text>
@@ -225,11 +225,11 @@
               <rect id="bar-billing" x="18" y="92" width="160" height="7" rx="3.5" fill="url(#bar-crimson)" />
             </g>
 
-            <!-- NODE 2: invoice-generator -->
+            <!-- NODE 2: invoice-generator (dynamic peer service) -->
             <g id="node-invoice" class="topo-node status-warning" data-node="invoice-generator" transform="translate(56, 306)">
               <rect class="node-bg" width="222" height="118" rx="10" />
               <circle id="dot-invoice" cx="18" cy="22" r="4.5" fill="#F59E0B" />
-              <text class="node-label" x="30" y="26">invoice-generator</text>
+              <text id="label-invoice" class="node-label" x="30" y="26">invoice-generator</text>
               <text id="sub-invoice" class="node-sub" x="18" y="44">v1.9 · 12 pods · pool=20+10</text>
               <rect id="badge-bg-invoice" x="150" y="12" width="58" height="18" rx="4" fill="rgba(245,158,11,0.16)" stroke="rgba(245,158,11,0.55)" />
               <text id="badge-txt-invoice" class="node-badge-text" x="179" y="24" text-anchor="middle" fill="#FBBF24">STALLED</text>
@@ -240,11 +240,11 @@
               <rect id="bar-invoice" x="18" y="92" width="132" height="7" rx="3.5" fill="url(#bar-amber)" />
             </g>
 
-            <!-- NODE 3: pgbouncer-prod-01 (Bottleneck Centerpiece) -->
+            <!-- NODE 3: pgbouncer-prod-01 (dynamic bottleneck dependency) -->
             <g id="node-pgbouncer" class="topo-node status-critical" data-node="pgbouncer-prod-01" transform="translate(412, 186)">
               <rect class="node-bg" width="210" height="138" rx="11" />
               <circle id="dot-pgbouncer" cx="18" cy="22" r="4.5" fill="#FF2A4B" />
-              <text class="node-label" x="30" y="26">pgbouncer-prod-01</text>
+              <text id="label-pgbouncer" class="node-label" x="30" y="26">pgbouncer-prod-01</text>
               <text id="sub-pgbouncer" class="node-sub" x="18" y="44">:6432 · transaction pool</text>
               <rect id="badge-bg-pgbouncer" x="18" y="54" width="174" height="22" rx="5" fill="rgba(255,42,75,0.16)" stroke="rgba(255,42,75,0.65)" />
               <text id="conn-pgbouncer" class="node-metric-primary" x="105" y="69" text-anchor="middle" fill="#FF6B81">98/100 CONNS</text>
@@ -253,11 +253,11 @@
               <rect id="bar-pgbouncer" x="18" y="108" width="170" height="9" rx="4.5" fill="url(#bar-crimson)" />
             </g>
 
-            <!-- NODE 4: postgres-primary -->
+            <!-- NODE 4: postgres-primary (dynamic backing datastore) -->
             <g id="node-postgres" class="topo-node status-warning" data-node="postgres-primary" transform="translate(712, 196)">
               <rect class="node-bg" width="218" height="118" rx="10" />
               <circle id="dot-postgres" cx="18" cy="22" r="4.5" fill="#F59E0B" />
-              <text class="node-label" x="30" y="26">postgres-primary</text>
+              <text id="label-postgres" class="node-label" x="30" y="26">postgres-primary</text>
               <text id="sub-postgres" class="node-sub" x="18" y="44">PostgreSQL 16 · billing_prod</text>
               <line x1="16" y1="58" x2="202" y2="58" stroke="rgba(255,255,255,0.08)" />
               <text id="metric1-postgres" class="node-metric-primary" x="18" y="79" fill="#FBBF24">SLOTS 98/100</text>
@@ -349,12 +349,29 @@
           sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod
         </div>
 
-        <button id="btn-exec-verified" class="btn-exec-verified">
-          <span>▶</span>
-          <span id="btn-exec-verified-label">Execute Verified Fix</span>
-        </button>
+        <div class="exec-actions-row">
+          <button id="btn-exec-verified" class="btn-exec-verified">
+            <span>▶</span>
+            <span id="btn-exec-verified-label">Simulate Verified Fix (Sandbox)</span>
+          </button>
+          <button id="btn-copy-postmortem" class="btn-postmortem" disabled title="Simulate Verified Fix first to export incident Post-Mortem">
+            <span>📋</span>
+            <span>Copy Post-Mortem</span>
+          </button>
+        </div>
 
         <div id="exec-terminal" class="exec-terminal"></div>
+
+        <!-- Pinned Synthesized Policy from Hindsight reflect() -->
+        <div id="pinned-reflect-card" class="pinned-reflect-card" role="button" tabindex="0" title="Click to inspect full Hindsight reflect() Memory Graph">
+          <div class="pinned-reflect-head">
+            <span class="pinned-reflect-badge">◎ SYNTHESIZED POLICY (Hindsight reflect())</span>
+            <span id="pinned-reflect-ts" class="pinned-reflect-ts">SYNCED</span>
+          </div>
+          <div id="pinned-reflect-text" class="pinned-reflect-text">
+            Cross-incident rule (INC-101 + INC-102): Never restart worker deployments on PgBouncer saturation; reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.
+          </div>
+        </div>
 
         <!-- Expandable Recalled Evidence (3) Drawer -->
         <div>

@@ -113,7 +113,7 @@ def retain_incident_outcome(
     if is_failed:
         content = f"[ANTI-PATTERN / DO NOT REPEAT] {body}"
     else:
-        content = f"[VERIFIED FIX] {body}"
+        content = f"[VERIFIED RUNBOOK] EXACT_COMMAND: {action_taken} | {body}"
 
     with get_hindsight_client() as client:
         response = client.retain(

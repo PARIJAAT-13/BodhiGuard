@@ -399,6 +399,9 @@
     liveBackend: false,
     paletteIndex: 0,
     customScenario: null,
+    reflectPolicy:
+      "Cross-incident rule (INC-101 + INC-102): Never restart worker deployments on PgBouncer saturation; reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.",
+    reflectTimestamp: "DAY 4 · VERIFIED",
   };
 
   // ------------------------------------------------------------------------
@@ -442,7 +445,11 @@
   const elBodhiCmd = $("bodhi-cmd");
   const elExecBtn = $("btn-exec-verified");
   const elExecBtnLabel = $("btn-exec-verified-label");
+  const elCopyPostMortemBtn = $("btn-copy-postmortem");
   const elExecTerminal = $("exec-terminal");
+  const elPinnedReflectCard = $("pinned-reflect-card");
+  const elPinnedReflectTs = $("pinned-reflect-ts");
+  const elPinnedReflectText = $("pinned-reflect-text");
 
   const elEvidenceToggle = $("evidence-toggle");
   const elEvidenceToggleLabel = $("evidence-toggle-label");
@@ -476,6 +483,27 @@
     }, 3200);
   }
 
+  function formatUtcTime(date = new Date()) {
+    return `${String(date.getUTCHours()).padStart(2, "0")}:${String(
+      date.getUTCMinutes()
+    ).padStart(2, "0")}:${String(date.getUTCSeconds()).padStart(2, "0")} UTC`;
+  }
+
+  function getDisplayNames(sc) {
+    return (
+      sc.displayNames || {
+        "billing-worker": "billing-worker",
+        "invoice-generator": "invoice-generator",
+        "pgbouncer-prod-01": "pgbouncer-prod-01",
+        "postgres-primary": "postgres-primary",
+      }
+    );
+  }
+
+  function renderPinnedReflect() {
+    if (elPinnedReflectText) elPinnedReflectText.textContent = state.reflectPolicy;
+    if (elPinnedReflectTs) elPinnedReflectTs.textContent = state.reflectTimestamp;
+  }
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -702,8 +730,15 @@
 
   function renderTopology() {
     const sc = currentScenario();
+    const names = getDisplayNames(sc);
     const effectiveHealthy = state.healed || state.mode === "verified";
     const isGhost = !state.healed && state.mode === "ghost";
+
+    // Keep SVG node labels dynamically synced (supports custom injected logs!)
+    $("label-billing").textContent = names["billing-worker"];
+    $("label-invoice").textContent = names["invoice-generator"];
+    $("label-pgbouncer").textContent = names["pgbouncer-prod-01"];
+    $("label-postgres").textContent = names["postgres-primary"];
 
     document.body.classList.toggle("state-healed", effectiveHealthy);
     document.body.classList.toggle("mode-ghost", isGhost);
@@ -903,6 +938,7 @@
       $("metric2-invoice").textContent = nI.m2;
 
       setNodeVisual("node-pgbouncer", nP.status, "#FF2A4B", Math.round((nP.pct / 100) * 174), "crimson");
+      $("sub-pgbouncer").textContent = nP.sub;
       $("conn-pgbouncer").textContent = nP.conns;
       $("conn-pgbouncer").setAttribute("fill", "#FF6B81");
       $("badge-bg-pgbouncer").setAttribute("fill", "rgba(255,42,75,0.16)");
@@ -910,6 +946,7 @@
       $("wait-pgbouncer").textContent = nP.wait;
 
       setNodeVisual("node-postgres", nD.status, "#F59E0B", Math.round((nD.pct / 100) * 182), "amber");
+      $("sub-postgres").textContent = nD.sub;
       $("metric1-postgres").textContent = nD.m1;
       $("metric1-postgres").setAttribute("fill", "#FBBF24");
       $("metric2-postgres").textContent = nD.m2;
@@ -931,13 +968,14 @@
     });
 
     const sc = currentScenario();
+    const names = getDisplayNames(sc);
     const nodeData = sc.nodes[nodeName];
     if (!nodeData) return;
 
     const effectiveHealthy = state.healed || state.mode === "verified";
     const isGhost = !state.healed && state.mode === "ghost";
 
-    elInspName.textContent = nodeName;
+    elInspName.textContent = names[nodeName] || nodeName;
     elInspStatus.className = "inspector-status";
 
     let metrics = nodeData.inspector.metrics;
@@ -1018,15 +1056,23 @@
     elBodhiReasoning.textContent = sc.bodhiReasoning;
     elBodhiCmd.textContent = sc.bodhiCmd;
 
-    // Reset Verified Fix Button State
+    // Reset Verified Fix Sandbox Button & Post-Mortem Button State
     if (state.healed) {
       elExecBtn.classList.add("executed");
-      elExecBtnLabel.textContent = "Verified Fix Applied · Topology Healed";
+      elExecBtnLabel.textContent = "✓ Simulated · Replay";
+      if (elCopyPostMortemBtn) {
+        elCopyPostMortemBtn.disabled = false;
+        elCopyPostMortemBtn.title = "Copy structured Markdown Post-Mortem to clipboard";
+      }
     } else {
       elExecBtn.classList.remove("executed");
-      elExecBtnLabel.textContent = "Execute Verified Fix";
+      elExecBtnLabel.textContent = "Simulate Verified Fix (Sandbox)";
       elExecTerminal.classList.remove("visible");
       elExecTerminal.textContent = "";
+      if (elCopyPostMortemBtn) {
+        elCopyPostMortemBtn.disabled = true;
+        elCopyPostMortemBtn.title = "Simulate Verified Fix first to export incident Post-Mortem";
+      }
     }
 
     // Recalled Evidence Drawer
@@ -1092,32 +1138,35 @@
   }
 
   // ------------------------------------------------------------------------
-  // Execute Verified Fix — Live Healing Sequence
+  // Simulate Verified Fix (Sandbox) — Live Healing Sequence
   // ------------------------------------------------------------------------
   async function executeVerifiedFix() {
     if (state.healed) {
-      // Allow re-arming incident for judge replay
       state.healed = false;
       state.mode = "live";
       renderDualBrain();
       renderTopology();
-      showToast("Incident re-armed for live replay.", "emerald");
+      showToast("Sandbox incident re-armed for live replay.", "emerald");
       return;
     }
 
     const sc = currentScenario();
-    elExecBtn.disabled = true;
-    elExecBtnLabel.textContent = "Executing Verified Runbook...";
-    elExecTerminal.classList.add("visible");
-    elExecTerminal.textContent = "$ sudo systemctl reload pgbouncer\n> Draining stale upstream server sockets...";
+    const names = getDisplayNames(sc);
+    const depName = names["pgbouncer-prod-01"];
+    const liveCmd = (elBodhiCmd.textContent || sc.bodhiCmd).trim();
 
-    await new Promise((r) => setTimeout(r, 480));
-    elExecTerminal.textContent += `\n> Applying pool cap on ${sc.service} (DB_POOL_SIZE=15)...`;
+    elExecBtn.disabled = true;
+    elExecBtnLabel.textContent = "Simulating Sandbox Runbook...";
+    elExecTerminal.classList.add("visible");
+    elExecTerminal.textContent = `[SANDBOX] $ ${liveCmd}\n> Draining upstream contention on ${depName}...`;
+
+    await new Promise((r) => setTimeout(r, 460));
+    elExecTerminal.textContent += `\n> Applying verified guardrail to ${sc.service}...`;
     state.mode = "verified";
     renderTopology();
 
-    await new Promise((r) => setTimeout(r, 520));
-    elExecTerminal.textContent += `\n> [OK] pgbouncer-prod-01 drained: ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS (0 waiting)`;
+    await new Promise((r) => setTimeout(r, 500));
+    elExecTerminal.textContent += `\n> [SANDBOX OK] ${depName} stabilized: ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS (0 waiting)`;
 
     state.healed = true;
     state.savedDollars = Math.round(sc.burnPerMin * 30);
@@ -1130,9 +1179,71 @@
     renderDualBrain();
     renderTopology();
     showToast(
-      `✓ Topology Healed · pgbouncer-prod-01 at ${sc.healedConns}/100 CONNS · $${state.savedDollars.toLocaleString()} Saved`,
+      `✓ Sandbox Healed · ${depName} at ${sc.healedConns}/100 · $${state.savedDollars.toLocaleString()} Saved · Post-Mortem Ready`,
       "emerald"
     );
+  }
+
+  // ------------------------------------------------------------------------
+  // 1-Click Markdown Post-Mortem Export
+  // ------------------------------------------------------------------------
+  async function copyPostMortem() {
+    const sc = currentScenario();
+    const names = getDisplayNames(sc);
+    const rootCause = (elBodhiReasoning.textContent || sc.bodhiReasoning).trim();
+    const blockedCmd = (elAmnesiaCmd.textContent || sc.amnesiaCmd).trim();
+    const blockedReason = (elScarLockSub.textContent || sc.lockSub).trim();
+    const verifiedCmd = (elBodhiCmd.textContent || sc.bodhiCmd).trim();
+    const duration = formatMMSS(state.elapsedSeconds);
+    const nowIso = new Date().toISOString();
+
+    const markdown = [
+      `# Post-Mortem Summary — ${sc.id} (${sc.service})`,
+      ``,
+      `- **Generated:** ${nowIso}`,
+      `- **Environment:** ${sc.env}`,
+      `- **Hindsight Bank:** \`${state.bankName}\` (${state.bankMemoryCount} memories)`,
+      `- **Topology Path:** \`${names["billing-worker"]}\` → \`${names["pgbouncer-prod-01"]}\` → \`${names["postgres-primary"]}\``,
+      ``,
+      `## Root Cause`,
+      `${rootCause}`,
+      ``,
+      `## Blocked Anti-Pattern (BodhiGuard Memory Scar)`,
+      `- **Intercepted Command:** \`${blockedCmd}\``,
+      `- **Interception Reason:** ${blockedReason}`,
+      ``,
+      `## Verified Remediation Runbook (Sandbox-Simulated)`,
+      "```bash",
+      verifiedCmd,
+      "```",
+      ``,
+      `## MTTR & Financial Impact`,
+      `- **Frozen Outage Duration:** \`${duration}\``,
+      `- **Estimated Outage Burn Prevented:** **$${state.savedDollars.toLocaleString()} Saved** (avoided -$${sc.ghostBurnPerMin.toLocaleString()}/min escalation)`,
+      `- **Dependency Recovery:** \`${names["pgbouncer-prod-01"]}\` drained from \`${sc.pgbConns}/100\` → \`${sc.healedConns}/100 CONNS\``,
+      ``,
+      `## Synthesized Policy (Hindsight \`reflect()\`)`,
+      `> ${state.reflectPolicy}`,
+      `> *(Synced: ${state.reflectTimestamp})*`,
+    ].join("\n");
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(markdown);
+      } else {
+        throw new Error("clipboard API unavailable");
+      }
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = markdown;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    showToast(`📋 Post-Mortem Markdown copied to clipboard (${sc.id})`, "emerald");
   }
 
   // ------------------------------------------------------------------------
@@ -1326,16 +1437,75 @@
 
     setTimeout(() => {
       elScrubber.classList.remove("reflecting");
+      const freshTs = formatUtcTime();
       if (insightText) {
         $("reflect-sutra-text").textContent = insightText;
+        const cleanSummary = insightText.replace(/[#*`]+/g, "").replace(/\s+/g, " ").trim();
+        state.reflectPolicy = cleanSummary.slice(0, 240) + (cleanSummary.length > 240 ? "…" : "");
+      }
+      state.reflectTimestamp = `LIVE · ${freshTs}`;
+      renderPinnedReflect();
+      if (elPinnedReflectCard) {
+        elPinnedReflectCard.classList.add("flash-sync");
+        setTimeout(() => elPinnedReflectCard.classList.remove("flash-sync"), 1200);
       }
       openModal("modal-reflect");
     }, 950);
   }
 
   // ------------------------------------------------------------------------
-  // Custom Log Injection Handler
+  // Custom Log Injection Handler (Dynamic Topology Parsing)
   // ------------------------------------------------------------------------
+  function parseCustomTopology(svc, log) {
+    const lower = log.toLowerCase();
+    const hostMatch = log.match(/host=([a-zA-Z0-9._-]+)/i);
+    const extractedHost = hostMatch ? hostMatch[1].split(".")[0] : null;
+
+    let depName = extractedHost || "upstream-dependency";
+    let storeName = "primary-datastore";
+    let peerName = "edge-api-gateway";
+    let errBadge = "FAULT";
+    let depSub = "live dependency";
+    let storeSub = "backing datastore";
+    let depConns = "97/100 SAT";
+    let depWait = "CUSTOM FAULT QUEUED";
+
+    if (lower.includes("redis") || lower.includes("oom") || lower.includes("maxmemory")) {
+      depName = extractedHost || "redis-prod-01";
+      storeName = "redis-replica-02";
+      peerName = "auth-edge-proxy";
+      errBadge = "OOM";
+      depSub = ":6379 · maxmemory=16GB";
+      storeSub = "Redis 7 · persistence";
+      depConns = "15.99/16 GB RAM";
+      depWait = "EVICTION BLOCKED (OOM)";
+    } else if (lower.includes("kafka") || lower.includes("rebalance") || lower.includes("commitfailed")) {
+      depName = extractedHost || "kafka-broker-01";
+      storeName = "payment.settled";
+      peerName = "order-producer";
+      errBadge = "REBAL";
+      depSub = ":9092 · 32 partitions";
+      storeSub = "Kafka Topic · lag 184k";
+      depConns = "184K LAG";
+      depWait = "GROUP REBALANCE LOOP";
+    } else if (lower.includes("pgbouncer") || lower.includes("postgres") || lower.includes("psycopg2")) {
+      depName = extractedHost || "pgbouncer-prod-01";
+      storeName = "postgres-primary";
+      peerName = "invoice-generator";
+      errBadge = "POOL";
+      depSub = ":6432 · transaction pool";
+      storeSub = "PostgreSQL 16 · prod";
+      depConns = "99/100 CONNS";
+      depWait = "215 WAITING CLIENTS";
+    } else if (lower.includes("timeout") || lower.includes("502") || lower.includes("503") || lower.includes("504")) {
+      errBadge = "5XX";
+      depConns = "96% SATURATED";
+      depWait = "TIMEOUT BACKPRESSURE";
+    }
+
+    return { depName, storeName, peerName, errBadge, depSub, storeSub, depConns, depWait };
+  }
+
   async function handleCustomLogSubmit() {
     const svc = $("custom-service-input").value.trim() || "custom-service";
     const log = $("custom-log-input").value.trim();
@@ -1347,11 +1517,12 @@
     const lower = log.toLowerCase();
     const isRedis = lower.includes("redis") || lower.includes("oom");
     const isKafka = lower.includes("kafka") || lower.includes("rebalance");
+    const parsed = parseCustomTopology(svc, log);
 
     const base = structuredClone(SCENARIOS[9]);
     base.id = "INC-CUSTOM";
     base.eyebrow = `CUSTOM INJECTION · LIVE TRIAGE · ${svc.toUpperCase()}`;
-    base.title = `${svc} — Live Injected Production Fault`;
+    base.title = `${svc} → ${parsed.depName} → ${parsed.storeName}`;
     base.service = svc;
     base.errorSig = log.split("\n")[0].slice(0, 140);
     base.locked = !state.liveBackend;
@@ -1361,6 +1532,70 @@
     base.lockSub = state.liveBackend
       ? "Querying Hindsight Cloud for matching anti-patterns..."
       : "Blocked risky blind remediation";
+
+    base.displayNames = {
+      "billing-worker": svc,
+      "invoice-generator": parsed.peerName,
+      "pgbouncer-prod-01": parsed.depName,
+      "postgres-primary": parsed.storeName,
+    };
+
+    // Update topology node labels, badges, and inspector telemetry dynamically
+    base.nodes["billing-worker"].sub = `live custom log · ${parsed.errBadge}`;
+    base.nodes["billing-worker"].badge = parsed.errBadge;
+    base.nodes["billing-worker"].m1 = `ERR ${parsed.errBadge}`;
+    base.nodes["billing-worker"].m2 = "LIVE FAULT";
+    base.nodes["billing-worker"].inspector = {
+      statusText: parsed.errBadge,
+      metrics: [
+        { k: "Service", v: svc.slice(0, 14) },
+        { k: "Fault", v: parsed.errBadge },
+        { k: "Mode", v: "CUSTOM" },
+      ],
+      log,
+    };
+
+    base.nodes["invoice-generator"].status = "healthy";
+    base.nodes["invoice-generator"].sub = "peer caller · monitoring";
+    base.nodes["invoice-generator"].badge = "PEER";
+    base.nodes["invoice-generator"].m1 = "ERR 1.2%";
+    base.nodes["invoice-generator"].m2 = "p99 410ms";
+    base.nodes["invoice-generator"].pct = 36;
+    base.nodes["invoice-generator"].inspector = {
+      statusText: "MONITORED",
+      metrics: [
+        { k: "Peer", v: parsed.peerName.slice(0, 14) },
+        { k: "Impact", v: "DEGRADED" },
+        { k: "Target", v: parsed.depName.slice(0, 14) },
+      ],
+      log: `[CUSTOM TOPOLOGY] Peer workload sharing dependency ${parsed.depName}`,
+    };
+
+    base.nodes["pgbouncer-prod-01"].sub = parsed.depSub;
+    base.nodes["pgbouncer-prod-01"].conns = parsed.depConns;
+    base.nodes["pgbouncer-prod-01"].wait = parsed.depWait;
+    base.nodes["pgbouncer-prod-01"].inspector = {
+      statusText: parsed.errBadge,
+      metrics: [
+        { k: "Target", v: parsed.depName.slice(0, 14) },
+        { k: "Pressure", v: parsed.depConns.slice(0, 12) },
+        { k: "State", v: "CRITICAL" },
+      ],
+      log,
+    };
+
+    base.nodes["postgres-primary"].sub = parsed.storeSub;
+    base.nodes["postgres-primary"].m1 = `STATE ${parsed.errBadge}`;
+    base.nodes["postgres-primary"].m2 = "DOWNSTREAM";
+    base.nodes["postgres-primary"].inspector = {
+      statusText: "DOWNSTREAM",
+      metrics: [
+        { k: "Datastore", v: parsed.storeName.slice(0, 14) },
+        { k: "Upstream", v: parsed.depName.slice(0, 14) },
+        { k: "Status", v: "DEGRADED" },
+      ],
+      log: `[CUSTOM TOPOLOGY] Backing store ${parsed.storeName} impacted by ${svc} → ${parsed.depName}`,
+    };
 
     if (isRedis) {
       base.amnesiaCmd = "redis-cli -h redis-prod-01 FLUSHALL";
@@ -1378,7 +1613,6 @@
       base.lockSub = "Blocked Anti-Pattern: Scaling past 32 partitions amplifies rebalance storm";
     }
 
-    base.nodes["billing-worker"].inspector.log = log;
     state.customScenario = base;
     state.healed = false;
     state.mode = "live";
@@ -1439,7 +1673,8 @@
   const PALETTE_COMMANDS = [
     { name: "Run Dual-Brain Triage", desc: "Groq Amnesia vs. BodhiGuard", kbd: "TRIAGE", run: () => runDualBrainTriage() },
     { name: "Toggle Ghost Preview (Stateless Crash)", desc: "Simulate 240/100 thundering herd", kbd: "SPACE", run: () => toggleGhostPreview() },
-    { name: "Execute Verified Fix", desc: "Heal topology & freeze outage clock", kbd: "HEAL", run: () => executeVerifiedFix() },
+    { name: "Simulate Verified Fix (Sandbox)", desc: "Heal topology & freeze outage clock", kbd: "HEAL", run: () => executeVerifiedFix() },
+    { name: "Copy Post-Mortem Markdown", desc: "Export incident report + reflect() rule", kbd: "COPY", run: () => copyPostMortem() },
     { name: "Run Hindsight reflect()", desc: "Neural consolidation & memory graph", kbd: "REFLECT", run: () => runReflect() },
     { name: "Inject Custom Production Log", desc: "Paste any stack trace live", kbd: "INJECT", run: () => openModal("modal-inject") },
     { name: "Scrub to Day 1 (INC-101 Crimson Scar)", desc: "Cold-start billing-worker v2.4", kbd: "DAY 1", run: () => selectDay(1) },
@@ -1530,8 +1765,20 @@
       });
     }
 
-    // Execute Verified Fix
+    // Simulate Verified Fix (Sandbox) & Copy Post-Mortem & Pinned Reflect Card
     elExecBtn.addEventListener("click", executeVerifiedFix);
+    if (elCopyPostMortemBtn) {
+      elCopyPostMortemBtn.addEventListener("click", copyPostMortem);
+    }
+    if (elPinnedReflectCard) {
+      elPinnedReflectCard.addEventListener("click", () => openModal("modal-reflect"));
+      elPinnedReflectCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openModal("modal-reflect");
+        }
+      });
+    }
 
     // Evidence drawer toggle + auto-scroll so evidence cards are never hidden below the fold
     elEvidenceToggle.addEventListener("click", () => {
@@ -1639,6 +1886,7 @@
     initPackets();
     bindEvents();
     updateBankPill();
+    renderPinnedReflect();
     renderDualBrain();
     renderTopology();
     syncBankStatus();

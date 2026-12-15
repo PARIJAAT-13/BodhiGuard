@@ -1076,24 +1076,32 @@ body.mode-ghost {
   color: #fbbf24;
 }
 
-/* Execute Verified Fix Button */
+/* Action Row: Sandbox Simulation + Copy Post-Mortem */
+.exec-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .btn-exec-verified {
-  width: 100%;
-  height: 40px;
+  flex: 1;
+  height: 38px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--emerald);
   background: linear-gradient(180deg, rgba(0, 229, 160, 0.22) 0%, rgba(0, 229, 160, 0.12) 100%);
   color: var(--emerald);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.71rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  white-space: nowrap;
   transition: all 0.2s ease;
   box-shadow: 0 0 18px rgba(0, 229, 160, 0.14);
 }
@@ -1108,8 +1116,95 @@ body.mode-ghost {
   background: rgba(0, 229, 160, 0.12);
   border-color: rgba(0, 229, 160, 0.45);
   color: var(--emerald);
-  cursor: default;
+  cursor: pointer;
   box-shadow: none;
+}
+
+.btn-postmortem {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: not-allowed;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-postmortem:not(:disabled) {
+  border-color: rgba(0, 229, 160, 0.55);
+  background: rgba(0, 229, 160, 0.1);
+  color: #c8ffec;
+  cursor: pointer;
+}
+
+.btn-postmortem:not(:disabled):hover {
+  background: rgba(0, 229, 160, 0.24);
+  border-color: var(--emerald);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(0, 229, 160, 0.24);
+}
+
+/* Pinned Hindsight reflect() Synthesized Policy Card */
+.pinned-reflect-card {
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, rgba(0, 229, 160, 0.095) 0%, rgba(7, 15, 13, 0.92) 100%);
+  border: 1px solid rgba(0, 229, 160, 0.42);
+  border-left: 3px solid var(--emerald);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pinned-reflect-card:hover {
+  border-color: var(--emerald);
+  box-shadow: 0 0 18px rgba(0, 229, 160, 0.2);
+}
+
+.pinned-reflect-card.flash-sync {
+  box-shadow: 0 0 26px rgba(0, 229, 160, 0.55);
+  border-color: #ffffff;
+}
+
+.pinned-reflect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pinned-reflect-badge {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--emerald);
+  text-transform: uppercase;
+}
+
+.pinned-reflect-ts {
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.pinned-reflect-text {
+  font-size: 0.71rem;
+  line-height: 1.42;
+  color: #dcfce7;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Live Execution Terminal Log */
