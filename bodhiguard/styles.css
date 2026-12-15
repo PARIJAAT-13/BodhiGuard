@@ -1080,27 +1080,28 @@ body.mode-ghost {
 .exec-actions-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .btn-exec-verified {
-  flex: 1;
-  height: 38px;
-  padding: 0 10px;
+  flex: 1 1 200px;
+  height: 36px;
+  padding: 0 9px;
   border-radius: 8px;
   border: 1px solid var(--emerald);
   background: linear-gradient(180deg, rgba(0, 229, 160, 0.22) 0%, rgba(0, 229, 160, 0.12) 100%);
   color: var(--emerald);
   font-family: var(--font-mono);
-  font-size: 0.71rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
   transition: all 0.2s ease;
   box-shadow: 0 0 18px rgba(0, 229, 160, 0.14);
@@ -1121,19 +1122,21 @@ body.mode-ghost {
 }
 
 .btn-postmortem {
-  height: 38px;
-  padding: 0 10px;
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 9px;
   border-radius: 8px;
   border: 1px solid var(--border-hairline);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   font-weight: 700;
   cursor: not-allowed;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   white-space: nowrap;
   transition: all 0.2s ease;
 }
@@ -1893,7 +1896,7 @@ body.mode-ghost {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Responsive Adjustments */
+/* Responsive Adjustments (Desktop >= 1024px untouched) */
 @media (max-width: 1180px) {
   :root {
     --hud-w: 340px;
@@ -1904,39 +1907,337 @@ body.mode-ghost {
 }
 
 @media (max-width: 960px) {
+  html,
   body {
+    overflow-x: hidden;
     overflow-y: auto;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .topbar-left {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .outage-clock {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+  }
+  .topbar-right {
+    order: 3;
+    width: 100%;
+    justify-content: stretch;
+  }
+  .topbar-right .hud-btn-primary {
+    flex: 1;
+    justify-content: center;
   }
   .cockpit-main {
     position: relative;
-    top: var(--topbar-h);
+    top: 0;
     bottom: auto;
+    display: flex;
     flex-direction: column;
     height: auto;
-    padding-bottom: 130px;
+    min-height: calc(100dvh - 120px);
+    overflow: visible;
+    gap: 12px;
+    padding-bottom: 16px;
   }
   .topology-stage {
-    min-height: 460px;
-    padding-right: 0;
+    margin-right: 0;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+  }
+  .hud-reticle {
+    display: none;
+  }
+  .topology-header {
+    padding: 12px 14px 4px 14px;
+  }
+  .topology-header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .stage-eyebrow,
+  .stage-title {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .mode-switch-wrap {
+    align-items: stretch;
+    width: 100%;
+  }
+  .mode-pill {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mode-tab {
+    justify-content: center;
+    min-height: 40px;
+  }
+  .mode-hint {
+    text-align: center;
+  }
+  .ghost-projection-banner {
+    white-space: normal;
+    text-align: center;
+    width: 100%;
+    line-height: 1.4;
   }
   .topology-svg-wrap {
-    right: 0;
+    padding: 6px 10px 10px 10px;
+    width: 100%;
+    overflow: hidden;
   }
-  .mode-switch-wrap,
-  .ghost-projection-banner {
-    left: 50%;
+  #topology-svg {
+    width: 100%;
+    height: auto;
+    min-height: 260px;
+    max-height: none;
+    display: block;
+  }
+  .node-inspector {
+    position: relative;
+    right: auto;
+    left: auto;
+    bottom: auto;
+    width: calc(100% - 28px);
+    margin: 4px 14px 0 14px;
+    display: none;
+    transform: none;
+  }
+  .node-inspector.open {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
   }
   .dual-brain-hud {
     position: relative;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    top: auto;
+    right: auto;
+    bottom: auto;
     width: 100%;
+    height: auto;
+    overflow: visible;
     padding: 0 14px;
+    gap: 12px;
   }
   .timeline-dock {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
     height: auto;
-    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 14px 22px 14px;
+  }
+  .timeline-left {
+    display: flex;
+    min-width: 0;
+  }
+  .timeline-scrubber {
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+  }
+  .scrubber-rail {
+    display: none;
+  }
+  .milestone-btn {
+    flex: 0 0 220px;
+    min-height: 62px;
+    scroll-snap-align: start;
+  }
+  .dock-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .btn-hitl {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Mobile Tablets & Phones (<= 768px) */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+  .bank-pill {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hud-btn {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .mode-tab {
+    min-height: 44px;
+    padding: 6px 6px;
+    font-size: 0.72rem;
+  }
+  .locked-exec-zone,
+  .btn-hold-underlay {
+    min-height: 58px;
+  }
+  .exec-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .btn-exec-verified,
+  .btn-postmortem,
+  .evidence-toggle {
+    width: 100%;
+    min-height: 44px;
+  }
+  .modal-backdrop {
+    padding: 12px;
+    align-items: center;
+  }
+  .modal-window,
+  .modal-window.wide,
+  .palette-window {
+    width: 94vw;
+    max-width: 94vw;
+    max-height: 85dvh;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+  }
+  .modal-body {
+    overflow-y: auto;
+    flex: 1;
+  }
+  .bank-switcher-bar {
     flex-wrap: wrap;
+  }
+  .bank-switcher-bar .hud-input {
+    flex: 1;
+    min-width: 160px;
+    min-height: 40px;
+  }
+  .bank-switcher-bar .hud-btn {
+    min-height: 40px;
+  }
+  .toast-stack {
+    bottom: 16px;
+    width: 92vw;
+    max-width: 92vw;
+  }
+  .hud-toast {
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+/* Compact Phones (<= 480px) */
+@media (max-width: 480px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 7px;
+  }
+  .brand-name {
+    font-size: 0.92rem;
+  }
+  .bank-pill {
+    font-size: 0.64rem;
+    padding: 4px 8px;
+  }
+  .outage-clock {
+    font-size: 0.69rem;
+    gap: 6px;
+    padding: 5px 10px;
+  }
+  .topbar-right {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .topbar-right .hud-btn {
+    font-size: 0.7rem;
+    padding: 0 8px;
+  }
+  .topbar-right .hud-btn-kbd {
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .topology-header {
+    padding: 10px 10px 4px 10px;
+  }
+  .stage-title {
+    font-size: 0.78rem;
+  }
+  .mode-tab {
+    font-size: 0.66rem;
+    padding: 5px 4px;
+    gap: 3px;
+  }
+  .topology-svg-wrap {
+    padding: 4px 6px 8px 6px;
+  }
+  #topology-svg {
+    min-height: 260px;
+  }
+  .dual-brain-hud {
+    padding: 0 10px;
+  }
+  .brain-card {
+    padding: 12px;
+  }
+  .scar-lock-title {
+    font-size: 0.64rem;
+  }
+  .scar-lock-sub {
+    font-size: 0.68rem;
+  }
+  .timeline-dock {
+    padding: 12px 10px 22px 10px;
+  }
+  .milestone-btn {
+    flex: 0 0 205px;
+  }
+  .dock-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  #btn-run-reflect {
+    grid-column: 1 / -1;
+  }
+  .inspector-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+  .modal-footer .hud-btn {
+    flex: 1;
+    justify-content: center;
   }
 }
