@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BodhiGuard — Autonomous Incident Response Spatial Cockpit</title>
+  <title>BodhiGuard // Spatial SRE Cockpit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,465 +13,635 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Toast Notification Layer -->
+  <!-- Floating Toast Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- =====================================================================
-       ZONE 1: Minimal Top Telemetry Bar (52px)
+       ZONE 1: Floating War-Room Topbar (Clean & Uncluttered)
        ===================================================================== -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <div class="brand">
-        <!-- Custom Glowing Emerald Lotus-Shield Mark -->
+  <header class="warroom-topbar">
+    <!-- Left: Floating Glass Brand Card + Compact Live Bank Pill Beneath -->
+    <div class="topbar-brand-col">
+      <div class="brand-card glass-card">
         <svg class="lotus-shield" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path
             d="M18 3L30 7.8V16.8C30 24.4 24.9 30.6 18 33C11.1 30.6 6 24.4 6 16.8V7.8L18 3Z"
-            fill="rgba(0,229,160,0.10)"
-            stroke="#00E5A0"
+            fill="rgba(0,229,153,0.12)"
+            stroke="#00E599"
             stroke-width="1.6"
           />
-          <!-- Inner Lotus Petals -->
-          <path
-            d="M18 9.2C20.2 12.6 20.6 16.4 18 20.4C15.4 16.4 15.8 12.6 18 9.2Z"
-            fill="#00E5A0"
-          />
-          <path
-            d="M18 20.4C14.1 19.6 11.4 17.2 10.6 13.7C13.7 14.3 16.3 16.6 18 20.4Z"
-            fill="rgba(0,229,160,0.68)"
-          />
-          <path
-            d="M18 20.4C21.9 19.6 24.6 17.2 25.4 13.7C22.3 14.3 19.7 16.6 18 20.4Z"
-            fill="rgba(0,229,160,0.68)"
-          />
-          <circle cx="18" cy="23.8" r="1.7" fill="#00E5A0" />
+          <path d="M18 9.2C20.2 12.6 20.6 16.4 18 20.4C15.4 16.4 15.8 12.6 18 9.2Z" fill="#00E599" />
+          <path d="M18 20.4C14.1 19.6 11.4 17.2 10.6 13.7C13.7 14.3 16.3 16.6 18 20.4Z" fill="rgba(0,229,153,0.68)" />
+          <path d="M18 20.4C21.9 19.6 24.6 17.2 25.4 13.7C22.3 14.3 19.7 16.6 18 20.4Z" fill="rgba(0,229,153,0.68)" />
+          <circle cx="18" cy="23.8" r="1.7" fill="#00E599" />
         </svg>
-        <div class="brand-name">Bodhi<span>Guard</span></div>
+        <div class="brand-text">
+          <div class="brand-title">Bodhi<span>Guard</span> <span class="brand-slash">// SPATIAL SRE COCKPIT</span></div>
+          <div id="brand-subtitle" class="brand-sub mono">HINDSIGHT MEMORY VS. STATELESS AMNESIA · SEV-1 ACTIVE INCIDENT</div>
+        </div>
       </div>
 
-      <button id="bank-pill" class="bank-pill" title="Switch Hindsight Bank & Inspect Stored Memories">
-        <span class="bank-dot"></span>
-        <span id="bank-pill-text">BANK: bodhiguard-prod-sre · 3 MEM</span>
+      <button id="bank-pill" class="bank-pill" title="Open Hindsight Bank Switcher & Memory Graph">
+        <span class="bank-dot" id="bank-dot"></span>
+        <span id="bank-pill-text">LIVE  GROQ + HINDSIGHT · BANK: bodhiguard-prod-sre</span>
       </button>
-
-      <span id="engine-mode-tag" class="engine-mode-tag" title="Backend connection status">DEMO SIM</span>
     </div>
 
-    <!-- Center Live Ticking Outage Clock -->
-    <div id="outage-clock" class="outage-clock" role="status">
-      <span class="clock-beacon"></span>
-      <span id="clock-status">SEV-1 ACTIVE</span>
-      <span class="clock-sep">·</span>
-      <span id="clock-timer">04:12</span>
-      <span class="clock-sep">·</span>
-      <span id="clock-burn" class="clock-burn">-$1,420/min</span>
-    </div>
+    <!-- Right: Single Sleek Floating Glass Control Bar -->
+    <div class="control-bar glass-card">
+      <div id="outage-clock" class="burn-readout mono" role="status">
+        <span class="burn-beacon"></span>
+        <span id="clock-status-text" class="burn-active">OUTAGE BURNING: -$3,840/min</span>
+        <span class="burn-sep">|</span>
+        <span id="clock-saved-text" class="burn-saved">$42,600 SAVED</span>
+        <span id="clock-timer" class="burn-timer">04:12</span>
+      </div>
 
-    <!-- Right Tactical Controls -->
-    <div class="topbar-right">
-      <button id="btn-run-triage" class="hud-btn hud-btn-primary">
-        <span>⚡</span>
-        <span>Run Dual-Brain Triage</span>
-      </button>
-      <button id="btn-inject-log" class="hud-btn">
-        <span>+ Custom Log</span>
-      </button>
-      <button id="btn-reset-demo" class="hud-btn hud-btn-icon" title="Reset Demo State (Clean 3-Stage Replay)">
-        <span>↺</span>
-      </button>
-      <button id="btn-cmd-k" class="hud-btn hud-btn-kbd" title="Open Tactical Command Palette (Cmd+K / Ctrl+K)">
-        <span class="kbd-chip">⌘K</span>
-      </button>
+      <div class="control-actions">
+        <button id="btn-run-triage" class="war-btn war-btn-cyan">
+          <span>⚡</span>
+          <span>Run Dual-Brain Triage</span>
+        </button>
+
+        <button id="btn-reset-demo" class="war-btn war-btn-ghost" title="Reset Demo State">
+          <span>↺</span>
+          <span>Reset</span>
+        </button>
+
+        <div class="tools-menu-wrap">
+          <button id="btn-tools" class="war-btn war-btn-ghost" aria-haspopup="true" aria-expanded="false">
+            <span>Tools</span>
+            <span class="caret">▾</span>
+          </button>
+          <div id="tools-dropdown" class="tools-dropdown glass-card" role="menu" aria-hidden="true">
+            <button class="tool-item" data-tool="bank" role="menuitem">
+              <span class="tool-ico emerald">◎</span>
+              <span>Bank Switcher &amp; Memories</span>
+            </button>
+            <button class="tool-item" data-tool="inject" role="menuitem">
+              <span class="tool-ico cyan">+</span>
+              <span>Inject Custom Log</span>
+            </button>
+            <button class="tool-item" data-tool="ghost" role="menuitem">
+              <span class="tool-ico crimson">👻</span>
+              <span>Toggle Ghost Preview (Space)</span>
+            </button>
+            <div class="tool-divider"></div>
+            <button class="tool-item" data-tool="scar" role="menuitem">
+              <span class="tool-ico crimson">✕</span>
+              <span>Mark Scar (Retain Anti-Pattern)</span>
+            </button>
+            <button class="tool-item" data-tool="retain" role="menuitem">
+              <span class="tool-ico emerald">✓</span>
+              <span>Retain Runbook (Verified Fix)</span>
+            </button>
+            <button class="tool-item" data-tool="reflect" role="menuitem">
+              <span class="tool-ico emerald">✦</span>
+              <span>Run Hindsight reflect()</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-cmd-k" class="war-btn war-btn-kbd" title="Open Tactical Command Palette (Cmd+K / Ctrl+K)">
+          <span class="kbd-chip">⌘K</span>
+          <span class="kbd-label">Command Palette</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- =====================================================================
-       ZONE 2 & 3: Main Cockpit (Live Interactive Topology + Dual-Brain HUD)
+       MAIN WAR-ROOM WORKSPACE (Left ~62% Isometric Digital Twin | Right ~38% Dual-Brain)
        ===================================================================== -->
-  <main class="cockpit-main">
-    <!-- ZONE 2: Live Interactive Topology Canvas (60%+ viewport) -->
-    <section class="topology-stage" aria-label="Live Production Topology">
-      <div class="hud-reticle tl"></div>
-      <div class="hud-reticle tr"></div>
-      <div class="hud-reticle bl"></div>
-      <div class="hud-reticle br"></div>
-
-      <!-- Non-Overlapping Topology Header (Title + Mode Switcher + Counterfactual Banner) -->
-      <div class="topology-header">
-        <div class="topology-header-row">
-          <div class="stage-meta">
-            <div class="stage-eyebrow" id="stage-eyebrow">STATELESS AMNESIA VS. ANTI-PATTERN MEMORY · DAY 9 · INC-103</div>
-            <div class="stage-title">
-              <span id="stage-title-text">billing-worker v2.6 → pgbouncer-prod-01</span>
-              <span class="stage-env-pill" id="stage-env-pill">prod-us-east-1</span>
-            </div>
-          </div>
-
-          <div class="mode-switch-wrap">
-            <div class="mode-pill" role="tablist" aria-label="Topology Simulation Mode">
-              <button id="mode-live" class="mode-tab active-live" data-mode="live" role="tab" aria-selected="true">
-                Live Telemetry
-              </button>
-              <button id="mode-ghost" class="mode-tab" data-mode="ghost" role="tab" aria-selected="false">
-                👻 Ghost Preview
-              </button>
-              <button id="mode-verified" class="mode-tab" data-mode="verified" role="tab" aria-selected="false">
-                🛡️ Verified Fix
-              </button>
-            </div>
-            <div class="mode-hint desktop-hint"><span class="kbd-chip">Space</span> Ghost Preview · Click node to inspect</div>
-            <div class="mode-hint mobile-hint">Tap mode tabs or any service node to inspect</div>
-          </div>
+  <main class="warroom-grid">
+    <!-- ===================================================================
+         LEFT STAGE (~62%): Animated Isometric 3D Digital Twin + Story Rail
+         =================================================================== -->
+    <section class="iso-stage-col" aria-label="Isometric 3D Digital Twin Spatial Operations Table">
+      <!-- Subtle top stage status chips -->
+      <div class="stage-overlay-bar">
+        <div class="stage-context mono" id="stage-context-pill">
+          <span class="ctx-dot"></span>
+          <span id="stage-context-text">DAY 9 · INC-103 · billing-worker v2.6 → pgbouncer → postgres-primary</span>
         </div>
-
-        <div id="projection-banner" class="ghost-projection-banner">
-          <span id="projection-banner-text">
-            COUNTERFACTUAL CRASH · Pod restart triggers thundering herd → 240/100 CONNS · Burn -$3,840/min
-          </span>
-        </div>
+        <button id="btn-ghost-toggle" class="ghost-pill-btn mono" aria-pressed="false">
+          <span>👻</span>
+          <span id="ghost-pill-label">Ghost Preview</span>
+          <span class="kbd-mini desktop-only">Space</span>
+        </button>
       </div>
 
-      <!-- Interactive SVG Node-Graph -->
-      <div class="topology-svg-wrap">
-        <svg id="topology-svg" viewBox="0 0 960 520" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <!-- Animated Isometric 3D SVG Diorama -->
+      <div class="iso-svg-shell">
+        <svg
+          id="iso-svg"
+          viewBox="0 0 920 480"
+          preserveAspectRatio="xMidYMid meet"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <defs>
-            <filter id="glow-crimson" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
+            <!-- Soft Glow Filters -->
+            <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glow-crimson" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
             <filter id="glow-emerald" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
+              <feGaussianBlur stdDeviation="7" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
-            <linearGradient id="bar-crimson" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#FF2A4B" />
-              <stop offset="100%" stop-color="#FF6B81" />
+            <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+
+            <!-- Gradients for Isometric 3D Faces -->
+            <linearGradient id="table-surface" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(18, 35, 66, 0.52)" />
+              <stop offset="50%" stop-color="rgba(10, 20, 40, 0.72)" />
+              <stop offset="100%" stop-color="rgba(8, 16, 32, 0.48)" />
             </linearGradient>
-            <linearGradient id="bar-emerald" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#059669" />
-              <stop offset="100%" stop-color="#00E5A0" />
+
+            <linearGradient id="amber-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FCD34D" />
+              <stop offset="100%" stop-color="#D97706" />
             </linearGradient>
-            <linearGradient id="bar-amber" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#D97706" />
-              <stop offset="100%" stop-color="#FBBF24" />
+            <linearGradient id="amber-left" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#B45309" />
+              <stop offset="100%" stop-color="#451A03" />
             </linearGradient>
+            <linearGradient id="amber-right" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#78350F" />
+            </linearGradient>
+
+            <linearGradient id="chip-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#334155" />
+              <stop offset="100%" stop-color="#0F172A" />
+            </linearGradient>
+            <linearGradient id="chip-left" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E293B" />
+              <stop offset="100%" stop-color="#090F1C" />
+            </linearGradient>
+            <linearGradient id="chip-right" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569" />
+              <stop offset="100%" stop-color="#1E293B" />
+            </linearGradient>
+
+            <linearGradient id="db-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1E3A34" />
+              <stop offset="100%" stop-color="#0B1F1C" />
+            </linearGradient>
+            <linearGradient id="db-left" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F2924" />
+              <stop offset="100%" stop-color="#061412" />
+            </linearGradient>
+            <linearGradient id="db-right" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#154238" />
+              <stop offset="100%" stop-color="#0A221E" />
+            </linearGradient>
+
+            <linearGradient id="holo-billboard-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(255, 59, 92, 0.22)" />
+              <stop offset="100%" stop-color="rgba(16, 12, 26, 0.78)" />
+            </linearGradient>
+
+            <clipPath id="iso-table-clip">
+              <polygon points="460,92 882,278 460,464 38,278" />
+            </clipPath>
           </defs>
 
-          <!-- Subtle Telemetry Radar Rings centered on pgbouncer-prod-01 -->
-          <g opacity="0.22" pointer-events="none">
-            <circle cx="515" cy="255" r="115" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 6" />
-            <circle cx="515" cy="255" r="195" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 8" />
-            <line x1="515" y1="45" x2="515" y2="465" stroke="rgba(255,255,255,0.05)" />
-            <line x1="80" y1="255" x2="900" y2="255" stroke="rgba(255,255,255,0.05)" />
+          <!-- 1. ISOMETRIC WAR-ROOM GRID FLOOR -->
+          <g id="iso-floor">
+            <!-- Outer Table Rim Glow -->
+            <polygon
+              points="460,92 882,278 460,464 38,278"
+              fill="url(#table-surface)"
+              stroke="rgba(56, 189, 248, 0.25)"
+              stroke-width="1.2"
+            />
+            <!-- Subtle Isometric Grid Lines -->
+            <g clip-path="url(#iso-table-clip)" stroke="rgba(56, 189, 248, 0.08)" stroke-width="1">
+              <!-- NE-SW lines -->
+              <line x1="108" y1="247" x2="530" y2="433" />
+              <line x1="178" y1="216" x2="600" y2="402" />
+              <line x1="249" y1="185" x2="671" y2="371" />
+              <line x1="319" y1="154" x2="741" y2="340" />
+              <line x1="390" y1="123" x2="812" y2="309" />
+              <!-- NW-SE lines -->
+              <line x1="812" y1="247" x2="390" y2="433" />
+              <line x1="742" y1="216" x2="320" y2="402" />
+              <line x1="671" y1="185" x2="249" y2="371" />
+              <line x1="601" y1="154" x2="179" y2="340" />
+              <line x1="530" y1="123" x2="108" y2="309" />
+            </g>
+            <!-- Table Edge Thickness Bevel -->
+            <polyline points="38,278 460,464 882,278" fill="none" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.8" />
+            <polyline points="38,284 460,470 882,284" fill="none" stroke="rgba(56, 189, 248, 0.12)" stroke-width="1.2" />
+
+            <!-- Emerald Healing Wave Diamond (animates on Verified Fix) -->
+            <polygon
+              id="iso-heal-wave"
+              class="iso-heal-wave"
+              points="460,218 596,278 460,338 324,278"
+              fill="none"
+              stroke="#00E599"
+              stroke-width="2.5"
+              opacity="0"
+            />
           </g>
 
-          <!-- Shockwave Emitter on billing-worker (Ghost Preview) -->
-          <g id="shockwave-billing" transform="translate(170, 145)">
-            <circle class="shockwave-ring shockwave-ring-1" cx="0" cy="0" r="26" />
-            <circle class="shockwave-ring shockwave-ring-2" cx="0" cy="0" r="26" />
-            <circle class="shockwave-ring shockwave-ring-3" cx="0" cy="0" r="26" />
-          </g>
+          <!-- 2. ANIMATED LASER CONDUITS & DATA PACKET STREAMS -->
+          <g id="iso-conduits">
+            <!-- Base Tracks -->
+            <path id="path-app-pgb" class="iso-track" d="M 244 316 C 314 300, 352 292, 404 282" />
+            <path id="path-pgb-db" class="iso-track" d="M 516 266 C 578 256, 616 248, 668 238" />
 
-          <!-- Emerald Recovery Wave on pgbouncer-prod-01 -->
-          <g id="heal-wave-pgbouncer" transform="translate(515, 255)">
-            <circle class="heal-ring" cx="0" cy="0" r="22" />
-          </g>
+            <!-- Animated Laser Beams -->
+            <path id="beam-app-pgb" class="iso-beam beam-surge" d="M 244 316 C 314 300, 352 292, 404 282" />
+            <path id="beam-pgb-db" class="iso-beam beam-emerald" d="M 516 266 C 578 256, 616 248, 668 238" />
 
-          <!-- Connection Conduits -->
-          <g id="edges-layer">
-            <!-- billing-worker -> pgbouncer-prod-01 -->
-            <path id="path-billing-pgb" class="edge-track" d="M 278 145 C 360 145, 360 232, 412 232" />
-            <path id="stream-billing-pgb" class="edge-stream congested" d="M 278 145 C 360 145, 360 232, 412 232" />
+            <!-- Projection Beams from PgBouncer -> Ghost Preview Hologram Billboard -->
+            <path id="ghost-ray-1" class="ghost-ray" d="M 460 198 L 560 104" />
+            <path id="ghost-ray-2" class="ghost-ray" d="M 484 206 L 788 122" />
+            <path id="ghost-surge-arc" class="ghost-surge-arc" d="M 224 274 C 300 185, 378 164, 444 198" />
 
-            <!-- invoice-generator -> pgbouncer-prod-01 -->
-            <path id="path-invoice-pgb" class="edge-track" d="M 278 365 C 360 365, 360 278, 412 278" />
-            <path id="stream-invoice-pgb" class="edge-stream congested" d="M 278 365 C 360 365, 360 278, 412 278" />
-
-            <!-- pgbouncer-prod-01 -> postgres-primary -->
-            <path id="path-pgb-pg" class="edge-track" d="M 622 255 L 712 255" />
-            <path id="stream-pgb-pg" class="edge-stream choked" d="M 622 255 L 712 255" />
-
-            <!-- Animated Data-Packet Orbs (rendered UNDER label badges so text stays crisp) -->
+            <!-- 60fps Traveling Packet Orbs -->
             <g id="packets-layer"></g>
+          </g>
 
-            <!-- Edge Telemetry Labels -->
-            <g class="mono" font-size="9.5" pointer-events="none">
-              <rect x="308" y="152" width="86" height="18" rx="4" fill="#05070A" stroke="rgba(255,42,75,0.45)" id="edge-lbl-bg-1" />
-              <text x="351" y="164" text-anchor="middle" fill="#FF6B81" id="edge-lbl-1">4,820 req/m</text>
+          <!-- 3. HOLOGRAPHIC GHOST PREVIEW BILLBOARD (Interactive) -->
+          <g id="ghost-billboard" class="ghost-billboard" role="button" tabindex="0" aria-label="Toggle Ghost Preview Simulation">
+            <rect x="548" y="24" width="298" height="98" rx="10" fill="url(#holo-billboard-bg)" stroke="rgba(255, 59, 92, 0.58)" stroke-width="1.2" />
+            <!-- Hologram scanline accents -->
+            <line x1="560" y1="50" x2="834" y2="50" stroke="rgba(255, 59, 92, 0.22)" stroke-width="1" />
+            <circle cx="566" cy="38" r="3.8" fill="#FF3B5C" filter="url(#glow-crimson)" />
+            <text x="578" y="42" class="svg-mono-xs" fill="#FDA4AF" font-weight="700" letter-spacing="1.1">GHOST SIMULATION · COUNTERFACTUAL</text>
+            <text id="ghost-bb-headline" x="562" y="75" class="svg-mono-lg" fill="#FFFFFF" font-weight="800">240/100 THUNDERING HERD</text>
+            <text id="ghost-bb-sub" x="562" y="96" class="svg-sans-xs" fill="#FECDD3">Stateless pod restart floods PgBouncer · -$3,840/min</text>
+            <rect x="752" y="102" width="84" height="14" rx="4" fill="rgba(255,59,92,0.22)" />
+            <text id="ghost-bb-cta" x="794" y="112" text-anchor="middle" class="svg-mono-xxs" fill="#FF8FA3">CLICK / SPACE</text>
+          </g>
 
-              <rect x="308" y="340" width="86" height="18" rx="4" fill="#05070A" stroke="rgba(255,42,75,0.4)" id="edge-lbl-bg-2" />
-              <text x="351" y="352" text-anchor="middle" fill="#FF8DA1" id="edge-lbl-2">910 req/m</text>
+          <!-- 4. NODE 1 (LEFT — AMBER 3D APP CONTAINER CUBE: billing-worker / invoice-generator) -->
+          <g id="iso-node-app" class="iso-node iso-float-1" data-node="app" transform="translate(198, 290)">
+            <!-- Shockwave rings (visible in Ghost Preview) -->
+            <ellipse id="app-shock-1" class="iso-shock-ring" cx="0" cy="24" rx="46" ry="22" />
+            <ellipse id="app-shock-2" class="iso-shock-ring iso-shock-delay" cx="0" cy="24" rx="46" ry="22" />
 
-              <rect x="628" y="224" width="78" height="18" rx="4" fill="#05070A" stroke="rgba(245,158,11,0.45)" id="edge-lbl-bg-3" />
-              <text x="667" y="236" text-anchor="middle" fill="#FBBF24" id="edge-lbl-3">CHOKED</text>
+            <!-- Luminous Amber Base Pad -->
+            <polygon id="app-pad" points="0,-6 64,24 0,54 -64,24" fill="rgba(245, 158, 11, 0.16)" stroke="#F59E0B" stroke-width="1.3" filter="url(#glow-amber)" />
+            <polygon points="0,2 48,24 0,46 -48,24" fill="rgba(245, 158, 11, 0.10)" stroke="rgba(252, 211, 77, 0.45)" stroke-width="0.9" />
+
+            <!-- Isometric 3D Amber Container Cube Stack -->
+            <g transform="translate(0, -18)">
+              <!-- Bottom tier cube -->
+              <polygon points="0,-24 40,-6 40,22 0,40 -40,22 -40,-6" fill="rgba(15,23,42,0.8)" />
+              <polygon id="app-face-l" points="-40,-6 0,12 0,40 -40,22" fill="url(#amber-left)" stroke="rgba(253,224,71,0.35)" stroke-width="0.8" />
+              <polygon id="app-face-r" points="40,-6 0,12 0,40 40,22" fill="url(#amber-right)" stroke="rgba(253,224,71,0.45)" stroke-width="0.8" />
+              <polygon id="app-face-t" points="0,-24 40,-6 0,12 -40,-6" fill="url(#amber-top)" stroke="#FDE68A" stroke-width="1" />
+              <!-- Pod grid lines on top face -->
+              <line x1="-20" y1="-15" x2="20" y2="3" stroke="rgba(120,53,15,0.45)" stroke-width="1" />
+              <line x1="20" y1="-15" x2="-20" y2="3" stroke="rgba(120,53,15,0.45)" stroke-width="1" />
+              <!-- Glowing status LEDs on left face -->
+              <circle cx="-26" cy="11" r="2.2" fill="#FEF08A" />
+              <circle cx="-16" cy="15.5" r="2.2" fill="#FEF08A" />
+              <circle cx="-6" cy="20" r="2.2" fill="#FF3B5C" />
+            </g>
+
+            <!-- Circular Load Gauge Ring beside node -->
+            <g transform="translate(-76, -34)">
+              <circle cx="0" cy="0" r="20" fill="rgba(6, 11, 22, 0.88)" stroke="rgba(148,163,184,0.22)" stroke-width="3" />
+              <circle
+                id="app-gauge-arc"
+                cx="0" cy="0" r="20"
+                fill="none"
+                stroke="#F59E0B"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-dasharray="125.6"
+                stroke-dashoffset="10"
+                transform="rotate(-90)"
+              />
+              <text id="app-gauge-pct" x="0" y="4" text-anchor="middle" class="svg-mono-xs" fill="#FDE68A" font-weight="800">98%</text>
+            </g>
+
+            <!-- Floating Node Telemetry Tag -->
+            <g transform="translate(0, 74)">
+              <rect x="-102" y="-12" width="204" height="50" rx="8" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(245, 158, 11, 0.45)" stroke-width="1" />
+              <text id="iso-app-name" x="0" y="6" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">billing-worker v2.6</text>
+              <text id="iso-app-badges" x="0" y="26" text-anchor="middle" class="svg-mono-xs" fill="#FBBF24">98/100 CONNS · 240 req/s</text>
             </g>
           </g>
 
-          <!-- Production Service Nodes -->
-          <g id="nodes-layer">
-            <!-- NODE 1: billing-worker (dynamic primary service) -->
-            <g id="node-billing" class="topo-node status-critical" data-node="billing-worker" transform="translate(56, 86)">
-              <rect class="node-bg" width="222" height="118" rx="10" />
-              <circle id="dot-billing" cx="18" cy="22" r="4.5" fill="#FF2A4B" />
-              <text id="label-billing" class="node-label" x="30" y="26">billing-worker</text>
-              <text id="sub-billing" class="node-sub" x="18" y="44">v2.6 · 24 pods · pool=25</text>
-              <rect id="badge-bg-billing" x="152" y="12" width="56" height="18" rx="4" fill="rgba(255,42,75,0.18)" stroke="rgba(255,42,75,0.6)" />
-              <text id="badge-txt-billing" class="node-badge-text" x="180" y="24" text-anchor="middle" fill="#FF6B81">SEV-1</text>
-              <line x1="16" y1="58" x2="206" y2="58" stroke="rgba(255,255,255,0.08)" />
-              <text id="metric1-billing" class="node-metric-primary" x="18" y="79" fill="#FF6B81">ERR 78.2%</text>
-              <text id="metric2-billing" class="node-metric-secondary" x="204" y="79" text-anchor="end">p99 24.9s</text>
-              <rect x="18" y="92" width="186" height="7" rx="3.5" fill="rgba(255,255,255,0.07)" />
-              <rect id="bar-billing" x="18" y="92" width="160" height="7" rx="3.5" fill="url(#bar-crimson)" />
+          <!-- 5. NODE 2 (CENTER — METALLIC PGBOUNCER CHIP + ROTATING 3D HOLOGRAPHIC RING) -->
+          <g id="iso-node-pgb" class="iso-node iso-float-2" data-node="pgbouncer" transform="translate(460, 270)">
+            <!-- Shockwave ring -->
+            <ellipse id="pgb-shock-1" class="iso-shock-ring" cx="0" cy="18" rx="64" ry="30" />
+
+            <!-- Glowing Crimson / Emerald Base Pad -->
+            <polygon id="pgb-pad" points="0,-16 74,18 0,52 -74,18" fill="rgba(255, 59, 92, 0.16)" stroke="#FF3B5C" stroke-width="1.4" filter="url(#glow-crimson)" />
+
+            <!-- Isometric 3D Metallic Gateway/Router Chip -->
+            <g transform="translate(0, -10)">
+              <polygon points="-48,2 0,24 0,40 -48,18" fill="url(#chip-left)" stroke="rgba(148,163,184,0.3)" stroke-width="0.9" />
+              <polygon points="48,2 0,24 0,40 48,18" fill="url(#chip-right)" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
+              <polygon points="0,-20 48,2 0,24 -48,2" fill="url(#chip-top)" stroke="rgba(148,163,184,0.5)" stroke-width="1.1" />
+              <!-- Inner Metallic Silicon Die -->
+              <polygon id="pgb-core" points="0,-10 24,1 0,12 -24,1" fill="rgba(255,59,92,0.22)" stroke="#FF3B5C" stroke-width="1.1" />
+              <!-- Router Circuit Pins -->
+              <g stroke="#38BDF8" stroke-width="1.2" opacity="0.7">
+                <line x1="-34" y1="22" x2="-34" y2="29" />
+                <line x1="-22" y1="27" x2="-22" y2="34" />
+                <line x1="-10" y1="33" x2="-10" y2="40" />
+                <line x1="10" y1="33" x2="10" y2="40" />
+                <line x1="22" y1="27" x2="22" y2="34" />
+                <line x1="34" y1="22" x2="34" y2="29" />
+              </g>
             </g>
 
-            <!-- NODE 2: invoice-generator (dynamic peer service) -->
-            <g id="node-invoice" class="topo-node status-warning" data-node="invoice-generator" transform="translate(56, 306)">
-              <rect class="node-bg" width="222" height="118" rx="10" />
-              <circle id="dot-invoice" cx="18" cy="22" r="4.5" fill="#F59E0B" />
-              <text id="label-invoice" class="node-label" x="30" y="26">invoice-generator</text>
-              <text id="sub-invoice" class="node-sub" x="18" y="44">v1.9 · 12 pods · pool=20+10</text>
-              <rect id="badge-bg-invoice" x="150" y="12" width="58" height="18" rx="4" fill="rgba(245,158,11,0.16)" stroke="rgba(245,158,11,0.55)" />
-              <text id="badge-txt-invoice" class="node-badge-text" x="179" y="24" text-anchor="middle" fill="#FBBF24">STALLED</text>
-              <line x1="16" y1="58" x2="206" y2="58" stroke="rgba(255,255,255,0.08)" />
-              <text id="metric1-invoice" class="node-metric-primary" x="18" y="79" fill="#FBBF24">ERR 41.8%</text>
-              <text id="metric2-invoice" class="node-metric-secondary" x="204" y="79" text-anchor="end">p99 30.1s</text>
-              <rect x="18" y="92" width="186" height="7" rx="3.5" fill="rgba(255,255,255,0.07)" />
-              <rect id="bar-invoice" x="18" y="92" width="132" height="7" rx="3.5" fill="url(#bar-amber)" />
+            <!-- Floating, Rotating 3D Crimson (or Emerald) Holographic Ring -->
+            <g id="holo-ring-wrap" transform="translate(0, -56)">
+              <!-- Perspective-squashed rotating ring -->
+              <g transform="scale(1, 0.42)">
+                <g id="holo-ring-spinner" class="holo-ring-spin">
+                  <circle id="holo-ring-outer" cx="0" cy="0" r="64" fill="none" stroke="#FF3B5C" stroke-width="4" stroke-dasharray="68 24 22 18" filter="url(#glow-crimson)" />
+                  <circle id="holo-ring-inner" cx="0" cy="0" r="49" fill="none" stroke="rgba(255, 130, 150, 0.72)" stroke-width="2" stroke-dasharray="14 14" />
+                  <circle cx="64" cy="0" r="4" fill="#FFFFFF" />
+                  <circle cx="-64" cy="0" r="3.5" fill="#FF3B5C" />
+                </g>
+              </g>
+              <!-- Center Floating Conns Callout -->
+              <rect id="pgb-pill-bg" x="-86" y="-50" width="172" height="36" rx="8" fill="rgba(24, 8, 16, 0.90)" stroke="#FF3B5C" stroke-width="1.2" />
+              <text id="pgb-conns-txt" x="0" y="-34" text-anchor="middle" class="svg-mono-sm" fill="#FFFFFF" font-weight="800">98/100 CONNS</text>
+              <text id="pgb-sat-txt" x="0" y="-20" text-anchor="middle" class="svg-mono-xxs" fill="#FDA4AF">CRITICAL POOL SATURATION (98%)</text>
             </g>
 
-            <!-- NODE 3: pgbouncer-prod-01 (dynamic bottleneck dependency) -->
-            <g id="node-pgbouncer" class="topo-node status-critical" data-node="pgbouncer-prod-01" transform="translate(412, 186)">
-              <rect class="node-bg" width="210" height="138" rx="11" />
-              <circle id="dot-pgbouncer" cx="18" cy="22" r="4.5" fill="#FF2A4B" />
-              <text id="label-pgbouncer" class="node-label" x="30" y="26">pgbouncer-prod-01</text>
-              <text id="sub-pgbouncer" class="node-sub" x="18" y="44">:6432 · transaction pool</text>
-              <rect id="badge-bg-pgbouncer" x="18" y="54" width="174" height="22" rx="5" fill="rgba(255,42,75,0.16)" stroke="rgba(255,42,75,0.65)" />
-              <text id="conn-pgbouncer" class="node-metric-primary" x="105" y="69" text-anchor="middle" fill="#FF6B81">98/100 CONNS</text>
-              <text id="wait-pgbouncer" class="node-metric-secondary" x="18" y="97">215 WAITING CLIENTS</text>
-              <rect x="18" y="108" width="174" height="9" rx="4.5" fill="rgba(255,255,255,0.07)" />
-              <rect id="bar-pgbouncer" x="18" y="108" width="170" height="9" rx="4.5" fill="url(#bar-crimson)" />
+            <!-- Node Label Below -->
+            <g transform="translate(0, 72)">
+              <rect x="-82" y="-12" width="164" height="32" rx="7" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(255, 59, 92, 0.45)" stroke-width="1" id="pgb-lbl-box" />
+              <text id="iso-pgb-name" x="0" y="9" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">pgbouncer-prod-01</text>
+            </g>
+          </g>
+
+          <!-- 6. NODE 3 (RIGHT — EMERALD 3D DATABASE SERVER STACK: postgres-primary) -->
+          <g id="iso-node-db" class="iso-node iso-float-3" data-node="postgres" transform="translate(716, 224)">
+            <!-- Luminous Emerald Base Pad -->
+            <polygon id="db-pad" points="0,-6 64,24 0,54 -64,24" fill="rgba(0, 229, 153, 0.14)" stroke="#00E599" stroke-width="1.3" filter="url(#glow-emerald)" />
+
+            <!-- 3-Tier Isometric Emerald Database Server Stack -->
+            <g transform="translate(0, -34)">
+              <!-- Tier 3 (bottom) -->
+              <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.35)" stroke-width="0.8" />
+              <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.45)" stroke-width="0.8" />
+              <polygon points="0,7 38,24 0,41 -38,24" fill="url(#db-top)" stroke="#10B981" stroke-width="0.9" />
+              <circle cx="-26" cy="34" r="1.9" fill="#00E599" />
+
+              <!-- Tier 2 (middle) -->
+              <g transform="translate(0, -17)">
+                <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.35)" stroke-width="0.8" />
+                <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.45)" stroke-width="0.8" />
+                <polygon points="0,7 38,24 0,41 -38,24" fill="url(#db-top)" stroke="#10B981" stroke-width="0.9" />
+                <circle cx="-26" cy="34" r="1.9" fill="#00E599" />
+                <circle cx="-18" cy="37.5" r="1.9" fill="#00E599" />
+              </g>
+
+              <!-- Tier 1 (top) -->
+              <g transform="translate(0, -34)">
+                <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.45)" stroke-width="0.9" />
+                <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.55)" stroke-width="0.9" />
+                <polygon points="0,7 38,24 0,41 -38,24" fill="url(#db-top)" stroke="#00E599" stroke-width="1.2" />
+                <circle cx="-26" cy="34" r="2.1" fill="#00E599" />
+                <circle cx="-18" cy="37.5" r="2.1" fill="#38BDF8" />
+              </g>
             </g>
 
-            <!-- NODE 4: postgres-primary (dynamic backing datastore) -->
-            <g id="node-postgres" class="topo-node status-warning" data-node="postgres-primary" transform="translate(712, 196)">
-              <rect class="node-bg" width="218" height="118" rx="10" />
-              <circle id="dot-postgres" cx="18" cy="22" r="4.5" fill="#F59E0B" />
-              <text id="label-postgres" class="node-label" x="30" y="26">postgres-primary</text>
-              <text id="sub-postgres" class="node-sub" x="18" y="44">PostgreSQL 16 · billing_prod</text>
-              <line x1="16" y1="58" x2="202" y2="58" stroke="rgba(255,255,255,0.08)" />
-              <text id="metric1-postgres" class="node-metric-primary" x="18" y="79" fill="#FBBF24">SLOTS 98/100</text>
-              <text id="metric2-postgres" class="node-metric-secondary" x="200" y="79" text-anchor="end">CPU 84%</text>
-              <rect x="18" y="92" width="182" height="7" rx="3.5" fill="rgba(255,255,255,0.07)" />
-              <rect id="bar-postgres" x="18" y="92" width="168" height="7" rx="3.5" fill="url(#bar-amber)" />
+            <!-- Floating Node Telemetry Tag -->
+            <g transform="translate(0, 74)">
+              <rect x="-106" y="-12" width="212" height="50" rx="8" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(0, 229, 153, 0.48)" stroke-width="1" />
+              <text id="iso-db-name" x="0" y="6" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">postgres-primary</text>
+              <text id="iso-db-badges" x="0" y="26" text-anchor="middle" class="svg-mono-xs" fill="#00E599">HEALTHY · 12ms · 34/100 CONNS</text>
             </g>
           </g>
         </svg>
+
+        <!-- Click-to-Inspect Live Telemetry Popover -->
+        <aside id="node-inspector" class="node-inspector glass-card" aria-label="Service Telemetry Inspector">
+          <div class="inspector-head">
+            <div class="inspector-title-row">
+              <span id="insp-name" class="mono">pgbouncer-prod-01</span>
+              <span id="insp-badge" class="insp-badge critical">CRITICAL</span>
+            </div>
+            <button id="insp-close" class="icon-close" title="Close Inspector (Esc)">✕</button>
+          </div>
+          <div id="insp-metrics" class="insp-metrics"></div>
+          <div id="insp-log" class="insp-log mono"></div>
+        </aside>
       </div>
 
-      <!-- Compact Bottom-Left Live Telemetry Inspector -->
-      <aside id="node-inspector" class="node-inspector glass-panel" aria-label="Service Telemetry Inspector">
-        <div class="inspector-header">
-          <div class="inspector-title-group">
-            <span id="insp-name" class="inspector-title">pgbouncer-prod-01</span>
-            <span id="insp-status" class="inspector-status critical">SATURATED</span>
-          </div>
-          <button id="insp-close" class="inspector-close" title="Close Inspector (Esc)">✕</button>
+      <!-- Floating Telemetry Strip centered below the table -->
+      <div class="telemetry-strip-wrap">
+        <div id="telemetry-strip" class="telemetry-strip glass-card mono">
+          <span class="tele-dot"></span>
+          <span id="telemetry-strip-text">Telemetry: 1.4K req/s · Latency: 38ms · Loss: 0.04%</span>
         </div>
-        <div id="insp-grid" class="inspector-grid"></div>
-        <div id="insp-log" class="inspector-log"></div>
-      </aside>
+      </div>
+
+      <!-- Bottom 3-Step Story Rail (under the isometric stage) -->
+      <nav id="story-rail" class="story-rail glass-card" aria-label="Hindsight Memory 3-Step Story Timeline">
+        <div class="rail-track">
+          <div id="rail-progress" class="rail-progress"></div>
+          <div id="rail-pulse" class="rail-pulse"></div>
+        </div>
+
+        <button class="rail-pin" id="ms-day1" data-day="1">
+          <span class="pin-orb crimson"></span>
+          <div class="pin-copy">
+            <div class="pin-title">Day 1: The Mistake</div>
+            <div class="pin-sub mono">Learned Anti-Pattern · INC-101</div>
+          </div>
+        </button>
+
+        <button class="rail-pin" id="ms-day4" data-day="4">
+          <span class="pin-orb cyan"></span>
+          <div class="pin-copy">
+            <div class="pin-title">Day 4: The Rule</div>
+            <div class="pin-sub mono">Cross-Service reflect() · INC-102</div>
+          </div>
+        </button>
+
+        <button class="rail-pin active" id="ms-day9" data-day="9">
+          <span class="pin-orb emerald"></span>
+          <div class="pin-copy">
+            <div class="pin-title">Day 9: The Save</div>
+            <div class="pin-sub mono">Active Interception &amp; Heal · INC-103</div>
+          </div>
+        </button>
+      </nav>
     </section>
 
     <!-- ===================================================================
-         ZONE 3: Right Floating HUD — Dual-Brain Interception Panel (380px)
+         RIGHT COLUMN (~38%): Dual-Brain Comparison Cards
          =================================================================== -->
-    <aside class="dual-brain-hud" aria-label="Dual-Brain Interception Panel">
-      <!-- Top Card: Ghost Amber — Stateless Groq · 0 Memories -->
-      <section class="brain-card brain-card-amnesia glass-panel">
-        <div class="brain-card-header">
-          <div class="brain-label amber">
-            <span>◌</span>
-            <span>Stateless Groq</span>
+    <aside class="dual-brain-col" aria-label="Dual-Brain Comparison Panel">
+      <!-- TOP CARD: Stateless AI — Zero Memory -->
+      <section class="brain-card card-stateless glass-card">
+        <div class="card-head">
+          <div class="card-title crimson-text">
+            <span class="title-dot crimson"></span>
+            <span>Stateless AI — Zero Memory</span>
           </div>
-          <div class="brain-meta-pills">
-            <span class="meta-pill amber">0 Memories</span>
-            <span id="amnesia-latency" class="meta-pill">312 ms</span>
-          </div>
+          <span id="amnesia-latency" class="pill-tag crimson mono">0 MEM · 312ms</span>
         </div>
 
-        <p id="amnesia-reasoning" class="brain-reasoning">
-          Amnesia Mode sees dropped connections under peak load and defaults to a blind pod rollout restart.
-        </p>
+        <div id="amnesia-cmd" class="terminal-cmd crimson-cmd mono">kubectl rollout restart deployment/billing-worker -n prod</div>
 
-        <div id="amnesia-cmd" class="cmd-box amber-cmd">
-          kubectl rollout restart deployment/billing-worker -n prod
-        </div>
-
-        <!-- Tactile Hold-to-Execute Locked by Crimson Scar Interception Overlay -->
-        <div id="locked-exec-zone" class="locked-exec-zone" role="button" tabindex="0" aria-label="Intercepted risky command">
-          <div class="btn-hold-underlay" aria-hidden="true">Hold to Execute Blind Command</div>
-          <div id="scar-lock-overlay" class="scar-lock-overlay">
-            <div class="scar-lock-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            <div class="scar-lock-text">
-              <div id="scar-lock-title" class="scar-lock-title">INTERCEPTED BY BODHIGUARD</div>
-              <div id="scar-lock-sub" class="scar-lock-sub">
-                Recalled Scar from Day 1 (INC-101): Causes Thundering Herd
-              </div>
-            </div>
+        <!-- Interactive Blind Restart Trap Box (triggers lock-shake interception) -->
+        <div id="locked-exec-zone" class="trap-alert-box" role="button" tabindex="0" aria-label="Attempt blocked blind restart command">
+          <div class="trap-alert-icon">⚠</div>
+          <div class="trap-alert-copy">
+            <div id="trap-alert-title" class="trap-alert-title mono">BLIND RESTART TRAP</div>
+            <div id="trap-alert-sub" class="trap-alert-sub">Triggers 240/100 Thundering Herd Crash (click to test lock)</div>
           </div>
         </div>
       </section>
 
-      <!-- Bottom Card: Cyber Emerald — BodhiGuard · 3 Memories Recalled -->
-      <section class="brain-card brain-card-bodhi glass-panel">
-        <div class="brain-card-header">
-          <div class="brain-label emerald">
-            <span>◈</span>
-            <span>BodhiGuard</span>
+      <!-- BOTTOM HERO CARD: BodhiGuard — Hindsight Memory Engine -->
+      <section class="brain-card card-bodhi glass-card">
+        <div class="card-head">
+          <div class="card-title emerald-text">
+            <span class="title-dot emerald"></span>
+            <span>BodhiGuard — Hindsight Memory Engine</span>
           </div>
-          <div class="brain-meta-pills">
-            <span id="bodhi-mem-pill" class="meta-pill emerald">3 Memories Recalled</span>
-            <span id="bodhi-conf-pill" class="meta-pill emerald">98% Confidence</span>
+          <span id="bodhi-conf-pill" class="pill-tag emerald mono">98% CONF</span>
+        </div>
+
+        <!-- Centered Glowing 3D Crimson Shield + Padlock SVG -->
+        <div class="hero-shield-wrap">
+          <div id="hero-shield-glow" class="hero-shield-glow">
+            <svg id="hero-shield-svg" class="hero-shield-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="shield-grad-crimson" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF5C77" />
+                  <stop offset="50%" stop-color="#EF4444" />
+                  <stop offset="100%" stop-color="#7F1D1D" />
+                </linearGradient>
+                <linearGradient id="shield-grad-emerald" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34D399" />
+                  <stop offset="50%" stop-color="#10B981" />
+                  <stop offset="100%" stop-color="#064E3B" />
+                </linearGradient>
+              </defs>
+              <!-- 3D Beveled Outer Shield -->
+              <path
+                id="shield-outer-path"
+                d="M32 5L54 13.5V30C54 44.2 44.6 55.4 32 59.5C19.4 55.4 10 44.2 10 30V13.5L32 5Z"
+                fill="rgba(239, 68, 68, 0.16)"
+                stroke="url(#shield-grad-crimson)"
+                stroke-width="2.4"
+              />
+              <!-- Inner 3D Facet -->
+              <path
+                id="shield-inner-path"
+                d="M32 10.5L48.5 17V29.8C48.5 41 41.3 49.8 32 53.3C22.7 49.8 15.5 41 15.5 29.8V17L32 10.5Z"
+                fill="rgba(239, 68, 68, 0.14)"
+                stroke="rgba(255, 255, 255, 0.18)"
+                stroke-width="1"
+              />
+              <!-- Padlock Icon (swaps to checkmark on heal) -->
+              <g id="shield-padlock">
+                <rect x="24" y="30" width="16" height="13" rx="3" fill="#FF3B5C" stroke="#FFE4E6" stroke-width="1.2" />
+                <path d="M27.5 30V25.5C27.5 23 29.5 21 32 21C34.5 21 36.5 23 36.5 25.5V30" stroke="#FFE4E6" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="32" cy="36.2" r="1.7" fill="#060B16" />
+              </g>
+              <path id="shield-check" d="M23 33.5L29.5 40L42 26" stroke="#00E599" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="display:none;" />
+            </svg>
+          </div>
+          <div id="intercept-banner" class="intercept-banner mono">
+            🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED
           </div>
         </div>
 
-        <div id="live-proof-strip" class="live-proof-strip">
-          <span id="live-proof-badge" class="proof-dot-label">● DEMO PRESET</span>
-          <span id="live-proof-metrics" class="mono">qwen3.8-27b · 384ms · recall(): 3 facts</span>
+        <!-- Steel-Blue RECALLED SCAR Box -->
+        <div id="recalled-scar-box" class="recalled-scar-box">
+          <div class="scar-box-head mono">
+            <span id="scar-box-label">RECALLED SCAR</span>
+            <span id="scar-box-tag">ANTI-PATTERN MEMORY</span>
+          </div>
+          <div id="bodhi-reasoning" class="scar-box-body">
+            INC-101 (Day 1) — Pod restart during saturation caused SEV-1 thundering-herd crash. Reload PgBouncer &amp; cap DB_POOL_SIZE=15 instead.
+          </div>
         </div>
 
-        <p id="bodhi-reasoning" class="brain-reasoning">
-          Helm drift reverted DB_POOL_SIZE to 25 on v2.6 pods, exhausting pgbouncer-prod-01 (98/100). Blocked pod restart anti-pattern; draining PgBouncer and capping worker pool to 15 restores stability without dropping active charges.
-        </p>
+        <!-- Verified Runbook Command -->
+        <div id="bodhi-cmd" class="terminal-cmd emerald-cmd mono">sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod</div>
 
-        <div id="bodhi-cmd" class="cmd-box emerald-cmd">
-          sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod
-        </div>
-
-        <div class="exec-actions-row">
-          <button id="btn-exec-verified" class="btn-exec-verified">
-            <span>▶</span>
-            <span id="btn-exec-verified-label">Simulate Fix (Sandbox)</span>
+        <!-- Single-Row Action Buttons: Execute Verified Fix + Post-Mortem -->
+        <div class="hero-actions-row">
+          <button id="btn-exec-verified" class="btn-execute-fix">
+            <span class="exec-main" id="btn-exec-verified-label">⚡ Execute Verified Fix</span>
+            <span class="exec-sub mono" id="btn-exec-verified-sub">Set DB_POOL_SIZE=15 &amp; drain connections</span>
           </button>
-          <button id="btn-copy-postmortem" class="btn-postmortem" disabled title="Simulate Verified Fix first to export incident Post-Mortem">
+          <button id="btn-copy-postmortem" class="btn-postmortem" disabled title="Execute Verified Fix first to copy Markdown Post-Mortem">
             <span>📋</span>
             <span>Post-Mortem</span>
           </button>
         </div>
 
-        <div id="exec-terminal" class="exec-terminal"></div>
+        <!-- Live Sandbox Execution Terminal Output -->
+        <div id="exec-terminal" class="exec-terminal mono"></div>
 
-        <!-- Pinned Synthesized Policy from Hindsight reflect() -->
-        <div id="pinned-reflect-card" class="pinned-reflect-card" role="button" tabindex="0" title="Click to inspect full Hindsight reflect() Memory Graph">
-          <div class="pinned-reflect-head">
-            <span class="pinned-reflect-badge">◎ SYNTHESIZED POLICY (Hindsight reflect())</span>
-            <span id="pinned-reflect-ts" class="pinned-reflect-ts">SYNCED</span>
-          </div>
-          <div id="pinned-reflect-text" class="pinned-reflect-text">
-            Cross-incident rule (INC-101 + INC-102): Never restart worker deployments on PgBouncer saturation; reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.
+        <!-- Collapsible Recalled Evidence & reflect() Policy Drawer -->
+        <div class="evidence-wrap">
+          <button id="evidence-toggle" class="evidence-toggle mono" aria-expanded="false">
+            <span id="evidence-toggle-label">View Recalled Evidence &amp; reflect() Policy (3)</span>
+            <span class="evidence-chevron">▾</span>
+          </button>
+          <div id="evidence-drawer" class="evidence-drawer">
+            <div id="pinned-reflect-card" class="drawer-policy-card" role="button" tabindex="0">
+              <div class="drawer-policy-head mono">
+                <span>◎ SYNTHESIZED POLICY (Hindsight reflect())</span>
+                <span id="pinned-reflect-ts">DAY 4 · VERIFIED</span>
+              </div>
+              <div id="pinned-reflect-text" class="drawer-policy-text">
+                Never restart worker pods during PgBouncer saturation; drain/reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.
+              </div>
+            </div>
+            <div id="evidence-list" class="evidence-list"></div>
           </div>
         </div>
 
-        <!-- Expandable Recalled Evidence (3) Drawer -->
-        <div>
-          <button id="evidence-toggle" class="evidence-toggle" aria-expanded="false">
-            <span id="evidence-toggle-label">View Recalled Evidence (3)</span>
-            <span class="evidence-chevron">▾</span>
-          </button>
-          <div id="evidence-drawer" class="evidence-drawer"></div>
+        <!-- Footer Live Telemetry Strip -->
+        <div id="live-proof-strip" class="card-footer-telemetry mono">
+          <span id="live-proof-dot" class="proof-dot"></span>
+          <span id="live-proof-metrics">Hindsight: 7 Facts · qwen3.8-27b · 1,397ms</span>
         </div>
       </section>
     </aside>
   </main>
 
   <!-- =====================================================================
-       ZONE 4: Bottom Interactive Dock — Hindsight Memory Scar Timeline (110px)
-       ===================================================================== -->
-  <footer class="timeline-dock" aria-label="Hindsight Memory Scar Timeline">
-    <div class="timeline-left">
-      <div class="dock-eyebrow">HINDSIGHT MEMORY GRAPH</div>
-      <div class="dock-title">Scar &amp; Sutra Timeline</div>
-      <div class="dock-sub" id="dock-sub">Scrub milestones to inspect causal memory</div>
-    </div>
-
-    <div id="timeline-scrubber" class="timeline-scrubber">
-      <div class="scrubber-rail">
-        <div class="scrubber-pulse"></div>
-      </div>
-
-      <button class="milestone-btn" id="ms-day1" data-day="1">
-        <span class="milestone-orb crimson"></span>
-        <div>
-          <div class="milestone-day">DAY 1 · INC-101</div>
-          <div class="milestone-name">Crimson Scar</div>
-          <div class="milestone-tag">Pod restart trap</div>
-        </div>
-      </button>
-
-      <button class="milestone-btn" id="ms-day4" data-day="4">
-        <span class="milestone-orb emerald"></span>
-        <div>
-          <div class="milestone-day">DAY 4 · INC-102</div>
-          <div class="milestone-name">Emerald Sutra</div>
-          <div class="milestone-tag">Shared PgBouncer cap</div>
-        </div>
-      </button>
-
-      <button class="milestone-btn active" id="ms-day9" data-day="9">
-        <span class="milestone-orb live-dual"></span>
-        <div>
-          <div class="milestone-day">DAY 9 · INC-103</div>
-          <div class="milestone-name">Active Interception</div>
-          <div class="milestone-tag">Scar blocked · Fixed</div>
-        </div>
-      </button>
-    </div>
-
-    <div class="dock-actions">
-      <button id="btn-mark-scar" class="btn-hitl btn-mark-scar" title="Retain failed action as [ANTI-PATTERN / DO NOT REPEAT]">
-        <span>✕</span>
-        <span>Mark Scar</span>
-      </button>
-      <button id="btn-retain-runbook" class="btn-hitl btn-retain-runbook" title="Retain verified fix into Hindsight bank">
-        <span>✓</span>
-        <span>Retain Runbook</span>
-      </button>
-      <button id="btn-run-reflect" class="btn-hitl btn-reflect" title="Consolidate cross-incident rules via Hindsight reflect()">
-        <span>◎</span>
-        <span>Run reflect()</span>
-      </button>
-    </div>
-  </footer>
-
-  <!-- =====================================================================
        MODAL 1: + Inject Custom Log
        ===================================================================== -->
   <div id="modal-inject" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inject-modal-title">
-    <div class="modal-window">
+    <div class="modal-window glass-card">
       <div class="modal-header">
-        <div id="inject-modal-title" class="modal-title">
-          <span style="color:var(--emerald)">+</span>
+        <div id="inject-modal-title" class="modal-title mono">
+          <span style="color:var(--cyan)">+</span>
           <span>Inject Live Production Error Log</span>
         </div>
-        <button class="inspector-close" data-close-modal="modal-inject">✕</button>
+        <button class="icon-close" data-close-modal="modal-inject">✕</button>
       </div>
       <div class="modal-body">
         <div>
           <span class="field-label">Quick Production Presets</span>
           <div class="preset-row">
-            <button class="preset-chip" data-preset="pgbouncer">PgBouncer Connection Exhaustion</button>
+            <button class="preset-chip" data-preset="pgbouncer">PgBouncer Pool Exhaustion</button>
             <button class="preset-chip" data-preset="redis">Redis OOM Eviction Storm</button>
-            <button class="preset-chip" data-preset="kafka">Kafka Consumer Rebalance Loop</button>
+            <button class="preset-chip" data-preset="kafka">Kafka Rebalance Loop</button>
           </div>
         </div>
         <div>
@@ -479,13 +649,13 @@
           <input id="custom-service-input" class="hud-input" type="text" value="billing-worker" />
         </div>
         <div>
-          <label class="field-label" for="custom-log-input">Raw Stack Trace / Telemetry Payload</label>
+          <label class="field-label" for="custom-log-input">Raw Stack Trace / Error Payload</label>
           <textarea id="custom-log-input" class="hud-textarea" placeholder="Paste any production stack trace, Kubernetes event, or database error..."></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="hud-btn" data-close-modal="modal-inject">Cancel</button>
-        <button id="btn-submit-custom-log" class="hud-btn hud-btn-primary">⚡ Run Dual-Brain Triage on Log</button>
+        <button class="war-btn war-btn-ghost" data-close-modal="modal-inject">Cancel</button>
+        <button id="btn-submit-custom-log" class="war-btn war-btn-cyan">⚡ Run Dual-Brain Triage</button>
       </div>
     </div>
   </div>
@@ -494,10 +664,10 @@
        MODAL 2: Cmd+K Tactical Command Palette
        ===================================================================== -->
   <div id="modal-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Tactical Command Palette">
-    <div class="modal-window palette-window">
+    <div class="modal-window palette-window glass-card">
       <div class="palette-search-row">
-        <span class="mono" style="color:var(--emerald); font-size:0.82rem;">⌘K</span>
-        <input id="palette-input" class="palette-input" type="text" placeholder="Type a tactical command (triage, ghost, fix, reflect, day 1)..." autocomplete="off" />
+        <span class="mono" style="color:var(--cyan); font-size:0.82rem;">⌘K</span>
+        <input id="palette-input" class="palette-input" type="text" placeholder="Type a command (triage, ghost, fix, reflect, inject, day 1)..." autocomplete="off" />
         <span class="kbd-chip">ESC</span>
       </div>
       <div id="palette-list" class="palette-list"></div>
@@ -505,59 +675,54 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: Post-Incident reflect() Memory Graph
+       MODAL 3: Hindsight Bank Switcher & reflect() Memory Graph
        ===================================================================== -->
   <div id="modal-reflect" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reflect-modal-title">
-    <div class="modal-window wide">
+    <div class="modal-window wide glass-card">
       <div class="modal-header">
-        <div id="reflect-modal-title" class="modal-title">
+        <div id="reflect-modal-title" class="modal-title mono">
           <span style="color:var(--emerald)">◎</span>
-          <span>Hindsight reflect() — Consolidated Memory Graph</span>
+          <span>Hindsight Memory Bank &amp; reflect() Graph</span>
         </div>
-        <button class="inspector-close" data-close-modal="modal-reflect">✕</button>
+        <button class="icon-close" data-close-modal="modal-reflect">✕</button>
       </div>
       <div class="modal-body">
         <div class="bank-switcher-bar">
           <span class="mono" style="font-size:0.7rem; color:var(--text-secondary); white-space:nowrap;">BANK ID:</span>
-          <input id="bank-id-input" class="hud-input" type="text" value="bodhiguard-prod-sre" style="height:32px; padding:4px 9px;" />
-          <button id="btn-sync-bank" class="hud-btn hud-btn-primary" style="height:32px;">Sync Bank</button>
+          <input id="bank-id-input" class="hud-input" type="text" value="bodhiguard-prod-sre" style="height:34px; padding:4px 10px;" />
+          <button id="btn-sync-bank" class="war-btn war-btn-cyan" style="height:34px;">Sync Bank</button>
         </div>
 
         <div class="reflect-graph-box">
-          <svg viewBox="0 0 720 190" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
-            <!-- Converging Neural Links -->
-            <path d="M 175 48 C 245 48, 255 95, 305 95" fill="none" stroke="#FF2A4B" stroke-width="2" stroke-dasharray="5 5" />
-            <path d="M 175 142 C 245 142, 255 95, 305 95" fill="none" stroke="#00E5A0" stroke-width="2" stroke-dasharray="5 5" />
-            <path d="M 455 95 L 520 95" fill="none" stroke="#00E5A0" stroke-width="2.5" />
+          <svg viewBox="0 0 720 175" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 175 44 C 245 44, 255 88, 305 88" fill="none" stroke="#FF3B5C" stroke-width="2" stroke-dasharray="5 5" />
+            <path d="M 175 132 C 245 132, 255 88, 305 88" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 5" />
+            <path d="M 455 88 L 520 88" fill="none" stroke="#00E599" stroke-width="2.5" />
 
-            <!-- Day 1 Scar -->
-            <rect x="14" y="18" width="162" height="60" rx="8" fill="rgba(255,42,75,0.12)" stroke="#FF2A4B" />
-            <text x="26" y="40" fill="#FF6B81" font-family="JetBrains Mono" font-size="10" font-weight="700">DAY 1 · SCAR</text>
-            <text x="26" y="58" fill="#F3F6FA" font-family="Inter" font-size="11">Pod restart → Herd</text>
+            <rect x="14" y="14" width="162" height="58" rx="8" fill="rgba(239,68,68,0.14)" stroke="#EF4444" />
+            <text x="26" y="36" fill="#FCA5A5" font-family="JetBrains Mono" font-size="10" font-weight="700">DAY 1 · SCAR</text>
+            <text x="26" y="54" fill="#F8FAFC" font-family="Inter" font-size="11">Pod restart → Herd</text>
 
-            <!-- Day 4 Sutra -->
-            <rect x="14" y="112" width="162" height="60" rx="8" fill="rgba(0,229,160,0.10)" stroke="#00E5A0" />
-            <text x="26" y="134" fill="#00E5A0" font-family="JetBrains Mono" font-size="10" font-weight="700">DAY 4 · SUTRA</text>
-            <text x="26" y="152" fill="#F3F6FA" font-family="Inter" font-size="11">Shared PgBouncer cap</text>
+            <rect x="14" y="102" width="162" height="58" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" />
+            <text x="26" y="124" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10" font-weight="700">DAY 4 · RULE</text>
+            <text x="26" y="142" fill="#F8FAFC" font-family="Inter" font-size="11">Shared PgBouncer cap</text>
 
-            <!-- Hindsight reflect() Engine -->
-            <rect x="305" y="56" width="150" height="78" rx="10" fill="rgba(0,229,160,0.16)" stroke="#00E5A0" stroke-width="1.6" />
-            <text x="380" y="88" text-anchor="middle" fill="#00E5A0" font-family="JetBrains Mono" font-size="11" font-weight="800">HINDSIGHT</text>
-            <text x="380" y="108" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12" font-weight="700">reflect()</text>
+            <rect x="305" y="50" width="150" height="76" rx="10" fill="rgba(0,229,153,0.14)" stroke="#00E599" stroke-width="1.6" />
+            <text x="380" y="81" text-anchor="middle" fill="#00E599" font-family="JetBrains Mono" font-size="11" font-weight="800">HINDSIGHT</text>
+            <text x="380" y="101" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12" font-weight="700">reflect()</text>
 
-            <!-- Consolidated Rule -->
-            <rect x="520" y="48" width="186" height="94" rx="10" fill="rgba(10,14,18,0.95)" stroke="#00E5A0" stroke-width="1.5" />
-            <text x="534" y="72" fill="#00E5A0" font-family="JetBrains Mono" font-size="10" font-weight="700">ACTIVE GUARDRAIL</text>
-            <text x="534" y="92" fill="#FFFFFF" font-family="Inter" font-size="11.5" font-weight="600">Block worker restarts</text>
-            <text x="534" y="110" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">Reload PgBouncer</text>
-            <text x="534" y="126" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">Cap pool ≤ 15/pod</text>
+            <rect x="520" y="42" width="186" height="92" rx="10" fill="rgba(13,22,38,0.94)" stroke="#00E599" stroke-width="1.5" />
+            <text x="534" y="65" fill="#00E599" font-family="JetBrains Mono" font-size="10" font-weight="700">ACTIVE GUARDRAIL</text>
+            <text x="534" y="85" fill="#FFFFFF" font-family="Inter" font-size="11.5" font-weight="600">Block worker restarts</text>
+            <text x="534" y="103" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">Reload PgBouncer</text>
+            <text x="534" y="120" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">Cap DB_POOL_SIZE=15</text>
           </svg>
         </div>
 
         <div class="reflect-sutra-card">
-          <div id="reflect-sutra-label" class="reflect-sutra-label">Synthesized Operational Rule (Bank: bodhiguard-prod-sre)</div>
+          <div id="reflect-sutra-label" class="reflect-sutra-label mono">Synthesized Operational Policy (Bank: bodhiguard-prod-sre)</div>
           <div id="reflect-sutra-text">
-            Across INC-101 (billing-worker) and INC-102 (invoice-generator), connection exhaustion originates at the shared pgbouncer-prod-01 transaction pool ceiling (100 slots). Restarting worker deployments or scaling replicas amplifies client reconnect storms and triggers thundering-herd collapse. Always drain/reload PgBouncer first (sudo systemctl reload pgbouncer) and enforce DB_POOL_SIZE ≤ 15 per pod.
+            Across INC-101 (billing-worker) and INC-102 (invoice-generator), connection exhaustion originates at the shared pgbouncer-prod-01 transaction pool ceiling (100 slots). Restarting worker deployments triggers thundering-herd collapse. Always reload PgBouncer first (sudo systemctl reload pgbouncer) and enforce DB_POOL_SIZE ≤ 15 per pod.
           </div>
         </div>
 
@@ -567,7 +732,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="hud-btn hud-btn-primary" data-close-modal="modal-reflect">Acknowledge Guardrail</button>
+        <button id="btn-modal-run-reflect" class="war-btn war-btn-ghost">◎ Re-run reflect()</button>
+        <button class="war-btn war-btn-cyan" data-close-modal="modal-reflect">Close</button>
       </div>
     </div>
   </div>

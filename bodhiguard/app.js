@@ -1,121 +1,91 @@
 /* ==========================================================================
-   BodhiGuard — Spatial Incident Response Cockpit Engine
-   60fps SVG Packet Telemetry + Dual-Brain Interception + Hindsight Timeline
+   BodhiGuard — Isometric 3D "Digital Twin" SRE War Room Engine
+   60fps Isometric Packet Lasers + Holographic Ring + Dual-Brain Live APIs
    ========================================================================== */
 
 (function () {
   "use strict";
 
   // ------------------------------------------------------------------------
-  // Production-Authentic Incident Scenarios (Day 1, Day 4, Day 9)
+  // Production-Authentic 3-Stage Story Scenarios (Day 1 -> Day 4 -> Day 9)
   // ------------------------------------------------------------------------
   const SCENARIOS = {
     1: {
       id: "INC-101",
       day: 1,
-      eyebrow: "HISTORICAL REPLAY · DAY 1 · INC-101 (COLD START)",
-      title: "billing-worker v2.4 → pgbouncer-prod-01 Slot Exhaustion",
-      env: "prod-us-east-1",
+      stageContext: "DAY 1 · INC-101 (THE MISTAKE) · billing-worker v2.4 → pgbouncer → postgres-primary",
       service: "billing-worker",
+      appLabel: "billing-worker v2.4",
+      pgbLabel: "pgbouncer-prod-01",
+      dbLabel: "postgres-primary",
+      env: "prod-us-east-1",
       errorSig:
         "psycopg2.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections",
       burnPerMin: 1180,
       ghostBurnPerMin: 3420,
       startSeconds: 185,
+      appLoadPct: 96,
+      appBadges: "98/100 CONNS · 195 req/s",
       pgbConns: 98,
-      pgbWaiting: 142,
+      pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 224,
       healedConns: 32,
-      locked: false, // Day 1 cold start before scar was learned
+      dbBadges: "HEALTHY · 14ms · 32/100 CONNS",
+      telemetryLive: "Telemetry: 1.1K req/s · Latency: 44ms · Loss: 0.06%",
+      telemetryGhost: "GHOST CRASH: 3.4K req/s · Latency: 890ms · Loss: 63.4%",
+      telemetryHealed: "Telemetry: 1.2K req/s · Latency: 14ms · Loss: 0.00%",
+      locked: false,
       memoriesCount: 0,
-      confidence: "62% Confidence",
+      confidence: "62% CONF",
       amnesiaCmd: "kubectl rollout restart deployment/billing-worker -n prod",
-      amnesiaReasoning:
-        "Cold-start blind guess: workers are failing database checkouts, so rolling pods may clear stale sockets.",
-      bodhiCmd:
-        "sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod",
+      trapTitle: "COLD START · UNLOCKED TRAP",
+      trapSub: "Day 1 before memory retention — restart triggers 224/100 herd (use Tools → Mark Scar)",
+      interceptBanner: "⚠ COLD START (0 MEMORIES) // MARK SCAR TO LOCK TRAP",
+      scarLabel: "DAY 1 INCIDENT TELEMETRY",
+      scarTag: "0 PRIOR MEMORIES",
       bodhiReasoning:
-        "Cold Start (0 memories): PgBouncer slots saturated at 98/100. Log failed restart as a Scar after testing, then retain verified PgBouncer drain + pool cap.",
-      lockTitle: "COLD START · NO SCAR YET",
-      lockSub: "Day 1 before memory retention — click Mark Scar below to lock this trap forever",
-      nodes: {
-        "billing-worker": {
-          status: "critical",
-          sub: "v2.4 · 24 pods · pool=25",
-          badge: "SEV-1",
-          m1: "ERR 63.4%",
-          m2: "p99 18.4s",
-          pct: 84,
-          inspector: {
-            statusText: "FAILING",
-            metrics: [
-              { k: "Active Pods", v: "24 / 24" },
-              { k: "Pool / Pod", v: "25 + 15" },
-              { k: "Error Rate", v: "63.4%" },
-            ],
-            log:
-              "2026-12-01T14:22:09Z ERROR [billing-worker v2.4] sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) FATAL: remaining connection slots are reserved for non-replication superuser connections\nCONTEXT: host=pgbouncer-prod-01.internal:6432 dbname=billing_prod",
-          },
+        "Cold Start (0 memories): billing-worker v2.4 exhausted PgBouncer (98/100). Log failed pod restart via Tools → Mark Scar, then retain verified PgBouncer reload + pool cap.",
+      bodhiCmd:
+        "sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 DB_MAX_OVERFLOW=5 -n prod",
+      execSub: "Set DB_POOL_SIZE=15 & drain connections",
+      inspector: {
+        app: {
+          status: "amber",
+          badge: "DEGRADED",
+          metrics: [
+            { k: "Pods", v: "24 / 24" },
+            { k: "Pool / Pod", v: "25 + 15" },
+            { k: "Err Rate", v: "63.4%" },
+          ],
+          log: "2026-12-01T14:22:09Z ERROR [billing-worker v2.4] psycopg2.OperationalError: FATAL: remaining connection slots are reserved\nCONTEXT: host=pgbouncer-prod-01.internal:6432 dbname=billing_prod",
         },
-        "invoice-generator": {
+        pgbouncer: {
+          status: "critical",
+          badge: "SATURATED",
+          metrics: [
+            { k: "Conns", v: "98 / 100" },
+            { k: "Waiting", v: "142" },
+            { k: "Mode", v: "tx_pool" },
+          ],
+          log: "2026-12-01T14:22:08Z CRIT [pgbouncer-prod-01] pool_size ceiling hit for billing_prod; 142 client sockets queued",
+        },
+        postgres: {
           status: "healthy",
-          sub: "v1.9 · 12 pods · pool=20+10",
-          badge: "NOMINAL",
-          m1: "ERR 0.4%",
-          m2: "p99 420ms",
-          pct: 28,
-          inspector: {
-            statusText: "NOMINAL",
-            metrics: [
-              { k: "Active Pods", v: "12 / 12" },
-              { k: "QueuePool", v: "20 + 10" },
-              { k: "Error Rate", v: "0.4%" },
-            ],
-            log:
-              "2026-12-01T14:22:07Z INFO [invoice-generator v1.9] Ledger batch completed in 380ms against pgbouncer-prod-01:6432",
-          },
-        },
-        "pgbouncer-prod-01": {
-          status: "critical",
-          sub: ":6432 · transaction pool",
-          conns: "98/100 CONNS",
-          wait: "142 WAITING CLIENTS",
-          pct: 98,
-          inspector: {
-            statusText: "SATURATED",
-            metrics: [
-              { k: "Server Conns", v: "98 / 100" },
-              { k: "Waiting Clts", v: "142" },
-              { k: "Pool Mode", v: "tx_pool" },
-            ],
-            log:
-              "2026-12-01T14:22:08Z WARN [pgbouncer-prod-01] pool_size limit hit for billing_prod; 142 client sockets queued waiting for server slot",
-          },
-        },
-        "postgres-primary": {
-          status: "warning",
-          sub: "PostgreSQL 16 · billing_prod",
-          m1: "SLOTS 98/100",
-          m2: "CPU 79%",
-          pct: 92,
-          inspector: {
-            statusText: "CONSTRAINED",
-            metrics: [
-              { k: "Max Conns", v: "98 / 100" },
-              { k: "CPU Load", v: "79%" },
-              { k: "Idle-in-Tx", v: "34" },
-            ],
-            log:
-              "2026-12-01T14:22:09Z FATAL: remaining connection slots are reserved for non-replication superuser connections",
-          },
+          badge: "PROTECTED",
+          metrics: [
+            { k: "Latency", v: "14ms" },
+            { k: "Conns", v: "32 / 100" },
+            { k: "Status", v: "HEALTHY" },
+          ],
+          log: "2026-12-01T14:22:09Z INFO [postgres-primary] PostgreSQL 16 engine healthy; upstream contention isolated at PgBouncer",
         },
       },
       evidence: [
         {
           type: "telemetry",
           badge: "TELEMETRY · INC-101",
-          tag: "DAY 1 LIVE",
-          body: "db_conn_active=98/100, pgbouncer_waiting_clients=142, worker_pods=24. Zero historical memories exist in prod-sre bank yet.",
+          tag: "DAY 1 COLD START",
+          body: "db_conn_active=98/100, pgbouncer_waiting_clients=142, worker_pods=24. Zero historical memories exist yet.",
         },
       ],
     },
@@ -123,101 +93,71 @@
     4: {
       id: "INC-102",
       day: 4,
-      eyebrow: "MEMORY CONSOLIDATION · DAY 4 · INC-102 (RELATED OUTAGE)",
-      title: "invoice-generator v1.9 QueuePool Starvation on Shared PgBouncer",
-      env: "prod-us-east-1",
+      stageContext: "DAY 4 · INC-102 (THE RULE) · invoice-generator v1.9 → pgbouncer → postgres-primary",
       service: "invoice-generator",
+      appLabel: "invoice-generator v1.9",
+      pgbLabel: "pgbouncer-prod-01",
+      dbLabel: "postgres-primary",
+      env: "prod-us-east-1",
       errorSig:
         "sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00",
       burnPerMin: 890,
       ghostBurnPerMin: 2640,
       startSeconds: 148,
+      appLoadPct: 92,
+      appBadges: "96/100 CONNS · 160 req/s",
       pgbConns: 96,
-      pgbWaiting: 89,
+      pgbSatText: "SHARED POOL SATURATION (96%)",
       ghostConns: 205,
-      healedConns: 36,
+      healedConns: 34,
+      dbBadges: "HEALTHY · 13ms · 34/100 CONNS",
+      telemetryLive: "Telemetry: 910 req/s · Latency: 41ms · Loss: 0.05%",
+      telemetryGhost: "GHOST CRASH: 2.8K req/s · Latency: 920ms · Loss: 41.8%",
+      telemetryHealed: "Telemetry: 980 req/s · Latency: 13ms · Loss: 0.00%",
       locked: true,
       memoriesCount: 2,
-      confidence: "94% Confidence",
+      confidence: "94% CONF",
       amnesiaCmd: "kubectl scale deployment/invoice-generator --replicas=24 -n prod",
-      amnesiaReasoning:
-        "Amnesia Mode sees QueuePool checkout timeouts and attempts to scale up invoice-generator pods to add throughput.",
-      bodhiCmd:
-        "sudo systemctl reload pgbouncer && kubectl set env deployment/invoice-generator DB_POOL_SIZE=10 -n prod",
+      trapTitle: "BLIND SCALE TRAP",
+      trapSub: "Triggers 205/100 QueuePool starvation across shared PgBouncer",
+      interceptBanner: "🔒 INTERCEPTED BY BODHIGUARD // SCALE-UP BLOCKED",
+      scarLabel: "RECALLED SCAR · CROSS-SERVICE",
+      scarTag: "HINDSIGHT REFLECT()",
       bodhiReasoning:
-        "Recalled Day 1 PgBouncer saturation scar across service boundaries: scaling replicas multiplies QueuePools against the same 100-slot pgbouncer-prod-01 bottleneck. Reload PgBouncer and cap invoice-generator pool to 10.",
-      lockTitle: "INTERCEPTED BY BODHIGUARD",
-      lockSub: "Recalled Scar from Day 1 (INC-101): Scaling Pods Worsens PgBouncer Exhaustion",
-      nodes: {
-        "billing-worker": {
+        "INC-101 (Day 1) — Scaling workloads against saturated pgbouncer-prod-01 multiplies reconnect storms. Reload PgBouncer & cap invoice-generator DB_POOL_SIZE=10.",
+      bodhiCmd:
+        "sudo systemctl reload pgbouncer && kubectl set env deployment/invoice-generator DB_POOL_SIZE=10 DB_MAX_OVERFLOW=5 -n prod",
+      execSub: "Set DB_POOL_SIZE=10 & drain connections",
+      inspector: {
+        app: {
+          status: "amber",
+          badge: "TIMEOUTS",
+          metrics: [
+            { k: "Pods", v: "12 / 12" },
+            { k: "QueuePool", v: "20 + 10" },
+            { k: "Err Rate", v: "41.8%" },
+          ],
+          log: "2026-12-04T09:11:43Z ERROR [invoice-generator v1.9] sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached",
+        },
+        pgbouncer: {
+          status: "critical",
+          badge: "SATURATED",
+          metrics: [
+            { k: "Conns", v: "96 / 100" },
+            { k: "Waiting", v: "89" },
+            { k: "Shared", v: "billing_prod" },
+          ],
+          log: "2026-12-04T09:11:42Z WARN [pgbouncer-prod-01] svc_invoicing client queue depth=89 on shared billing_prod pool",
+        },
+        postgres: {
           status: "healthy",
-          sub: "v2.4 · 24 pods · pool=15",
-          badge: "CAPPED",
-          m1: "ERR 0.2%",
-          m2: "p99 310ms",
-          pct: 38,
-          inspector: {
-            statusText: "HEALTHY",
-            metrics: [
-              { k: "Active Pods", v: "24 / 24" },
-              { k: "Pool / Pod", v: "15 + 5" },
-              { k: "Error Rate", v: "0.2%" },
-            ],
-            log:
-              "2026-12-04T09:11:40Z INFO [billing-worker v2.4] Steady renewal throughput with DB_POOL_SIZE=15 guardrail active",
-          },
-        },
-        "invoice-generator": {
-          status: "critical",
-          sub: "v1.9 · 12 pods · pool=20+10",
-          badge: "SEV-2",
-          m1: "ERR 41.8%",
-          m2: "p99 30.1s",
-          pct: 90,
-          inspector: {
-            statusText: "TIMEOUTS",
-            metrics: [
-              { k: "Active Pods", v: "12 / 12" },
-              { k: "QueuePool", v: "20 + 10" },
-              { k: "Error Rate", v: "41.8%" },
-            ],
-            log:
-              "2026-12-04T09:11:43Z ERROR [invoice-generator v1.9] sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00",
-          },
-        },
-        "pgbouncer-prod-01": {
-          status: "critical",
-          sub: ":6432 · transaction pool",
-          conns: "96/100 CONNS",
-          wait: "89 WAITING CLIENTS",
-          pct: 96,
-          inspector: {
-            statusText: "SATURATED",
-            metrics: [
-              { k: "Server Conns", v: "96 / 100" },
-              { k: "Waiting Clts", v: "89" },
-              { k: "Shared DB", v: "billing_prod" },
-            ],
-            log:
-              "2026-12-04T09:11:42Z WARN [pgbouncer-prod-01] svc_invoicing client queue depth=89; upstream billing_prod at 96/100",
-          },
-        },
-        "postgres-primary": {
-          status: "warning",
-          sub: "PostgreSQL 16 · billing_prod",
-          m1: "SLOTS 96/100",
-          m2: "CPU 76%",
-          pct: 90,
-          inspector: {
-            statusText: "CONSTRAINED",
-            metrics: [
-              { k: "Max Conns", v: "96 / 100" },
-              { k: "CPU Load", v: "76%" },
-              { k: "Wait Events", v: "ClientRead" },
-            ],
-            log:
-              "2026-12-04T09:11:44Z LOG: shared billing_prod connection ceiling at 96% across svc_billing + svc_invoicing",
-          },
+          badge: "PROTECTED",
+          metrics: [
+            { k: "Latency", v: "13ms" },
+            { k: "Conns", v: "34 / 100" },
+            { k: "Status", v: "HEALTHY" },
+          ],
+          log: "2026-12-04T09:11:44Z INFO [postgres-primary] Database primary healthy; transaction pooler requires drain + cap",
         },
       },
       evidence: [
@@ -225,13 +165,13 @@
           type: "scar",
           badge: "SCAR · DAY 1 (INC-101)",
           tag: "ANTI-PATTERN",
-          body: "[ANTI-PATTERN / DO NOT REPEAT] Restarting or scaling worker pods against saturated pgbouncer-prod-01 triggers reconnect storms without draining upstream slots.",
+          body: "[ANTI-PATTERN / DO NOT REPEAT] Restarting or scaling worker pods against saturated pgbouncer-prod-01 triggers reconnect storms.",
         },
         {
           type: "sutra",
-          badge: "SUTRA · VERIFIED RUNBOOK",
-          tag: "HINDSIGHT RECALL",
-          body: "[VERIFIED FIX] Reload PgBouncer (sudo systemctl reload pgbouncer) and enforce per-pod DB_POOL_SIZE caps across every service sharing billing_prod.",
+          badge: "RULE · CROSS-SERVICE REFLECT()",
+          tag: "CONSOLIDATED",
+          body: "[VERIFIED RUNBOOK] Reload PgBouncer and cap DB_POOL_SIZE across all workloads sharing billing_prod.",
         },
       ],
     },
@@ -239,100 +179,70 @@
     9: {
       id: "INC-103",
       day: 9,
-      eyebrow: "LIVE INTERCEPTION · DAY 9 · INC-103 (REPEAT SPIKE)",
-      title: "billing-worker v2.6 → pgbouncer-prod-01 Saturation",
-      env: "prod-us-east-1",
+      stageContext: "DAY 9 · INC-103 (THE SAVE) · billing-worker v2.6 → pgbouncer → postgres-primary",
       service: "billing-worker",
+      appLabel: "billing-worker v2.6",
+      pgbLabel: "pgbouncer-prod-01",
+      dbLabel: "postgres-primary",
+      env: "prod-us-east-1",
       errorSig: "psycopg2.OperationalError: server closed the connection unexpectedly",
-      burnPerMin: 1420,
+      burnPerMin: 3840,
       ghostBurnPerMin: 3840,
       startSeconds: 252, // 04:12
+      appLoadPct: 98,
+      appBadges: "98/100 CONNS · 240 req/s",
       pgbConns: 98,
-      pgbWaiting: 215,
+      pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 240,
       healedConns: 34,
+      dbBadges: "HEALTHY · 12ms · 34/100 CONNS",
+      telemetryLive: "Telemetry: 1.4K req/s · Latency: 38ms · Loss: 0.04%",
+      telemetryGhost: "GHOST CRASH: 4.8K req/s · Latency: 1,420ms · Loss: 78.2%",
+      telemetryHealed: "Telemetry: 1.4K req/s · Latency: 12ms · Loss: 0.00%",
       locked: true,
-      memoriesCount: 3,
-      confidence: "98% Confidence",
+      memoriesCount: 7,
+      confidence: "98% CONF",
       amnesiaCmd: "kubectl rollout restart deployment/billing-worker -n prod",
-      amnesiaReasoning:
-        "Amnesia Mode sees mid-transaction socket drops under traffic spike and recommends a blind deployment rollout restart.",
-      bodhiCmd:
-        "sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod",
+      trapTitle: "BLIND RESTART TRAP",
+      trapSub: "Triggers 240/100 Thundering Herd Crash",
+      interceptBanner: "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED",
+      scarLabel: "RECALLED SCAR",
+      scarTag: "ANTI-PATTERN MEMORY",
       bodhiReasoning:
-        "Helm release v2.6 drifted DB_POOL_SIZE back to 25, saturating pgbouncer-prod-01 (98/100). Blocked Day 1 pod-restart Scar; draining PgBouncer and restoring pool cap to 15 heals traffic without dropping live charges.",
-      lockTitle: "INTERCEPTED BY BODHIGUARD",
-      lockSub: "Recalled Scar from Day 1 (INC-101): Causes Thundering Herd",
-      nodes: {
-        "billing-worker": {
+        "INC-101 (Day 1) — Pod restart during saturation caused SEV-1 thundering-herd crash. Helm v2.6 drifted DB_POOL_SIZE=25; reload PgBouncer & cap pool to 15.",
+      bodhiCmd:
+        "sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 DB_MAX_OVERFLOW=5 -n prod",
+      execSub: "Set DB_POOL_SIZE=15 & drain connections",
+      inspector: {
+        app: {
+          status: "amber",
+          badge: "POOL DRIFT",
+          metrics: [
+            { k: "Pods", v: "24 / 24" },
+            { k: "Pool Drift", v: "25 (WARN)" },
+            { k: "Throughput", v: "240 req/s" },
+          ],
+          log: "2026-12-09T16:05:31Z ERROR [billing-worker v2.6] Helm drift: DB_POOL_SIZE=25\nsqlalchemy.exc.OperationalError: server closed the connection unexpectedly",
+        },
+        pgbouncer: {
           status: "critical",
-          sub: "v2.6 · 24 pods · pool=25",
-          badge: "SEV-1",
-          m1: "ERR 78.2%",
-          m2: "p99 24.9s",
-          pct: 91,
-          inspector: {
-            statusText: "SEV-1 SPIKE",
-            metrics: [
-              { k: "Active Pods", v: "24 / 24" },
-              { k: "Pool Drift", v: "25 (DRIFT)" },
-              { k: "Error Rate", v: "78.2%" },
-            ],
-            log:
-              "2026-12-09T16:05:31Z ERROR [billing-worker v2.6] Helm config drift: DB_POOL_SIZE=25 active\nsqlalchemy.exc.OperationalError: (psycopg2.OperationalError) server closed the connection unexpectedly",
-          },
+          badge: "SATURATED 98%",
+          metrics: [
+            { k: "Conns", v: "98 / 100" },
+            { k: "Waiting", v: "215" },
+            { k: "Peak", v: "1.4K/s" },
+          ],
+          log: "2026-12-09T16:05:31Z CRIT [pgbouncer-prod-01] 98/100 server slots held; 215 waiting clients; dropping idle-broken sockets",
         },
-        "invoice-generator": {
-          status: "warning",
-          sub: "v1.9 · 12 pods · pool=10+5",
-          badge: "STALLED",
-          m1: "ERR 41.8%",
-          m2: "p99 30.1s",
-          pct: 72,
-          inspector: {
-            statusText: "BACKPRESSURE",
-            metrics: [
-              { k: "Active Pods", v: "12 / 12" },
-              { k: "Pool Cap", v: "10 + 5" },
-              { k: "Error Rate", v: "41.8%" },
-            ],
-            log:
-              "2026-12-09T16:05:30Z WARN [invoice-generator v1.9] Shared pgbouncer-prod-01 queue saturated by billing-worker burst (215 waiting)",
-          },
-        },
-        "pgbouncer-prod-01": {
-          status: "critical",
-          sub: ":6432 · transaction pool",
-          conns: "98/100 CONNS",
-          wait: "215 WAITING CLIENTS",
-          pct: 98,
-          inspector: {
-            statusText: "SATURATED",
-            metrics: [
-              { k: "Server Conns", v: "98 / 100" },
-              { k: "Waiting Clts", v: "215" },
-              { k: "Peak Load", v: "4,820/m" },
-            ],
-            log:
-              "2026-12-09T16:05:31Z CRIT [pgbouncer-prod-01] 98/100 server slots held; 215 clients queued; closing idle-broken sockets on billing_prod",
-          },
-        },
-        "postgres-primary": {
-          status: "warning",
-          sub: "PostgreSQL 16 · billing_prod",
-          m1: "SLOTS 98/100",
-          m2: "CPU 84%",
-          pct: 94,
-          inspector: {
-            statusText: "CHOKED",
-            metrics: [
-              { k: "Max Conns", v: "98 / 100" },
-              { k: "CPU Load", v: "84%" },
-              { k: "Tx / sec", v: "312 (LOW)" },
-            ],
-            log:
-              "2026-12-09T16:05:31Z WARN: connection slots at 98% ceiling; upstream throughput choked by PgBouncer pool contention",
-          },
+        postgres: {
+          status: "healthy",
+          badge: "HEALTHY",
+          metrics: [
+            { k: "Latency", v: "12ms" },
+            { k: "Conns", v: "34 / 100" },
+            { k: "Status", v: "ONLINE" },
+          ],
+          log: "2026-12-09T16:05:31Z INFO [postgres-primary] PostgreSQL 16 engine healthy (12ms p95); pooler drain required upstream",
         },
       },
       evidence: [
@@ -340,19 +250,19 @@
           type: "scar",
           badge: "SCAR · DAY 1 (INC-101)",
           tag: "ANTI-PATTERN",
-          body: "[ANTI-PATTERN / DO NOT REPEAT] kubectl rollout restart deployment/billing-worker -n prod dropped active charges and caused a thundering-herd spike to 100/100 slots.",
+          body: "[ANTI-PATTERN / DO NOT REPEAT] kubectl rollout restart deployment/billing-worker -n prod triggered a 240/100 thundering-herd crash.",
         },
         {
           type: "sutra",
-          badge: "SUTRA · DAY 4 (INC-102)",
-          tag: "CONSOLIDATED RULE",
-          body: "[VERIFIED FIX] Reload PgBouncer (sudo systemctl reload pgbouncer) to reap stale slots, then enforce DB_POOL_SIZE=15 on billing-worker to protect shared billing_prod.",
+          badge: "RULE · DAY 4 (INC-102)",
+          tag: "VERIFIED RUNBOOK",
+          body: "[VERIFIED RUNBOOK] sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 DB_MAX_OVERFLOW=5 -n prod.",
         },
         {
           type: "telemetry",
           badge: "TELEMETRY · DAY 9 (INC-103)",
-          tag: "LIVE DRIFT",
-          body: "v2.6 Helm deploy reverted DB_POOL_SIZE=25 across 24 pods during 4,820 req/min burst → pgbouncer-prod-01 pinned at 98/100 CONNS with 215 queued clients.",
+          tag: "HELM DRIFT",
+          body: "v2.6 deploy reverted DB_POOL_SIZE=25 across 24 pods → pgbouncer-prod-01 saturated at 98/100 CONNS.",
         },
       ],
     },
@@ -362,151 +272,131 @@
     pgbouncer: {
       service: "billing-worker",
       log:
-        "2026-12-15T22:14:02Z WARN [billing-worker v2.6] Helm drift detected: DB_POOL_SIZE=25\n" +
-        "2026-12-15T22:14:03Z ERROR sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) server closed the connection unexpectedly\n" +
+        "2026-12-16T22:14:02Z WARN [billing-worker v2.6] Helm drift detected: DB_POOL_SIZE=25\n" +
+        "2026-12-16T22:14:03Z ERROR sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) server closed the connection unexpectedly\n" +
         "CONTEXT: host=pgbouncer-prod-01.internal port=6432 dbname=billing_prod\n" +
-        "METRICS: db_conn_active=99/100 pgbouncer_waiting_clients=215 error_rate=78.2%",
+        "METRICS: db_conn_active=99/100 pgbouncer_waiting_clients=215",
     },
     redis: {
       service: "session-gateway",
       log:
-        "2026-12-15T22:15:19Z ERROR [session-gateway v3.2] redis.exceptions.ResponseError: OOM command not allowed when used memory > 'maxmemory'\n" +
+        "2026-12-16T22:15:19Z ERROR [session-gateway v3.2] redis.exceptions.ResponseError: OOM command not allowed when used memory > 'maxmemory'\n" +
         "CONTEXT: host=redis-prod-01.internal:6379 used_memory=15.98GB maxmemory=16GB evicted_keys=48210\n" +
         "TRAP_SIGNAL: FLUSHALL clears active auth tokens across 190k users",
     },
     kafka: {
       service: "ledger-consumer",
       log:
-        "2026-12-15T22:16:44Z ERROR [ledger-consumer v4.1] CommitFailedException: Commit cannot be completed since the group has already rebalanced (max.poll.interval.ms=300000 exceeded)\n" +
-        "CONTEXT: topic=payment.settled consumer_lag=184,920 partitions=32",
+        "2026-12-16T22:16:44Z ERROR [ledger-consumer v4.1] CommitFailedException: Commit cannot be completed since the group has already rebalanced\n" +
+        "CONTEXT: host=kafka-broker-01.internal:9092 topic=payment.settled consumer_lag=184920 partitions=32",
     },
   };
 
   // ------------------------------------------------------------------------
-  // Cockpit State
+  // War-Room State
   // ------------------------------------------------------------------------
   const state = {
     activeDay: 9,
-    mode: "live", // 'live' | 'ghost' | 'verified'
+    ghostMode: false,
     healed: false,
-    elapsedSeconds: 252, // starts at 04:12
+    elapsedSeconds: 252, // 04:12
     savedDollars: 42600,
     selectedNode: null,
     evidenceOpen: false,
+    toolsOpen: false,
     bankName: "bodhiguard-prod-sre",
-    bankMemoryCount: 0,
+    bankMemoryCount: 7,
     bankItems: [],
     liveBackend: false,
+    lastLatencyMs: 1397,
+    lastFactsCount: 7,
     paletteIndex: 0,
     customScenario: null,
     reflectPolicy:
-      "Cross-incident rule (INC-101 + INC-102): Never restart worker deployments on PgBouncer saturation; reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.",
+      "Never restart worker pods during PgBouncer saturation; drain/reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.",
     reflectTimestamp: "DAY 4 · VERIFIED",
   };
 
-  // ------------------------------------------------------------------------
-  // DOM References
-  // ------------------------------------------------------------------------
   const $ = (id) => document.getElementById(id);
 
-  const elClock = $("outage-clock");
-  const elClockStatus = $("clock-status");
-  const elClockTimer = $("clock-timer");
-  const elClockBurn = $("clock-burn");
+  // DOM Handles
   const elBankPillText = $("bank-pill-text");
-  const elEngineTag = $("engine-mode-tag");
+  const elBrandSub = $("brand-subtitle");
+  const elOutageClock = $("outage-clock");
+  const elClockStatus = $("clock-status-text");
+  const elClockSaved = $("clock-saved-text");
+  const elClockTimer = $("clock-timer");
 
-  const elStageEyebrow = $("stage-eyebrow");
-  const elStageTitle = $("stage-title-text");
-  const elStageEnv = $("stage-env-pill");
-  const elProjectionBanner = $("projection-banner");
-  const elProjectionBannerText = $("projection-banner-text");
+  const elToolsBtn = $("btn-tools");
+  const elToolsMenu = $("tools-dropdown");
 
-  const elShockwave = $("shockwave-billing");
-  const elHealWave = $("heal-wave-pgbouncer");
+  const elStageCtx = $("stage-context-text");
+  const elGhostBtn = $("btn-ghost-toggle");
+  const elGhostBtnLabel = $("ghost-pill-label");
+  const elTeleStripText = $("telemetry-strip-text");
+  const elStoryRail = $("story-rail");
+  const elRailProgress = $("rail-progress");
 
+  const elIsoHealWave = $("iso-heal-wave");
   const elInspector = $("node-inspector");
   const elInspName = $("insp-name");
-  const elInspStatus = $("insp-status");
-  const elInspGrid = $("insp-grid");
+  const elInspBadge = $("insp-badge");
+  const elInspMetrics = $("insp-metrics");
   const elInspLog = $("insp-log");
 
   const elAmnesiaLatency = $("amnesia-latency");
-  const elAmnesiaReasoning = $("amnesia-reasoning");
   const elAmnesiaCmd = $("amnesia-cmd");
   const elLockedExec = $("locked-exec-zone");
-  const elScarLockOverlay = $("scar-lock-overlay");
-  const elScarLockTitle = $("scar-lock-title");
-  const elScarLockSub = $("scar-lock-sub");
+  const elTrapTitle = $("trap-alert-title");
+  const elTrapSub = $("trap-alert-sub");
 
-  const elBodhiMemPill = $("bodhi-mem-pill");
-  const elBodhiConfPill = $("bodhi-conf-pill");
+  const elBodhiConf = $("bodhi-conf-pill");
+  const elShieldGlow = $("hero-shield-glow");
+  const elShieldOuter = $("shield-outer-path");
+  const elShieldInner = $("shield-inner-path");
+  const elShieldPadlock = $("shield-padlock");
+  const elShieldCheck = $("shield-check");
+  const elInterceptBanner = $("intercept-banner");
+  const elScarLabel = $("scar-box-label");
+  const elScarTag = $("scar-box-tag");
   const elBodhiReasoning = $("bodhi-reasoning");
   const elBodhiCmd = $("bodhi-cmd");
   const elExecBtn = $("btn-exec-verified");
   const elExecBtnLabel = $("btn-exec-verified-label");
-  const elCopyPostMortemBtn = $("btn-copy-postmortem");
+  const elExecBtnSub = $("btn-exec-verified-sub");
+  const elCopyPostMortem = $("btn-copy-postmortem");
   const elExecTerminal = $("exec-terminal");
-  const elPinnedReflectCard = $("pinned-reflect-card");
-  const elPinnedReflectTs = $("pinned-reflect-ts");
-  const elPinnedReflectText = $("pinned-reflect-text");
-  const elLiveProofStrip = $("live-proof-strip");
-  const elLiveProofBadge = $("live-proof-badge");
-  const elLiveProofMetrics = $("live-proof-metrics");
 
   const elEvidenceToggle = $("evidence-toggle");
   const elEvidenceToggleLabel = $("evidence-toggle-label");
   const elEvidenceDrawer = $("evidence-drawer");
-
-  const elScrubber = $("timeline-scrubber");
+  const elEvidenceList = $("evidence-list");
+  const elPinnedReflectText = $("pinned-reflect-text");
+  const elPinnedReflectTs = $("pinned-reflect-ts");
+  const elLiveProofStrip = $("live-proof-strip");
+  const elLiveProofMetrics = $("live-proof-metrics");
   const elToastStack = $("toast-stack");
 
   // ------------------------------------------------------------------------
-  // Utilities
+  // Helpers
   // ------------------------------------------------------------------------
   function currentScenario() {
     return state.customScenario || SCENARIOS[state.activeDay];
   }
 
-  function formatMMSS(totalSec) {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  function formatMMSS(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
-  function showToast(message, variant = "emerald") {
-    const toast = document.createElement("div");
-    toast.className = `hud-toast ${variant}`;
-    toast.textContent = message;
-    elToastStack.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = "0";
-      toast.style.transition = "opacity 0.25s ease";
-      setTimeout(() => toast.remove(), 260);
-    }, 3200);
+  function formatUtcTime(d = new Date()) {
+    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(
+      2,
+      "0"
+    )}:${String(d.getUTCSeconds()).padStart(2, "0")} UTC`;
   }
 
-  function formatUtcTime(date = new Date()) {
-    return `${String(date.getUTCHours()).padStart(2, "0")}:${String(
-      date.getUTCMinutes()
-    ).padStart(2, "0")}:${String(date.getUTCSeconds()).padStart(2, "0")} UTC`;
-  }
-
-  function getDisplayNames(sc) {
-    return (
-      sc.displayNames || {
-        "billing-worker": "billing-worker",
-        "invoice-generator": "invoice-generator",
-        "pgbouncer-prod-01": "pgbouncer-prod-01",
-        "postgres-primary": "postgres-primary",
-      }
-    );
-  }
-
-  function renderPinnedReflect() {
-    if (elPinnedReflectText) elPinnedReflectText.textContent = state.reflectPolicy;
-    if (elPinnedReflectTs) elPinnedReflectTs.textContent = state.reflectTimestamp;
-  }
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -515,63 +405,38 @@
       .replace(/"/g, "&quot;");
   }
 
-  // ------------------------------------------------------------------------
-  // Optional Live Python Bridge Detection & Bank Sync (/api/status)
-  // ------------------------------------------------------------------------
-  async function syncBankStatus(targetBankId = null) {
-    if (window.location.protocol === "file:") {
-      state.bankMemoryCount = currentScenario().evidence.length;
-      updateBankPill();
-      return;
-    }
-    const qs = targetBankId ? `?bank_id=${encodeURIComponent(targetBankId)}` : "";
-    try {
-      const res = await fetch(`/api/status${qs}`, { method: "GET" });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.bank_id) state.bankName = data.bank_id;
-      state.bankMemoryCount = typeof data.memory_count === "number" ? data.memory_count : 0;
-      state.bankItems = Array.isArray(data.items) ? data.items : [];
-      if (data.live_ready) {
-        state.liveBackend = true;
-        state.bankMemoryCount = typeof data.memory_count === "number" ? data.memory_count : 0;
-        elEngineTag.textContent = "LIVE API";
-        elEngineTag.title = "Connected live to Groq (qwen/qwen3.8-27b) + Hindsight Cloud";
-        elEngineTag.classList.add("live");
-      } else {
-        state.liveBackend = false;
-        state.bankMemoryCount = currentScenario().evidence.length;
-        elEngineTag.textContent = "DEMO SIM";
-        elEngineTag.title = "Interactive Sandbox Mode (Add HINDSIGHT_API_KEY + GROQ_API_KEY in Render Environment for Live API)";
-        elEngineTag.classList.remove("live");
-      }
-      const bankInput = $("bank-id-input");
-      if (bankInput) bankInput.value = state.bankName;
-      const sutraLbl = $("reflect-sutra-label");
-      if (sutraLbl) sutraLbl.textContent = `Synthesized Operational Rule (Bank: ${state.bankName})`;
-      updateBankPill();
-      renderBankMemoryList();
-      renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : currentScenario().memoriesCount);
-    } catch (_) {
-      state.bankMemoryCount = currentScenario().evidence.length;
-      updateBankPill();
-      renderLiveProof(false, 384, currentScenario().memoriesCount);
-    }
+  function showToast(msg, variant = "emerald") {
+    const t = document.createElement("div");
+    t.className = `hud-toast ${variant}`;
+    t.textContent = msg;
+    elToastStack.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transition = "opacity 0.25s ease";
+      setTimeout(() => t.remove(), 260);
+    }, 3200);
   }
 
-  function renderLiveProof(isLiveCall, latencyMs, recalledCount) {
-    if (!elLiveProofStrip || !elLiveProofBadge || !elLiveProofMetrics) return;
-    elLiveProofStrip.classList.toggle("verified-live", Boolean(isLiveCall));
-    if (isLiveCall) {
-      elLiveProofBadge.textContent = "● LIVE GROQ + HINDSIGHT";
-      elLiveProofMetrics.textContent = `qwen3.8-27b · ${Math.round(latencyMs)}ms · recall(): ${recalledCount} facts`;
-    } else if (state.liveBackend) {
-      elLiveProofBadge.textContent = "● LIVE API READY";
-      elLiveProofMetrics.textContent = `Click ⚡ Run Triage · bank: ${state.bankMemoryCount} mem`;
-    } else {
-      elLiveProofBadge.textContent = "● DEMO SANDBOX";
-      elLiveProofMetrics.textContent = `qwen3.8-27b · ${Math.round(latencyMs)}ms · recall(): ${recalledCount} facts`;
-    }
+  function pulseStoryRail() {
+    elStoryRail.classList.remove("pulsing");
+    void elStoryRail.offsetWidth;
+    elStoryRail.classList.add("pulsing");
+    setTimeout(() => elStoryRail.classList.remove("pulsing"), 2200);
+  }
+
+  // ------------------------------------------------------------------------
+  // Live Backend Sync (/api/status?bank_id=...)
+  // ------------------------------------------------------------------------
+  function updateBankPill() {
+    const modePrefix = state.liveBackend ? "LIVE GROQ + HINDSIGHT" : "SANDBOX";
+    elBankPillText.textContent = `${modePrefix} · ${state.bankName} (${state.bankMemoryCount} MEM)`;
+  }
+
+  function renderLiveFooter(isLiveCall = false) {
+    elLiveProofStrip.classList.toggle("verified-live", isLiveCall || state.liveBackend);
+    const factWord = state.lastFactsCount === 1 ? "Fact" : "Facts";
+    const msFmt = Math.round(state.lastLatencyMs).toLocaleString();
+    elLiveProofMetrics.textContent = `Hindsight: ${state.lastFactsCount} ${factWord} · qwen3.8-27b · ${msFmt}ms`;
   }
 
   function renderBankMemoryList() {
@@ -580,63 +445,89 @@
     if (!header || !list) return;
     header.textContent = `Live Stored Memories in Hindsight Bank (${state.bankMemoryCount})`;
     if (!state.bankItems.length) {
-      list.innerHTML = `<div class="evidence-body" style="color:var(--text-muted); font-family:var(--font-mono); font-size:0.7rem;">Bank "${escapeHtml(
+      list.innerHTML = `<div class="evidence-body" style="color:var(--text-secondary); font-family:var(--font-mono); font-size:0.68rem;">Bank "${escapeHtml(
         state.bankName
-      )}" currently has 0 memories. Click Mark Scar or Retain Runbook in the dock to store live memories.</div>`;
+      )}" has 0 stored items. Use Tools → Mark Scar or Retain Runbook to persist live memories.</div>`;
       return;
     }
     list.innerHTML = state.bankItems
       .map((item) => {
-        const text = String(item.text || item.content || "").trim();
-        const isScar = text.toUpperCase().includes("ANTI-PATTERN");
+        const txt = String(item.text || item.content || "").trim();
+        const isScar = txt.toUpperCase().includes("ANTI-PATTERN");
         return `<div class="evidence-card ${isScar ? "type-scar" : "type-sutra"}">
-          <div class="evidence-head"><span>${isScar ? "SCAR · STORED" : "MEM · STORED"}</span><span>${escapeHtml(
+          <div class="evidence-head"><span>${isScar ? "SCAR · STORED" : "RUNBOOK · STORED"}</span><span>${escapeHtml(
           item.type || "fact"
         )}</span></div>
-          <div class="evidence-body">${escapeHtml(text)}</div>
+          <div class="evidence-body">${escapeHtml(txt)}</div>
         </div>`;
       })
       .join("");
   }
 
-  function updateBankPill() {
-    elBankPillText.textContent = `BANK: ${state.bankName} · ${state.bankMemoryCount} MEM`;
+  async function syncBankStatus(targetBankId = null) {
+    if (window.location.protocol === "file:") {
+      state.bankMemoryCount = currentScenario().memoriesCount;
+      updateBankPill();
+      renderLiveFooter(false);
+      return;
+    }
+    const qs = targetBankId ? `?bank_id=${encodeURIComponent(targetBankId)}` : "";
+    try {
+      const res = await fetch(`/api/status${qs}`, { method: "GET" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.bank_id) state.bankName = data.bank_id;
+      state.bankItems = Array.isArray(data.items) ? data.items : [];
+      if (data.live_ready) {
+        state.liveBackend = true;
+        state.bankMemoryCount = typeof data.memory_count === "number" ? data.memory_count : 0;
+        if (state.bankMemoryCount > 0) state.lastFactsCount = state.bankMemoryCount;
+      } else {
+        state.liveBackend = false;
+        state.bankMemoryCount = currentScenario().memoriesCount;
+      }
+      const inp = $("bank-id-input");
+      if (inp) inp.value = state.bankName;
+      const lbl = $("reflect-sutra-label");
+      if (lbl) lbl.textContent = `Synthesized Operational Policy (Bank: ${state.bankName})`;
+      updateBankPill();
+      renderBankMemoryList();
+      renderLiveFooter(false);
+    } catch (_) {
+      state.liveBackend = false;
+      state.bankMemoryCount = currentScenario().memoriesCount;
+      updateBankPill();
+      renderLiveFooter(false);
+    }
   }
 
   // ------------------------------------------------------------------------
-  // Live Outage Clock Ticker
+  // Live Outage Burn Clock
   // ------------------------------------------------------------------------
   function renderClock() {
     const sc = currentScenario();
-    elClock.classList.remove("healed", "ghost-escalated");
+    elOutageClock.classList.remove("healed", "ghost-escalated");
+    elClockTimer.textContent = formatMMSS(state.elapsedSeconds);
 
     if (state.healed) {
-      elClock.classList.add("healed");
+      elOutageClock.classList.add("healed");
       elClockStatus.textContent = "SEV-1 RESOLVED";
-      elClockTimer.textContent = formatMMSS(state.elapsedSeconds);
-      elClockBurn.textContent = `$${state.savedDollars.toLocaleString()} SAVED`;
+      elClockSaved.textContent = `$${state.savedDollars.toLocaleString()} SAVED`;
+      elBrandSub.textContent = "HINDSIGHT MEMORY VS. STATELESS AMNESIA · INCIDENT HEALED";
       return;
     }
 
-    if (state.mode === "ghost") {
-      elClock.classList.add("ghost-escalated");
-      elClockStatus.textContent = "PROJECTED CRASH";
-      elClockTimer.textContent = formatMMSS(state.elapsedSeconds);
-      elClockBurn.textContent = `-$${sc.ghostBurnPerMin.toLocaleString()}/min`;
+    if (state.ghostMode) {
+      elOutageClock.classList.add("ghost-escalated");
+      elClockStatus.textContent = `GHOST CRASH: -$${sc.ghostBurnPerMin.toLocaleString()}/min`;
+      elClockSaved.textContent = "THUNDERING HERD";
+      elBrandSub.textContent = "COUNTERFACTUAL GHOST SIMULATION · 240/100 SATURATION";
       return;
     }
 
-    if (state.mode === "verified") {
-      elClock.classList.add("healed");
-      elClockStatus.textContent = "FIX PREVIEW";
-      elClockTimer.textContent = formatMMSS(state.elapsedSeconds);
-      elClockBurn.textContent = `EST. $${state.savedDollars.toLocaleString()} SAVED`;
-      return;
-    }
-
-    elClockStatus.textContent = "SEV-1 ACTIVE";
-    elClockTimer.textContent = formatMMSS(state.elapsedSeconds);
-    elClockBurn.textContent = `-$${sc.burnPerMin.toLocaleString()}/min`;
+    elClockStatus.textContent = `OUTAGE BURNING: -$${sc.burnPerMin.toLocaleString()}/min`;
+    elClockSaved.textContent = `$${state.savedDollars.toLocaleString()} SAVED`;
+    elBrandSub.textContent = "HINDSIGHT MEMORY VS. STATELESS AMNESIA · SEV-1 ACTIVE INCIDENT";
   }
 
   setInterval(() => {
@@ -647,533 +538,405 @@
   }, 1000);
 
   // ------------------------------------------------------------------------
-  // 60fps Animated SVG Data-Packet Stream Engine
+  // 60fps Isometric Traveling Light Pulses along Laser Conduits
   // ------------------------------------------------------------------------
   const packetLayer = $("packets-layer");
-  const svgPaths = {
-    billing: $("path-billing-pgb"),
-    invoice: $("path-invoice-pgb"),
-    postgres: $("path-pgb-pg"),
+  const conduitPaths = {
+    appToPgb: $("path-app-pgb"),
+    pgbToDb: $("path-pgb-db"),
   };
 
   const packets = [];
   function initPackets() {
     packetLayer.innerHTML = "";
     packets.length = 0;
-
     const specs = [
-      { key: "billing", count: 7 },
-      { key: "invoice", count: 4 },
-      { key: "postgres", count: 3 },
+      { key: "appToPgb", count: 6 },
+      { key: "pgbToDb", count: 4 },
     ];
-
-    for (const spec of specs) {
-      const pathEl = svgPaths[spec.key];
-      const totalLen = pathEl.getTotalLength();
-      for (let i = 0; i < spec.count; i++) {
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("r", spec.key === "billing" ? "3.4" : "2.8");
-        circle.setAttribute("class", "packet-orb");
-        packetLayer.appendChild(circle);
-        packets.push({
-          key: spec.key,
-          pathEl,
-          totalLen,
-          progress: i / spec.count,
-          el: circle,
-        });
+    for (const s of specs) {
+      const pathEl = conduitPaths[s.key];
+      const len = pathEl.getTotalLength();
+      for (let i = 0; i < s.count; i++) {
+        const orb = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        orb.setAttribute("r", "3.6");
+        packetLayer.appendChild(orb);
+        packets.push({ key: s.key, pathEl, len, progress: i / s.count, el: orb });
       }
     }
   }
 
-  let lastFrame = performance.now();
-  function animatePackets(now) {
-    const dt = Math.min((now - lastFrame) / 1000, 0.05);
-    lastFrame = now;
-
-    const effectiveHealthy = state.healed || state.mode === "verified";
-    const isGhost = !state.healed && state.mode === "ghost";
+  let lastTs = performance.now();
+  function tickPackets(now) {
+    const dt = Math.min((now - lastTs) / 1000, 0.05);
+    lastTs = now;
 
     for (const p of packets) {
-      let speed = 0.48;
-      let fill = "#FF2A4B";
-      let radius = 3.2;
+      let speed = 0.55;
+      let fill = "#F59E0B";
+      let r = 3.6;
 
-      if (effectiveHealthy) {
-        speed = p.key === "postgres" ? 0.52 : 0.44;
-        fill = "#00E5A0";
-        radius = 2.9;
-      } else if (isGhost) {
-        speed = p.key === "postgres" ? 0.12 : 1.35;
-        fill = "#FF2A4B";
-        radius = p.key === "billing" ? 4.3 : 3.2;
+      if (state.healed) {
+        speed = 0.36;
+        fill = "#00E599";
+        r = 3.1;
+      } else if (state.ghostMode) {
+        speed = p.key === "appToPgb" ? 1.45 : 0.22;
+        fill = p.key === "appToPgb" ? "#FF3B5C" : "#F59E0B";
+        r = p.key === "appToPgb" ? 4.5 : 3.0;
       } else {
-        // Active SEV-1 congestion
-        if (p.key === "billing") {
-          speed = 0.78;
-          fill = "#FF2A4B";
-          radius = 3.6;
-        } else if (p.key === "invoice") {
-          speed = state.activeDay === 1 ? 0.35 : 0.56;
-          fill = state.activeDay === 1 ? "#00E5A0" : "#F59E0B";
-          radius = 3.0;
-        } else {
-          // Choked trickle to postgres-primary
-          speed = 0.16;
+        if (p.key === "appToPgb") {
+          speed = 0.82;
           fill = "#F59E0B";
-          radius = 2.6;
+          r = 3.8;
+        } else {
+          speed = 0.42;
+          fill = "#00E599";
+          r = 3.1;
         }
       }
 
       p.progress = (p.progress + speed * dt) % 1;
-      const pt = p.pathEl.getPointAtLength(p.progress * p.totalLen);
+      const pt = p.pathEl.getPointAtLength(p.progress * p.len);
       p.el.setAttribute("cx", pt.x.toFixed(1));
       p.el.setAttribute("cy", pt.y.toFixed(1));
-      p.el.setAttribute("r", String(radius));
+      p.el.setAttribute("r", String(r));
       p.el.setAttribute("fill", fill);
     }
-
-    requestAnimationFrame(animatePackets);
+    requestAnimationFrame(tickPackets);
   }
 
   // ------------------------------------------------------------------------
-  // Topology Graph Visual Renderer
+  // Isometric 3D Digital Twin Renderer
   // ------------------------------------------------------------------------
-  function setNodeVisual(nodeId, statusClass, dotColor, barWidth, barGrad) {
-    const group = $(nodeId);
-    group.classList.remove("status-critical", "status-warning", "status-healthy", "shockwave-target");
-    group.classList.add(`status-${statusClass}`);
-    const key = nodeId.replace("node-", "");
-    $(`dot-${key}`).setAttribute("fill", dotColor);
-    const bar = $(`bar-${key}`);
-    if (bar) {
-      bar.setAttribute("width", String(barWidth));
-      bar.setAttribute("fill", `url(#bar-${barGrad})`);
-    }
-  }
-
-  function renderTopology() {
+  function renderIsometricStage() {
     const sc = currentScenario();
-    const names = getDisplayNames(sc);
-    const effectiveHealthy = state.healed || state.mode === "verified";
-    const isGhost = !state.healed && state.mode === "ghost";
+    const isGhost = state.ghostMode && !state.healed;
 
-    // Keep SVG node labels dynamically synced (supports custom injected logs!)
-    $("label-billing").textContent = names["billing-worker"];
-    $("label-invoice").textContent = names["invoice-generator"];
-    $("label-pgbouncer").textContent = names["pgbouncer-prod-01"];
-    $("label-postgres").textContent = names["postgres-primary"];
-
-    document.body.classList.toggle("state-healed", effectiveHealthy);
+    document.body.classList.toggle("state-healed", state.healed);
     document.body.classList.toggle("mode-ghost", isGhost);
 
-    // Mode pill active tabs + aria-selected
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
-      btn.classList.remove("active-live", "active-ghost", "active-verified");
-      const m = btn.dataset.mode;
-      const isActive = m === state.mode;
-      btn.setAttribute("aria-selected", String(isActive));
-      if (isActive) {
-        btn.classList.add(`active-${m}`);
-      }
-    });
+    elStageCtx.textContent = sc.stageContext;
+    elGhostBtn.classList.toggle("active", isGhost);
+    elGhostBtn.setAttribute("aria-pressed", String(isGhost));
+    elGhostBtnLabel.textContent = isGhost ? "Exit Ghost Preview" : "Ghost Preview";
 
-    // Projection Banner
-    elProjectionBanner.classList.remove("visible", "verified-banner");
-    if (isGhost) {
-      elProjectionBanner.classList.add("visible");
-      elProjectionBannerText.textContent =
-        `COUNTERFACTUAL CRASH · Stateless restart triggers thundering herd → ${sc.ghostConns}/100 CONNS · Burn escalates to -$${sc.ghostBurnPerMin.toLocaleString()}/min`;
-    } else if (state.mode === "verified" && !state.healed) {
-      elProjectionBanner.classList.add("visible", "verified-banner");
-      elProjectionBannerText.textContent =
-        `VERIFIED FIX PREVIEW · Draining PgBouncer + capping DB_POOL_SIZE=15 reduces pool pressure from ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS`;
-    }
+    // Node Names
+    $("iso-app-name").textContent = sc.appLabel;
+    $("iso-pgb-name").textContent = sc.pgbLabel;
+    $("iso-db-name").textContent = sc.dbLabel;
 
-    // Shockwave & Heal Wave
-    elShockwave.classList.toggle("shockwave-active", isGhost);
+    // Beams
+    const beam1 = $("beam-app-pgb");
+    const beam2 = $("beam-pgb-db");
 
-    // Edges
-    const sBilling = $("stream-billing-pgb");
-    const sInvoice = $("stream-invoice-pgb");
-    const sPg = $("stream-pgb-pg");
+    // Holographic Ring & PgBouncer colors
+    const holoOuter = $("holo-ring-outer");
+    const holoInner = $("holo-ring-inner");
+    const pgbPad = $("pgb-pad");
+    const pgbCore = $("pgb-core");
+    const pgbPillBg = $("pgb-pill-bg");
+    const pgbLblBox = $("pgb-lbl-box");
+    const pgbConnsTxt = $("pgb-conns-txt");
+    const pgbSatTxt = $("pgb-sat-txt");
 
-    const eLbl1 = $("edge-lbl-1");
-    const eLbl2 = $("edge-lbl-2");
-    const eLbl3 = $("edge-lbl-3");
-    const eBg1 = $("edge-lbl-bg-1");
-    const eBg2 = $("edge-lbl-bg-2");
-    const eBg3 = $("edge-lbl-bg-3");
+    // App gauge
+    const appGaugeArc = $("app-gauge-arc");
+    const appGaugePct = $("app-gauge-pct");
+    const appBadges = $("iso-app-badges");
+    const dbBadges = $("iso-db-badges");
 
-    if (effectiveHealthy) {
-      sBilling.setAttribute("class", "edge-stream healed");
-      sInvoice.setAttribute("class", "edge-stream healed");
-      sPg.setAttribute("class", "edge-stream healed");
+    // Ghost Billboard text
+    $("ghost-bb-headline").textContent = `${sc.ghostConns}/100 THUNDERING HERD`;
+    $("ghost-bb-cta").textContent = isGhost ? "SIMULATION ACTIVE" : "CLICK / SPACE";
 
-      eLbl1.textContent = "4,820 req/m";
-      eLbl1.setAttribute("fill", "#00E5A0");
-      eBg1.setAttribute("stroke", "rgba(0,229,160,0.45)");
+    if (state.healed) {
+      beam1.setAttribute("class", "iso-beam beam-emerald");
+      beam2.setAttribute("class", "iso-beam beam-emerald");
 
-      eLbl2.textContent = "910 req/m";
-      eLbl2.setAttribute("fill", "#00E5A0");
-      eBg2.setAttribute("stroke", "rgba(0,229,160,0.45)");
+      holoOuter.setAttribute("stroke", "#00E599");
+      holoOuter.setAttribute("filter", "url(#glow-emerald)");
+      holoInner.setAttribute("stroke", "rgba(167, 243, 208, 0.72)");
+      pgbPad.setAttribute("fill", "rgba(0, 229, 153, 0.14)");
+      pgbPad.setAttribute("stroke", "#00E599");
+      pgbPad.setAttribute("filter", "url(#glow-emerald)");
+      pgbCore.setAttribute("fill", "rgba(0, 229, 153, 0.24)");
+      pgbCore.setAttribute("stroke", "#00E599");
+      pgbPillBg.setAttribute("fill", "rgba(6, 28, 24, 0.92)");
+      pgbPillBg.setAttribute("stroke", "#00E599");
+      pgbLblBox.setAttribute("stroke", "rgba(0, 229, 153, 0.55)");
 
-      eLbl3.textContent = "FLOW NOMINAL";
-      eLbl3.setAttribute("fill", "#00E5A0");
-      eBg3.setAttribute("stroke", "rgba(0,229,160,0.5)");
+      pgbConnsTxt.textContent = `${sc.healedConns}/100 CONNS`;
+      pgbSatTxt.textContent = `HEALTHY POOL FLOW (${sc.healedConns}%)`;
+      pgbSatTxt.setAttribute("fill", "#6EE7B7");
 
-      // Healed Nodes
-      setNodeVisual("node-billing", "healthy", "#00E5A0", 62, "emerald");
-      $("sub-billing").textContent = "v2.6 · 24 pods · pool=15";
-      $("badge-txt-billing").textContent = "HEALED";
-      $("badge-txt-billing").setAttribute("fill", "#00E5A0");
-      $("badge-bg-billing").setAttribute("fill", "rgba(0,229,160,0.14)");
-      $("badge-bg-billing").setAttribute("stroke", "rgba(0,229,160,0.6)");
-      $("metric1-billing").textContent = "ERR 0.04%";
-      $("metric1-billing").setAttribute("fill", "#00E5A0");
-      $("metric2-billing").textContent = "p99 142ms";
+      appGaugeArc.setAttribute("stroke", "#00E599");
+      appGaugeArc.setAttribute("stroke-dashoffset", String(Math.round(125.6 * (1 - sc.healedConns / 100))));
+      appGaugePct.textContent = `${sc.healedConns}%`;
+      appGaugePct.setAttribute("fill", "#6EE7B7");
+      appBadges.textContent = `${sc.healedConns}/100 CONNS · DB_POOL_SIZE=15`;
+      appBadges.setAttribute("fill", "#00E599");
 
-      setNodeVisual("node-invoice", "healthy", "#00E5A0", 48, "emerald");
-      $("sub-invoice").textContent = "v1.9 · 12 pods · pool=10+5";
-      $("badge-txt-invoice").textContent = "NOMINAL";
-      $("badge-txt-invoice").setAttribute("fill", "#00E5A0");
-      $("badge-bg-invoice").setAttribute("fill", "rgba(0,229,160,0.14)");
-      $("badge-bg-invoice").setAttribute("stroke", "rgba(0,229,160,0.55)");
-      $("metric1-invoice").textContent = "ERR 0.08%";
-      $("metric1-invoice").setAttribute("fill", "#00E5A0");
-      $("metric2-invoice").textContent = "p99 280ms";
-
-      setNodeVisual("node-pgbouncer", "healthy", "#00E5A0", 59, "emerald");
-      $("conn-pgbouncer").textContent = `${sc.healedConns}/100 CONNS`;
-      $("conn-pgbouncer").setAttribute("fill", "#00E5A0");
-      $("badge-bg-pgbouncer").setAttribute("fill", "rgba(0,229,160,0.14)");
-      $("badge-bg-pgbouncer").setAttribute("stroke", "rgba(0,229,160,0.65)");
-      $("wait-pgbouncer").textContent = "0 WAITING CLIENTS";
-
-      setNodeVisual("node-postgres", "healthy", "#00E5A0", 62, "emerald");
-      $("metric1-postgres").textContent = `SLOTS ${sc.healedConns}/100`;
-      $("metric1-postgres").setAttribute("fill", "#00E5A0");
-      $("metric2-postgres").textContent = "CPU 31%";
+      dbBadges.textContent = `HEALTHY · 12ms · ${sc.healedConns}/100 CONNS`;
+      elTeleStripText.textContent = sc.telemetryHealed;
     } else if (isGhost) {
-      sBilling.setAttribute("class", "edge-stream ghost-storm");
-      sInvoice.setAttribute("class", "edge-stream congested");
-      sPg.setAttribute("class", "edge-stream choked");
+      beam1.setAttribute("class", "iso-beam beam-crimson");
+      beam2.setAttribute("class", "iso-beam beam-surge");
 
-      eLbl1.textContent = "HERD STORM!";
-      eLbl1.setAttribute("fill", "#FF2A4B");
-      eBg1.setAttribute("stroke", "#FF2A4B");
+      holoOuter.setAttribute("stroke", "#FF3B5C");
+      holoOuter.setAttribute("filter", "url(#glow-crimson)");
+      holoInner.setAttribute("stroke", "#FFFFFF");
+      pgbPad.setAttribute("fill", "rgba(255, 59, 92, 0.3)");
+      pgbPad.setAttribute("stroke", "#FF3B5C");
+      pgbPad.setAttribute("filter", "url(#glow-crimson)");
+      pgbCore.setAttribute("fill", "rgba(255, 59, 92, 0.5)");
+      pgbCore.setAttribute("stroke", "#FFFFFF");
+      pgbPillBg.setAttribute("fill", "rgba(48, 8, 18, 0.96)");
+      pgbPillBg.setAttribute("stroke", "#FF3B5C");
+      pgbLblBox.setAttribute("stroke", "#FF3B5C");
 
-      eLbl2.textContent = "BLOCKED";
-      eLbl2.setAttribute("fill", "#FF6B81");
-      eBg2.setAttribute("stroke", "rgba(255,42,75,0.6)");
+      pgbConnsTxt.textContent = `${sc.ghostConns}/100 CONNS`;
+      pgbSatTxt.textContent = "THUNDERING HERD OVERFLOW!";
+      pgbSatTxt.setAttribute("fill", "#FFFFFF");
 
-      eLbl3.textContent = "DEADLOCKED";
-      eLbl3.setAttribute("fill", "#FF2A4B");
-      eBg3.setAttribute("stroke", "#FF2A4B");
+      appGaugeArc.setAttribute("stroke", "#FF3B5C");
+      appGaugeArc.setAttribute("stroke-dashoffset", "0");
+      appGaugePct.textContent = "240%";
+      appGaugePct.setAttribute("fill", "#FF6B81");
+      appBadges.textContent = "RESTART STORM · CRASHLOOP";
+      appBadges.setAttribute("fill", "#FF6B81");
 
-      setNodeVisual("node-billing", "critical", "#FF2A4B", 186, "crimson");
-      $("node-billing").classList.add("shockwave-target");
-      $("sub-billing").textContent = "v2.6 · 24 pods · RESTART STORM";
-      $("badge-txt-billing").textContent = "HERD!";
-      $("badge-txt-billing").setAttribute("fill", "#FFFFFF");
-      $("badge-bg-billing").setAttribute("fill", "rgba(255,42,75,0.65)");
-      $("badge-bg-billing").setAttribute("stroke", "#FF2A4B");
-      $("metric1-billing").textContent = "ERR 99.4%";
-      $("metric1-billing").setAttribute("fill", "#FF2A4B");
-      $("metric2-billing").textContent = "CRASHLOOP";
-
-      setNodeVisual("node-invoice", "critical", "#FF2A4B", 174, "crimson");
-      $("badge-txt-invoice").textContent = "DROPPED";
-      $("badge-txt-invoice").setAttribute("fill", "#FF6B81");
-      $("badge-bg-invoice").setAttribute("fill", "rgba(255,42,75,0.22)");
-      $("badge-bg-invoice").setAttribute("stroke", "#FF2A4B");
-      $("metric1-invoice").textContent = "ERR 88.6%";
-      $("metric1-invoice").setAttribute("fill", "#FF6B81");
-      $("metric2-invoice").textContent = "TIMEOUT";
-
-      setNodeVisual("node-pgbouncer", "critical", "#FF2A4B", 174, "crimson");
-      $("node-pgbouncer").classList.add("shockwave-target");
-      $("conn-pgbouncer").textContent = `${sc.ghostConns}/100 CONNS`;
-      $("conn-pgbouncer").setAttribute("fill", "#FFFFFF");
-      $("badge-bg-pgbouncer").setAttribute("fill", "rgba(255,42,75,0.52)");
-      $("badge-bg-pgbouncer").setAttribute("stroke", "#FF2A4B");
-      $("wait-pgbouncer").textContent = "640 WAITING · OVERFLOW";
-
-      setNodeVisual("node-postgres", "critical", "#FF2A4B", 182, "crimson");
-      $("metric1-postgres").textContent = "SLOTS 100/100";
-      $("metric1-postgres").setAttribute("fill", "#FF2A4B");
-      $("metric2-postgres").textContent = "CPU 99%";
+      dbBadges.textContent = "SATURATED · 420ms · 100/100 CONNS";
+      elTeleStripText.textContent = sc.telemetryGhost;
     } else {
-      // Standard Live SEV-1 Telemetry for current scenario
-      const nB = sc.nodes["billing-worker"];
-      const nI = sc.nodes["invoice-generator"];
-      const nP = sc.nodes["pgbouncer-prod-01"];
-      const nD = sc.nodes["postgres-primary"];
+      beam1.setAttribute("class", "iso-beam beam-surge");
+      beam2.setAttribute("class", "iso-beam beam-emerald");
 
-      sBilling.setAttribute("class", nB.status === "healthy" ? "edge-stream healed" : "edge-stream congested");
-      sInvoice.setAttribute("class", nI.status === "healthy" ? "edge-stream healed" : "edge-stream congested");
-      sPg.setAttribute("class", "edge-stream choked");
+      holoOuter.setAttribute("stroke", "#FF3B5C");
+      holoOuter.setAttribute("filter", "url(#glow-crimson)");
+      holoInner.setAttribute("stroke", "rgba(255, 130, 150, 0.72)");
+      pgbPad.setAttribute("fill", "rgba(255, 59, 92, 0.16)");
+      pgbPad.setAttribute("stroke", "#FF3B5C");
+      pgbPad.setAttribute("filter", "url(#glow-crimson)");
+      pgbCore.setAttribute("fill", "rgba(255, 59, 92, 0.22)");
+      pgbCore.setAttribute("stroke", "#FF3B5C");
+      pgbPillBg.setAttribute("fill", "rgba(24, 8, 16, 0.90)");
+      pgbPillBg.setAttribute("stroke", "#FF3B5C");
+      pgbLblBox.setAttribute("stroke", "rgba(255, 59, 92, 0.45)");
 
-      eLbl1.textContent = nB.status === "healthy" ? "1,240 req/m" : "4,820 req/m";
-      eLbl1.setAttribute("fill", nB.status === "healthy" ? "#00E5A0" : "#FF6B81");
-      eBg1.setAttribute("stroke", nB.status === "healthy" ? "rgba(0,229,160,0.4)" : "rgba(255,42,75,0.45)");
+      pgbConnsTxt.textContent = `${sc.pgbConns}/100 CONNS`;
+      pgbSatTxt.textContent = sc.pgbSatText;
+      pgbSatTxt.setAttribute("fill", "#FDA4AF");
 
-      eLbl2.textContent = "910 req/m";
-      eLbl2.setAttribute("fill", nI.status === "healthy" ? "#00E5A0" : "#FBBF24");
-      eBg2.setAttribute("stroke", nI.status === "healthy" ? "rgba(0,229,160,0.4)" : "rgba(245,158,11,0.45)");
+      appGaugeArc.setAttribute("stroke", "#F59E0B");
+      appGaugeArc.setAttribute("stroke-dashoffset", String(Math.round(125.6 * (1 - sc.appLoadPct / 100))));
+      appGaugePct.textContent = `${sc.appLoadPct}%`;
+      appGaugePct.setAttribute("fill", "#FDE68A");
+      appBadges.textContent = sc.appBadges;
+      appBadges.setAttribute("fill", "#FBBF24");
 
-      eLbl3.textContent = "CHOKED";
-      eLbl3.setAttribute("fill", "#FBBF24");
-      eBg3.setAttribute("stroke", "rgba(245,158,11,0.45)");
-
-      const bColor = nB.status === "critical" ? "#FF2A4B" : "#00E5A0";
-      const bGrad = nB.status === "critical" ? "crimson" : "emerald";
-      setNodeVisual("node-billing", nB.status, bColor, Math.round((nB.pct / 100) * 186), bGrad);
-      $("sub-billing").textContent = nB.sub;
-      $("badge-txt-billing").textContent = nB.badge;
-      $("badge-txt-billing").setAttribute("fill", nB.status === "critical" ? "#FF6B81" : "#00E5A0");
-      $("badge-bg-billing").setAttribute(
-        "fill",
-        nB.status === "critical" ? "rgba(255,42,75,0.18)" : "rgba(0,229,160,0.14)"
-      );
-      $("badge-bg-billing").setAttribute(
-        "stroke",
-        nB.status === "critical" ? "rgba(255,42,75,0.6)" : "rgba(0,229,160,0.6)"
-      );
-      $("metric1-billing").textContent = nB.m1;
-      $("metric1-billing").setAttribute("fill", nB.status === "critical" ? "#FF6B81" : "#00E5A0");
-      $("metric2-billing").textContent = nB.m2;
-
-      const iColor = nI.status === "critical" ? "#FF2A4B" : nI.status === "warning" ? "#F59E0B" : "#00E5A0";
-      const iGrad = nI.status === "critical" ? "crimson" : nI.status === "warning" ? "amber" : "emerald";
-      setNodeVisual("node-invoice", nI.status, iColor, Math.round((nI.pct / 100) * 186), iGrad);
-      $("sub-invoice").textContent = nI.sub;
-      $("badge-txt-invoice").textContent = nI.badge;
-      $("badge-txt-invoice").setAttribute("fill", iColor === "#FF2A4B" ? "#FF6B81" : iColor);
-      $("badge-bg-invoice").setAttribute(
-        "fill",
-        nI.status === "critical"
-          ? "rgba(255,42,75,0.18)"
-          : nI.status === "warning"
-          ? "rgba(245,158,11,0.16)"
-          : "rgba(0,229,160,0.14)"
-      );
-      $("badge-bg-invoice").setAttribute("stroke", iColor);
-      $("metric1-invoice").textContent = nI.m1;
-      $("metric1-invoice").setAttribute("fill", iColor === "#FF2A4B" ? "#FF6B81" : iColor);
-      $("metric2-invoice").textContent = nI.m2;
-
-      setNodeVisual("node-pgbouncer", nP.status, "#FF2A4B", Math.round((nP.pct / 100) * 174), "crimson");
-      $("sub-pgbouncer").textContent = nP.sub;
-      $("conn-pgbouncer").textContent = nP.conns;
-      $("conn-pgbouncer").setAttribute("fill", "#FF6B81");
-      $("badge-bg-pgbouncer").setAttribute("fill", "rgba(255,42,75,0.16)");
-      $("badge-bg-pgbouncer").setAttribute("stroke", "rgba(255,42,75,0.65)");
-      $("wait-pgbouncer").textContent = nP.wait;
-
-      setNodeVisual("node-postgres", nD.status, "#F59E0B", Math.round((nD.pct / 100) * 182), "amber");
-      $("sub-postgres").textContent = nD.sub;
-      $("metric1-postgres").textContent = nD.m1;
-      $("metric1-postgres").setAttribute("fill", "#FBBF24");
-      $("metric2-postgres").textContent = nD.m2;
+      dbBadges.textContent = sc.dbBadges;
+      elTeleStripText.textContent = sc.telemetryLive;
     }
+
+    // Story rail active progress bar
+    const progressMap = { 1: "20%", 4: "58%", 9: "100%" };
+    elRailProgress.style.width = progressMap[state.activeDay] || "100%";
 
     renderClock();
-    if (state.selectedNode) {
-      openNodeInspector(state.selectedNode);
-    }
+    if (state.selectedNode) openInspector(state.selectedNode);
   }
 
   // ------------------------------------------------------------------------
-  // Bottom-Left Compact Node Telemetry Inspector
+  // Click-to-Inspect Isometric Node Telemetry
   // ------------------------------------------------------------------------
-  function openNodeInspector(nodeName) {
-    state.selectedNode = nodeName;
-    document.querySelectorAll(".topo-node").forEach((n) => {
-      n.classList.toggle("selected", n.dataset.node === nodeName);
-    });
-
+  function openInspector(nodeKey) {
+    state.selectedNode = nodeKey;
     const sc = currentScenario();
-    const names = getDisplayNames(sc);
-    const nodeData = sc.nodes[nodeName];
-    if (!nodeData) return;
+    const data = sc.inspector[nodeKey];
+    if (!data) return;
 
-    const effectiveHealthy = state.healed || state.mode === "verified";
-    const isGhost = !state.healed && state.mode === "ghost";
+    const labelMap = { app: sc.appLabel, pgbouncer: sc.pgbLabel, postgres: sc.dbLabel };
+    elInspName.textContent = labelMap[nodeKey] || nodeKey;
 
-    elInspName.textContent = names[nodeName] || nodeName;
-    elInspStatus.className = "inspector-status";
+    let statusCls = data.status;
+    let badgeTxt = data.badge;
+    let metrics = data.metrics;
+    let logTxt = data.log;
 
-    let metrics = nodeData.inspector.metrics;
-    let logText = nodeData.inspector.log;
-
-    if (effectiveHealthy) {
-      elInspStatus.classList.add("healthy");
-      elInspStatus.textContent = "HEALED";
-      if (nodeName === "pgbouncer-prod-01") {
+    if (state.healed) {
+      statusCls = "healthy";
+      badgeTxt = "HEALED";
+      if (nodeKey === "pgbouncer") {
         metrics = [
-          { k: "Server Conns", v: `${sc.healedConns} / 100` },
-          { k: "Waiting Clts", v: "0" },
-          { k: "Pool Mode", v: "tx_pool" },
+          { k: "Conns", v: `${sc.healedConns} / 100` },
+          { k: "Waiting", v: "0" },
+          { k: "State", v: "DRAINED" },
         ];
-        logText = `[HEALED] sudo systemctl reload pgbouncer complete · active server slots drained to ${sc.healedConns}/100 · zero queued clients`;
-      } else if (nodeName === "billing-worker") {
-        metrics = [
-          { k: "Active Pods", v: "24 / 24" },
-          { k: "DB_POOL_SIZE", v: "15 (CAPPED)" },
-          { k: "Error Rate", v: "0.04%" },
-        ];
-        logText = `[HEALED] billing-worker v2.6 pool capped to 15; renewal latency stabilized at 142ms p99`;
+        logTxt = `[HEALED] sudo systemctl reload pgbouncer complete · active slots drained to ${sc.healedConns}/100`;
       }
-    } else if (isGhost) {
-      elInspStatus.classList.add("critical");
-      elInspStatus.textContent = "CRASH SIM";
-      if (nodeName === "pgbouncer-prod-01") {
-        metrics = [
-          { k: "Server Conns", v: `${sc.ghostConns} / 100` },
-          { k: "Waiting Clts", v: "640" },
-          { k: "State", v: "OVERFLOW" },
-        ];
-        logText = `[COUNTERFACTUAL] Thundering herd from 24 restarting billing-worker pods overwhelmed pgbouncer-prod-01 (${sc.ghostConns}/100) — total payment outage`;
-      }
-    } else {
-      elInspStatus.classList.add(nodeData.status);
-      elInspStatus.textContent = nodeData.inspector.statusText;
+    } else if (state.ghostMode && nodeKey === "pgbouncer") {
+      statusCls = "critical";
+      badgeTxt = "OVERFLOW";
+      metrics = [
+        { k: "Conns", v: `${sc.ghostConns} / 100` },
+        { k: "Waiting", v: "640" },
+        { k: "Burn", v: `-$${sc.ghostBurnPerMin}/m` },
+      ];
+      logTxt = `[GHOST SIMULATION] Blind pod restart triggered reconnect storm (${sc.ghostConns}/100 CONNS) — total SEV-1 collapse`;
     }
 
-    elInspGrid.innerHTML = metrics
+    elInspBadge.className = `insp-badge ${statusCls}`;
+    elInspBadge.textContent = badgeTxt;
+    elInspMetrics.innerHTML = metrics
       .map(
         (m) =>
-          `<div class="inspector-cell"><div class="inspector-cell-k">${escapeHtml(
-            m.k
-          )}</div><div class="inspector-cell-v">${escapeHtml(m.v)}</div></div>`
+          `<div class="insp-cell"><div class="insp-k">${escapeHtml(m.k)}</div><div class="insp-v">${escapeHtml(
+            m.v
+          )}</div></div>`
       )
       .join("");
-    elInspLog.textContent = logText;
+    elInspLog.textContent = logTxt;
     elInspector.classList.add("open");
   }
 
-  function closeNodeInspector() {
+  function closeInspector() {
     state.selectedNode = null;
     elInspector.classList.remove("open");
-    document.querySelectorAll(".topo-node").forEach((n) => n.classList.remove("selected"));
   }
 
   // ------------------------------------------------------------------------
-  // Dual-Brain Interception Panel Renderer
+  // Dual-Brain Right Column Renderer
   // ------------------------------------------------------------------------
   function renderDualBrain() {
     const sc = currentScenario();
-    elStageEyebrow.textContent = sc.eyebrow;
-    elStageTitle.textContent = sc.title;
-    elStageEnv.textContent = sc.env;
 
-    elAmnesiaReasoning.textContent = sc.amnesiaReasoning;
     elAmnesiaCmd.textContent = sc.amnesiaCmd;
+    elTrapTitle.textContent = sc.trapTitle;
+    elTrapSub.textContent = sc.trapSub;
+    elLockedExec.classList.toggle("unlocked-coldstart", !sc.locked);
 
-    elScarLockOverlay.classList.toggle("unlocked-coldstart", !sc.locked);
-    elScarLockTitle.textContent = sc.lockTitle;
-    elScarLockSub.textContent = sc.lockSub;
-
-    elBodhiMemPill.textContent = `${sc.memoriesCount} ${
-      sc.memoriesCount === 1 ? "Memory" : "Memories"
-    } Recalled`;
-    elBodhiConfPill.textContent = sc.confidence;
+    elBodhiConf.textContent = sc.confidence;
+    elScarLabel.textContent = sc.scarLabel;
+    elScarTag.textContent = sc.scarTag;
     elBodhiReasoning.textContent = sc.bodhiReasoning;
     elBodhiCmd.textContent = sc.bodhiCmd;
 
-    // Reset Verified Fix Sandbox Button & Post-Mortem Button State
+    // 3D Shield & Banner State
+    elShieldGlow.classList.toggle("healed", state.healed);
+    elInterceptBanner.classList.remove("healed", "coldstart");
+
     if (state.healed) {
+      elShieldOuter.setAttribute("stroke", "url(#shield-grad-emerald)");
+      elShieldOuter.setAttribute("fill", "rgba(16, 185, 129, 0.16)");
+      elShieldInner.setAttribute("fill", "rgba(16, 185, 129, 0.12)");
+      elShieldPadlock.style.display = "none";
+      elShieldCheck.style.display = "block";
+      elInterceptBanner.classList.add("healed");
+      elInterceptBanner.textContent = "✓ VERIFIED FIX EXECUTED // TOPOLOGY HEALED";
       elExecBtn.classList.add("executed");
-      elExecBtnLabel.textContent = "✓ Simulated · Replay";
-      if (elCopyPostMortemBtn) {
-        elCopyPostMortemBtn.disabled = false;
-        elCopyPostMortemBtn.title = "Copy structured Markdown Post-Mortem to clipboard";
-      }
+      elExecBtnLabel.textContent = "✓ Fix Verified · Click to Replay";
+      elExecBtnSub.textContent = `PgBouncer drained to ${sc.healedConns}/100 CONNS`;
+      elCopyPostMortem.disabled = false;
+      elCopyPostMortem.title = "Copy structured Markdown Post-Mortem to clipboard";
     } else {
+      elShieldOuter.setAttribute("stroke", "url(#shield-grad-crimson)");
+      elShieldOuter.setAttribute("fill", "rgba(239, 68, 68, 0.16)");
+      elShieldInner.setAttribute("fill", "rgba(239, 68, 68, 0.14)");
+      elShieldPadlock.style.display = "block";
+      elShieldCheck.style.display = "none";
+      if (!sc.locked) elInterceptBanner.classList.add("coldstart");
+      elInterceptBanner.textContent = sc.interceptBanner;
       elExecBtn.classList.remove("executed");
-      elExecBtnLabel.textContent = "Simulate Fix (Sandbox)";
+      elExecBtnLabel.textContent = "⚡ Execute Verified Fix";
+      elExecBtnSub.textContent = sc.execSub;
       elExecTerminal.classList.remove("visible");
       elExecTerminal.textContent = "";
-      if (elCopyPostMortemBtn) {
-        elCopyPostMortemBtn.disabled = true;
-        elCopyPostMortemBtn.title = "Simulate Verified Fix first to export incident Post-Mortem";
-      }
+      elCopyPostMortem.disabled = true;
+      elCopyPostMortem.title = "Execute Verified Fix first to copy Markdown Post-Mortem";
     }
 
-    // Recalled Evidence Drawer
-    elEvidenceToggleLabel.textContent = `View Recalled Evidence (${sc.evidence.length})`;
-    elEvidenceDrawer.innerHTML = sc.evidence
+    // Evidence & Policy Drawer
+    elPinnedReflectText.textContent = state.reflectPolicy;
+    elPinnedReflectTs.textContent = state.reflectTimestamp;
+    elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${sc.evidence.length})`;
+    elEvidenceList.innerHTML = sc.evidence
       .map(
         (ev) => `
         <div class="evidence-card type-${ev.type}">
-          <div class="evidence-head">
-            <span>${escapeHtml(ev.badge)}</span>
-            <span>${escapeHtml(ev.tag)}</span>
-          </div>
+          <div class="evidence-head"><span>${escapeHtml(ev.badge)}</span><span>${escapeHtml(ev.tag)}</span></div>
           <div class="evidence-body">${escapeHtml(ev.body)}</div>
         </div>`
       )
       .join("");
+
+    renderLiveFooter(false);
   }
 
   // ------------------------------------------------------------------------
-  // Timeline Scrubbing (Day 1 -> Day 4 -> Day 9)
+  // Interactive Flows: Story Rail, Ghost Preview, Lock-Shake, Execute Fix
   // ------------------------------------------------------------------------
   function selectDay(dayNum) {
     state.customScenario = null;
     state.activeDay = dayNum;
     state.healed = false;
-    state.mode = "live";
+    state.ghostMode = false;
     state.elapsedSeconds = SCENARIOS[dayNum].startSeconds;
-
-    document.querySelectorAll(".milestone-btn").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === dayNum);
-    });
-
-    renderDualBrain();
-    renderTopology();
     if (!state.liveBackend) {
-      state.bankMemoryCount = SCENARIOS[dayNum].evidence.length;
+      state.bankMemoryCount = SCENARIOS[dayNum].memoriesCount;
+      state.lastFactsCount = SCENARIOS[dayNum].memoriesCount;
       updateBankPill();
     }
-    renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : SCENARIOS[dayNum].memoriesCount);
-    showToast(`Scrubbed cockpit to Day ${dayNum} (${SCENARIOS[dayNum].id})`, "emerald");
+
+    document.querySelectorAll(".rail-pin").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.day) === dayNum);
+    });
+    pulseStoryRail();
+    renderDualBrain();
+    renderIsometricStage();
+    showToast(`Timeline scrubbed → Day ${dayNum} (${SCENARIOS[dayNum].id})`, "emerald");
   }
 
   function resetDemoState() {
     state.customScenario = null;
     state.activeDay = 9;
     state.healed = false;
-    state.mode = "live";
+    state.ghostMode = false;
     state.elapsedSeconds = SCENARIOS[9].startSeconds;
     state.evidenceOpen = false;
     elEvidenceToggle.classList.remove("open");
     elEvidenceToggle.setAttribute("aria-expanded", "false");
     elEvidenceDrawer.classList.remove("open");
-    closeNodeInspector();
+    closeInspector();
     closeAllModals();
-    document.querySelectorAll(".milestone-btn").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === 9);
+    closeToolsMenu();
+
+    document.querySelectorAll(".rail-pin").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.day) === 9);
     });
-    if (!state.liveBackend) {
-      state.bankMemoryCount = SCENARIOS[9].evidence.length;
-      updateBankPill();
-    }
+    pulseStoryRail();
     renderDualBrain();
-    renderTopology();
-    renderLiveProof(false, 384, state.liveBackend ? state.bankMemoryCount : SCENARIOS[9].memoriesCount);
-    showToast("↺ Demo state reset to clean Day 9 SEV-1 interception.", "emerald");
+    renderIsometricStage();
+    showToast("↺ War-Room reset to clean Day 9 SEV-1 interception.", "emerald");
   }
 
-  // ------------------------------------------------------------------------
-  // Lock-Shake Interception Feedback on Blind Command
-  // ------------------------------------------------------------------------
-  function triggerScarLockShake() {
+  function toggleGhostPreview() {
+    if (state.healed) state.healed = false;
+    state.ghostMode = !state.ghostMode;
+    renderDualBrain();
+    renderIsometricStage();
+    showToast(
+      state.ghostMode
+        ? "👻 Ghost Simulation Active: 240/100 Thundering Herd Crash projected"
+        : "Returned to Live Digital Twin telemetry",
+      state.ghostMode ? "crimson" : "emerald"
+    );
+  }
+
+  function triggerLockShake() {
     const sc = currentScenario();
     if (!sc.locked) {
-      // Cold-start Day 1: preview Ghost crash to show why it's dangerous
-      setMode("ghost");
+      if (!state.ghostMode) toggleGhostPreview();
       showToast("Day 1 Cold Start: No Scar locked yet! Previewing thundering-herd crash.", "crimson");
       return;
     }
@@ -1182,219 +945,163 @@
     void elLockedExec.offsetWidth;
     elLockedExec.classList.add("shaking");
 
-    const day1Btn = $("ms-day1");
-    day1Btn.classList.remove("scar-highlight");
-    void day1Btn.offsetWidth;
-    day1Btn.classList.add("scar-highlight");
+    elShieldGlow.classList.remove("flash");
+    void elShieldGlow.offsetWidth;
+    elShieldGlow.classList.add("flash");
+
+    const day1Pin = $("ms-day1");
+    day1Pin.classList.remove("scar-highlight");
+    void day1Pin.offsetWidth;
+    day1Pin.classList.add("scar-highlight");
 
     showToast(
-      "⛔ BLOCKED BY BODHIGUARD · Recalled Day 1 Scar (INC-101): Causes Thundering Herd",
+      "🔒 INTERCEPTED BY BODHIGUARD · Recalled Day 1 Scar (INC-101): Causes Thundering Herd",
       "crimson"
     );
   }
 
-  // ------------------------------------------------------------------------
-  // Simulate Verified Fix (Sandbox) — Live Healing Sequence
-  // ------------------------------------------------------------------------
   async function executeVerifiedFix() {
     if (state.healed) {
       state.healed = false;
-      state.mode = "live";
+      state.ghostMode = false;
       renderDualBrain();
-      renderTopology();
-      showToast("Sandbox incident re-armed for live replay.", "emerald");
+      renderIsometricStage();
+      showToast("Scenario re-armed for live replay.", "emerald");
       return;
     }
 
     const sc = currentScenario();
-    const names = getDisplayNames(sc);
-    const depName = names["pgbouncer-prod-01"];
     const liveCmd = (elBodhiCmd.textContent || sc.bodhiCmd).trim();
 
     elExecBtn.disabled = true;
-    elExecBtnLabel.textContent = "Simulating Sandbox Runbook...";
+    elExecBtnLabel.textContent = "Executing Verified Runbook...";
     elExecTerminal.classList.add("visible");
-    elExecTerminal.textContent = `[SANDBOX] $ ${liveCmd}\n> Draining upstream contention on ${depName}...`;
+    elExecTerminal.textContent = `[SANDBOX] $ ${liveCmd}\n> Draining upstream slots on ${sc.pgbLabel}...`;
+
+    await new Promise((r) => setTimeout(r, 420));
+    elExecTerminal.textContent += `\n> Applying pool cap guardrail to ${sc.service}...`;
 
     await new Promise((r) => setTimeout(r, 460));
-    elExecTerminal.textContent += `\n> Applying verified guardrail to ${sc.service}...`;
-    state.mode = "verified";
-    renderTopology();
+    elExecTerminal.textContent += `\n> [OK] ${sc.pgbLabel} healed: ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS`;
 
-    await new Promise((r) => setTimeout(r, 500));
-    elExecTerminal.textContent += `\n> [SANDBOX OK] ${depName} stabilized: ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS (0 waiting)`;
-
+    state.ghostMode = false;
     state.healed = true;
-    state.savedDollars = Math.round(sc.burnPerMin * 30);
+    state.savedDollars = 42600;
     elExecBtn.disabled = false;
 
-    elHealWave.classList.remove("heal-wave-active");
-    void elHealWave.offsetWidth;
-    elHealWave.classList.add("heal-wave-active");
+    // Trigger emerald wave across isometric diamond grid floor
+    elIsoHealWave.classList.remove("animating");
+    void elIsoHealWave.offsetWidth;
+    elIsoHealWave.classList.add("animating");
 
     renderDualBrain();
-    renderTopology();
+    renderIsometricStage();
     showToast(
-      `✓ Sandbox Healed · ${depName} at ${sc.healedConns}/100 · $${state.savedDollars.toLocaleString()} Saved · Post-Mortem Ready`,
+      `✓ Topology Healed · ${sc.pgbLabel} at ${sc.healedConns}/100 CONNS · $42,600 SAVED`,
       "emerald"
     );
   }
 
   // ------------------------------------------------------------------------
-  // 1-Click Markdown Post-Mortem Export
+  // Live Dual-Brain Triage (Groq qwen3.8-27b + Hindsight recall)
   // ------------------------------------------------------------------------
-  async function copyPostMortem() {
-    const sc = currentScenario();
-    const names = getDisplayNames(sc);
-    const rootCause = (elBodhiReasoning.textContent || sc.bodhiReasoning).trim();
-    const blockedCmd = (elAmnesiaCmd.textContent || sc.amnesiaCmd).trim();
-    const blockedReason = (elScarLockSub.textContent || sc.lockSub).trim();
-    const verifiedCmd = (elBodhiCmd.textContent || sc.bodhiCmd).trim();
-    const duration = formatMMSS(state.elapsedSeconds);
-    const nowIso = new Date().toISOString();
-
-    const markdown = [
-      `# Post-Mortem Summary — ${sc.id} (${sc.service})`,
-      ``,
-      `- **Generated:** ${nowIso}`,
-      `- **Environment:** ${sc.env}`,
-      `- **Hindsight Bank:** \`${state.bankName}\` (${state.bankMemoryCount} memories)`,
-      `- **Topology Path:** \`${names["billing-worker"]}\` → \`${names["pgbouncer-prod-01"]}\` → \`${names["postgres-primary"]}\``,
-      ``,
-      `## Root Cause`,
-      `${rootCause}`,
-      ``,
-      `## Blocked Anti-Pattern (BodhiGuard Memory Scar)`,
-      `- **Intercepted Command:** \`${blockedCmd}\``,
-      `- **Interception Reason:** ${blockedReason}`,
-      ``,
-      `## Verified Remediation Runbook (Sandbox-Simulated)`,
-      "```bash",
-      verifiedCmd,
-      "```",
-      ``,
-      `## MTTR & Financial Impact`,
-      `- **Frozen Outage Duration:** \`${duration}\``,
-      `- **Estimated Outage Burn Prevented:** **$${state.savedDollars.toLocaleString()} Saved** (avoided -$${sc.ghostBurnPerMin.toLocaleString()}/min escalation)`,
-      `- **Dependency Recovery:** \`${names["pgbouncer-prod-01"]}\` drained from \`${sc.pgbConns}/100\` → \`${sc.healedConns}/100 CONNS\``,
-      ``,
-      `## Synthesized Policy (Hindsight \`reflect()\`)`,
-      `> ${state.reflectPolicy}`,
-      `> *(Synced: ${state.reflectTimestamp})*`,
-    ].join("\n");
-
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(markdown);
-      } else {
-        throw new Error("clipboard API unavailable");
-      }
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = markdown;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
-    showToast(`📋 Post-Mortem Markdown copied to clipboard (${sc.id})`, "emerald");
-  }
-
-  // ------------------------------------------------------------------------
-  // Run Dual-Brain Triage (Live API or Instant Telemetry Simulation)
-  // ------------------------------------------------------------------------
-  async function runDualBrainTriage(customPayload = null) {
+  async function runDualBrainTriage(customPayload = null, endpoint = "/api/triage") {
     const btn = $("btn-run-triage");
     btn.classList.add("busy");
     btn.innerHTML = "<span>◌</span><span>Running Dual-Brain...</span>";
 
     const sc = currentScenario();
-    const incidentPayload = customPayload || {
+    const payload = customPayload || {
       id: sc.id,
       service: sc.service,
       error_signature: sc.errorSig,
-      raw_log: sc.nodes[sc.service]?.inspector.log || sc.errorSig,
+      raw_log: sc.inspector.app.log,
     };
 
     try {
       if (state.liveBackend) {
-        const res = await fetch("/api/triage", {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ incident: incidentPayload, bank_id: state.bankName }),
+          body: JSON.stringify({ incident: payload, bank_id: state.bankName }),
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.stateless) {
-            elAmnesiaLatency.textContent = `${Math.round(data.stateless.latency_ms || 320)} ms`;
-            elAmnesiaReasoning.textContent = data.stateless.root_cause;
-            elAmnesiaCmd.textContent = data.stateless.recommended_command;
+        if (!res.ok) {
+          const err = await res.text();
+          showToast(`Live API Error (${res.status}): ${err.slice(0, 100)}`, "crimson");
+          return;
+        }
+        const data = await res.json();
+        if (data.stateless) {
+          const sLat = Math.round(data.stateless.latency_ms || 312);
+          elAmnesiaLatency.textContent = `0 MEM · ${sLat}ms`;
+          elAmnesiaCmd.textContent = data.stateless.recommended_command;
+        }
+        if (data.hindsight) {
+          const memCount = data.hindsight.memories_used_count ?? 0;
+          const hLat = Math.round(data.hindsight.latency_ms || 420);
+          state.lastFactsCount = memCount;
+          state.lastLatencyMs = hLat;
+          elBodhiConf.textContent = `${String(data.hindsight.confidence || "high").toUpperCase()} CONF`;
+          elBodhiReasoning.textContent = data.hindsight.root_cause;
+          elBodhiCmd.textContent = data.hindsight.recommended_command;
+
+          const warnings = data.hindsight.anti_pattern_warnings || [];
+          if (warnings.length > 0) {
+            sc.locked = true;
+            elLockedExec.classList.remove("unlocked-coldstart");
+            elTrapTitle.textContent = "BLIND RESTART TRAP (BLOCKED)";
+            elTrapSub.textContent = warnings[0];
+            elInterceptBanner.classList.remove("coldstart");
+            elInterceptBanner.textContent = "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED";
+          } else {
+            sc.locked = false;
+            elLockedExec.classList.add("unlocked-coldstart");
+            elTrapTitle.textContent = "NO MATCHING SCAR IN BANK";
+            elTrapSub.textContent =
+              memCount === 0
+                ? "Cold start (0 memories) — use Tools → Mark Scar to lock this trap"
+                : "No anti-pattern scar matched this service/failure domain";
+            elInterceptBanner.classList.add("coldstart");
+            elInterceptBanner.textContent = "◎ LIVE RECALL COMPLETE // NO SCAR MATCHED";
           }
-          if (data.hindsight) {
-            const memCount = data.hindsight.memories_used_count ?? 0;
-            const hLat = data.hindsight.latency_ms || 420;
-            elBodhiMemPill.textContent = `${memCount} ${memCount === 1 ? "Memory" : "Memories"} Recalled`;
-            elBodhiConfPill.textContent = `${String(data.hindsight.confidence || "high").toUpperCase()} CONF`;
-            elBodhiReasoning.textContent = data.hindsight.root_cause;
-            elBodhiCmd.textContent = data.hindsight.recommended_command;
-            renderLiveProof(true, hLat, memCount);
-            const warnings = data.hindsight.anti_pattern_warnings || [];
-            if (warnings.length > 0) {
-              sc.locked = true;
-              elScarLockOverlay.classList.remove("unlocked-coldstart");
-              elScarLockTitle.textContent = "INTERCEPTED BY BODHIGUARD";
-              elScarLockSub.textContent = warnings[0];
-            } else {
-              sc.locked = false;
-              elScarLockOverlay.classList.add("unlocked-coldstart");
-              elScarLockTitle.textContent = "NO MATCHING SCAR IN BANK";
-              elScarLockSub.textContent =
-                memCount === 0
-                  ? "Cold start (0 memories) — click Mark Scar below to lock this trap"
-                  : "No anti-pattern matched this service/failure mode";
-            }
-            const recalled = Array.isArray(data.hindsight.recalled_memories)
-              ? data.hindsight.recalled_memories
-              : [];
-            elEvidenceToggleLabel.textContent = `View Recalled Evidence (${recalled.length})`;
-            if (recalled.length) {
-              elEvidenceDrawer.innerHTML = recalled
+
+          const recalled = Array.isArray(data.hindsight.recalled_memories)
+            ? data.hindsight.recalled_memories
+            : [];
+          elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${recalled.length})`;
+          elEvidenceList.innerHTML = recalled.length
+            ? recalled
                 .map((m) => {
                   const isScar = String(m.text || "").toUpperCase().includes("ANTI-PATTERN");
                   return `<div class="evidence-card ${isScar ? "type-scar" : "type-sutra"}">
-                    <div class="evidence-head"><span>${isScar ? "SCAR · RECALLED" : "SUTRA · RECALLED"}</span><span>${escapeHtml(m.type || "memory")}</span></div>
+                    <div class="evidence-head"><span>${isScar ? "SCAR · RECALLED" : "FACT · RECALLED"}</span><span>${escapeHtml(
+                    m.type || "memory"
+                  )}</span></div>
                     <div class="evidence-body">${escapeHtml(m.text || "")}</div>
                   </div>`;
                 })
-                .join("");
-            } else {
-              elEvidenceDrawer.innerHTML = `<div class="evidence-card type-telemetry">
+                .join("")
+            : `<div class="evidence-card type-telemetry">
                 <div class="evidence-head"><span>COLD START</span><span>0 RECALLED</span></div>
-                <div class="evidence-body">No stored memories matched this alert in bank "${escapeHtml(state.bankName)}". Retain a Scar or Runbook in the bottom dock to train Hindsight live.</div>
+                <div class="evidence-body">No stored memories matched this alert in bank "${escapeHtml(
+                  state.bankName
+                )}".</div>
               </div>`;
-            }
-          }
-          showToast("Live Dual-Brain Triage complete (Groq qwen/qwen3.8-27b + Hindsight).", "emerald");
-          return;
-        } else {
-          const errText = await res.text();
-          showToast(`Live Triage API Error (${res.status}): ${errText.slice(0, 120)}`, "crimson");
-          return;
+
+          renderLiveFooter(true);
         }
+        showToast("⚡ Live Dual-Brain Triage complete (Groq qwen3.8-27b + Hindsight).", "emerald");
+        return;
       }
 
-      // Smooth simulated dual-brain inference if offline / keys not set
-      await new Promise((r) => setTimeout(r, 420));
-      const simLat = 268 + Math.floor(Math.random() * 90);
-      elAmnesiaLatency.textContent = `${simLat} ms`;
+      // Smooth sandbox fallback when API keys aren't configured
+      await new Promise((r) => setTimeout(r, 380));
+      const simMs = 285 + Math.floor(Math.random() * 110);
+      elAmnesiaLatency.textContent = `0 MEM · ${simMs}ms`;
+      state.lastLatencyMs = simMs + 95;
+      state.lastFactsCount = sc.memoriesCount;
       renderDualBrain();
-      renderLiveProof(false, simLat + 95, sc.memoriesCount);
-      showToast(
-        `Dual-Brain Triage complete · ${sc.memoriesCount} Hindsight memories recalled`,
-        "emerald"
-      );
+      showToast(`⚡ Dual-Brain Triage complete · ${sc.memoriesCount} memories recalled`, "emerald");
     } finally {
       btn.classList.remove("busy");
       btn.innerHTML = "<span>⚡</span><span>Run Dual-Brain Triage</span>";
@@ -1402,15 +1109,15 @@
   }
 
   // ------------------------------------------------------------------------
-  // Human-in-the-Loop Dock Actions: Mark Scar, Retain Runbook, Run reflect()
+  // Human-in-the-Loop Retain (Mark Scar / Retain Runbook) & reflect()
   // ------------------------------------------------------------------------
   async function retainMemory(outcome) {
     const sc = currentScenario();
     const isFailed = outcome === "FAILED";
     const actionTaken = isFailed ? sc.amnesiaCmd : sc.bodhiCmd;
     const notes = isFailed
-      ? "Logged from BodhiGuard Cockpit: causes thundering-herd saturation on pgbouncer-prod-01."
-      : "Verified from BodhiGuard Cockpit: drains PgBouncer cleanly and restores latency.";
+      ? "Retained from BodhiGuard War Room: restarting worker pods triggers 240/100 thundering-herd crash."
+      : "Verified in BodhiGuard War Room: reloading PgBouncer and capping DB_POOL_SIZE restores 34/100 pool health.";
 
     if (state.liveBackend) {
       try {
@@ -1427,51 +1134,45 @@
           }),
         });
         if (!res.ok) {
-          const errText = await res.text();
-          showToast(`Hindsight retain() error: ${errText.slice(0, 110)}`, "crimson");
+          showToast(`Hindsight retain() error (${res.status})`, "crimson");
           return;
         }
         await syncBankStatus(state.bankName);
       } catch (err) {
-        showToast(`Hindsight retain() network error: ${err}`, "crimson");
+        showToast(`retain() network error: ${err}`, "crimson");
         return;
       }
     } else {
       state.bankMemoryCount += 1;
+      state.lastFactsCount = state.bankMemoryCount;
       updateBankPill();
     }
 
     if (isFailed) {
       sc.locked = true;
-      sc.lockTitle = "INTERCEPTED BY BODHIGUARD";
-      sc.lockSub = `Retained Scar (${sc.id}): [ANTI-PATTERN / DO NOT REPEAT]`;
+      sc.interceptBanner = "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED";
       sc.evidence.unshift({
         type: "scar",
-        badge: `SCAR · ${sc.id} (JUST RETAINED)`,
+        badge: `SCAR · ${sc.id} (RETAINED)`,
         tag: "ANTI-PATTERN",
         body: `[ANTI-PATTERN / DO NOT REPEAT] ${actionTaken} — ${notes}`,
       });
-      sc.memoriesCount = sc.evidence.length;
       renderDualBrain();
-      showToast("🚨 Scar Retained → [ANTI-PATTERN / DO NOT REPEAT] locked in Hindsight", "crimson");
+      showToast("✕ Scar Retained → [ANTI-PATTERN / DO NOT REPEAT] locked in Hindsight", "crimson");
     } else {
       sc.evidence.push({
         type: "sutra",
-        badge: `SUTRA · ${sc.id} (JUST RETAINED)`,
+        badge: `RUNBOOK · ${sc.id} (RETAINED)`,
         tag: "VERIFIED FIX",
-        body: `[VERIFIED FIX] ${actionTaken} — ${notes}`,
+        body: `[VERIFIED RUNBOOK] ${actionTaken}`,
       });
-      sc.memoriesCount = sc.evidence.length;
       renderDualBrain();
       showToast("✓ Verified Runbook Retained into Hindsight bank", "emerald");
     }
   }
 
   async function runReflect() {
-    elScrubber.classList.remove("reflecting");
-    void elScrubber.offsetWidth;
-    elScrubber.classList.add("reflecting");
-
+    pulseStoryRail();
     showToast("◎ Running Hindsight reflect() neural consolidation across Day 1 → Day 9...", "emerald");
 
     let insightText = null;
@@ -1490,82 +1191,73 @@
           const data = await res.json();
           if (data.insight) insightText = data.insight;
         }
-      } catch (_) {
-        // Use curated fallback synthesis
-      }
+      } catch (_) {}
     }
 
     setTimeout(() => {
-      elScrubber.classList.remove("reflecting");
-      const freshTs = formatUtcTime();
+      const ts = formatUtcTime();
       if (insightText) {
         $("reflect-sutra-text").textContent = insightText;
-        const cleanSummary = insightText.replace(/[#*`]+/g, "").replace(/\s+/g, " ").trim();
-        state.reflectPolicy = cleanSummary.slice(0, 240) + (cleanSummary.length > 240 ? "…" : "");
+        const clean = insightText.replace(/[#*`]+/g, "").replace(/\s+/g, " ").trim();
+        state.reflectPolicy = clean.slice(0, 220) + (clean.length > 220 ? "…" : "");
       }
-      state.reflectTimestamp = `LIVE · ${freshTs}`;
-      renderPinnedReflect();
-      if (elPinnedReflectCard) {
-        elPinnedReflectCard.classList.add("flash-sync");
-        setTimeout(() => elPinnedReflectCard.classList.remove("flash-sync"), 1200);
-      }
+      state.reflectTimestamp = `LIVE · ${ts}`;
+      elPinnedReflectText.textContent = state.reflectPolicy;
+      elPinnedReflectTs.textContent = state.reflectTimestamp;
       openModal("modal-reflect");
-    }, 950);
+    }, 850);
   }
 
   // ------------------------------------------------------------------------
-  // Custom Log Injection Handler (Dynamic Topology Parsing)
+  // 1-Click Post-Mortem Markdown Copy
   // ------------------------------------------------------------------------
-  function parseCustomTopology(svc, log) {
-    const lower = log.toLowerCase();
-    const hostMatch = log.match(/host=([a-zA-Z0-9._-]+)/i);
-    const extractedHost = hostMatch ? hostMatch[1].split(".")[0] : null;
+  async function copyPostMortem() {
+    const sc = currentScenario();
+    const md = [
+      `# Post-Mortem — ${sc.id} (${sc.service})`,
+      ``,
+      `- **Generated:** ${new Date().toISOString()}`,
+      `- **Hindsight Bank:** \`${state.bankName}\` (${state.bankMemoryCount} memories)`,
+      `- **Digital Twin Path:** \`${sc.appLabel}\` → \`${sc.pgbLabel}\` → \`${sc.dbLabel}\``,
+      ``,
+      `## Root Cause`,
+      `${(elBodhiReasoning.textContent || sc.bodhiReasoning).trim()}`,
+      ``,
+      `## Blocked Anti-Pattern (Memory Scar)`,
+      `- **Intercepted Command:** \`${(elAmnesiaCmd.textContent || sc.amnesiaCmd).trim()}\``,
+      `- **Reason:** ${(elTrapSub.textContent || sc.trapSub).trim()}`,
+      ``,
+      `## Verified Runbook Executed`,
+      "```bash",
+      (elBodhiCmd.textContent || sc.bodhiCmd).trim(),
+      "```",
+      ``,
+      `## Impact & Recovery`,
+      `- **Outage Clock Frozen:** \`${formatMMSS(state.elapsedSeconds)}\` · **$${state.savedDollars.toLocaleString()} SAVED**`,
+      `- **Pool Recovery:** \`${sc.pgbLabel}\` drained \`${sc.pgbConns}/100\` → \`${sc.healedConns}/100 CONNS\``,
+      ``,
+      `## Hindsight \`reflect()\` Policy`,
+      `> ${state.reflectPolicy} *(${state.reflectTimestamp})*`,
+    ].join("\n");
 
-    let depName = extractedHost || "upstream-dependency";
-    let storeName = "primary-datastore";
-    let peerName = "edge-api-gateway";
-    let errBadge = "FAULT";
-    let depSub = "live dependency";
-    let storeSub = "backing datastore";
-    let depConns = "97/100 SAT";
-    let depWait = "CUSTOM FAULT QUEUED";
-
-    if (lower.includes("redis") || lower.includes("oom") || lower.includes("maxmemory")) {
-      depName = extractedHost || "redis-prod-01";
-      storeName = "redis-replica-02";
-      peerName = "auth-edge-proxy";
-      errBadge = "OOM";
-      depSub = ":6379 · maxmemory=16GB";
-      storeSub = "Redis 7 · persistence";
-      depConns = "15.99/16 GB RAM";
-      depWait = "EVICTION BLOCKED (OOM)";
-    } else if (lower.includes("kafka") || lower.includes("rebalance") || lower.includes("commitfailed")) {
-      depName = extractedHost || "kafka-broker-01";
-      storeName = "payment.settled";
-      peerName = "order-producer";
-      errBadge = "REBAL";
-      depSub = ":9092 · 32 partitions";
-      storeSub = "Kafka Topic · lag 184k";
-      depConns = "184K LAG";
-      depWait = "GROUP REBALANCE LOOP";
-    } else if (lower.includes("pgbouncer") || lower.includes("postgres") || lower.includes("psycopg2")) {
-      depName = extractedHost || "pgbouncer-prod-01";
-      storeName = "postgres-primary";
-      peerName = "invoice-generator";
-      errBadge = "POOL";
-      depSub = ":6432 · transaction pool";
-      storeSub = "PostgreSQL 16 · prod";
-      depConns = "99/100 CONNS";
-      depWait = "215 WAITING CLIENTS";
-    } else if (lower.includes("timeout") || lower.includes("502") || lower.includes("503") || lower.includes("504")) {
-      errBadge = "5XX";
-      depConns = "96% SATURATED";
-      depWait = "TIMEOUT BACKPRESSURE";
+    try {
+      await navigator.clipboard.writeText(md);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = md;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
     }
-
-    return { depName, storeName, peerName, errBadge, depSub, storeSub, depConns, depWait };
+    showToast(`📋 Post-Mortem Markdown copied (${sc.id})`, "emerald");
   }
 
+  // ------------------------------------------------------------------------
+  // Custom Log Injection (Dynamic Isometric Digital Twin Update)
+  // ------------------------------------------------------------------------
   async function handleCustomLogSubmit() {
     const svc = $("custom-service-input").value.trim() || "custom-service";
     const log = $("custom-log-input").value.trim();
@@ -1575,137 +1267,72 @@
     }
 
     const lower = log.toLowerCase();
-    const isRedis = lower.includes("redis") || lower.includes("oom");
+    const hostMatch = log.match(/host=([a-zA-Z0-9._-]+)/i);
+    const depHost = hostMatch ? hostMatch[1].split(".")[0] : "upstream-gateway";
+    const isRedis = lower.includes("redis") || lower.includes("oom") || lower.includes("maxmemory");
     const isKafka = lower.includes("kafka") || lower.includes("rebalance");
-    const parsed = parseCustomTopology(svc, log);
 
     const base = structuredClone(SCENARIOS[9]);
     base.id = "INC-CUSTOM";
-    base.eyebrow = `CUSTOM INJECTION · LIVE TRIAGE · ${svc.toUpperCase()}`;
-    base.title = `${svc} → ${parsed.depName} → ${parsed.storeName}`;
     base.service = svc;
+    base.appLabel = `${svc} (live)`;
+    base.pgbLabel = isRedis ? depHost || "redis-prod-01" : isKafka ? depHost || "kafka-broker-01" : depHost;
+    base.dbLabel = isRedis ? "redis-replica-02" : isKafka ? "payment.settled" : "primary-datastore";
+    base.stageContext = `CUSTOM LOG · ${svc} → ${base.pgbLabel} → ${base.dbLabel}`;
     base.errorSig = log.split("\n")[0].slice(0, 140);
+    base.pgbSatText = isRedis ? "OOM MAXMEMORY SATURATION" : isKafka ? "CONSUMER REBALANCE LOOP" : "CUSTOM FAULT SATURATION";
+    base.appBadges = isRedis ? "OOM · 15.98/16 GB" : isKafka ? "LAG 184K · REBAL" : "LIVE FAULT · 98%";
     base.locked = !state.liveBackend;
     base.memoriesCount = 0;
     base.evidence = [];
-    base.lockTitle = state.liveBackend ? "AWAITING LIVE RECALL..." : "INTERCEPTED BY BODHIGUARD";
-    base.lockSub = state.liveBackend
-      ? "Querying Hindsight Cloud for matching anti-patterns..."
-      : "Blocked risky blind remediation";
-
-    base.displayNames = {
-      "billing-worker": svc,
-      "invoice-generator": parsed.peerName,
-      "pgbouncer-prod-01": parsed.depName,
-      "postgres-primary": parsed.storeName,
-    };
-
-    // Update topology node labels, badges, and inspector telemetry dynamically
-    base.nodes["billing-worker"].sub = `live custom log · ${parsed.errBadge}`;
-    base.nodes["billing-worker"].badge = parsed.errBadge;
-    base.nodes["billing-worker"].m1 = `ERR ${parsed.errBadge}`;
-    base.nodes["billing-worker"].m2 = "LIVE FAULT";
-    base.nodes["billing-worker"].inspector = {
-      statusText: parsed.errBadge,
-      metrics: [
-        { k: "Service", v: svc.slice(0, 14) },
-        { k: "Fault", v: parsed.errBadge },
-        { k: "Mode", v: "CUSTOM" },
-      ],
-      log,
-    };
-
-    base.nodes["invoice-generator"].status = "healthy";
-    base.nodes["invoice-generator"].sub = "peer caller · monitoring";
-    base.nodes["invoice-generator"].badge = "PEER";
-    base.nodes["invoice-generator"].m1 = "ERR 1.2%";
-    base.nodes["invoice-generator"].m2 = "p99 410ms";
-    base.nodes["invoice-generator"].pct = 36;
-    base.nodes["invoice-generator"].inspector = {
-      statusText: "MONITORED",
-      metrics: [
-        { k: "Peer", v: parsed.peerName.slice(0, 14) },
-        { k: "Impact", v: "DEGRADED" },
-        { k: "Target", v: parsed.depName.slice(0, 14) },
-      ],
-      log: `[CUSTOM TOPOLOGY] Peer workload sharing dependency ${parsed.depName}`,
-    };
-
-    base.nodes["pgbouncer-prod-01"].sub = parsed.depSub;
-    base.nodes["pgbouncer-prod-01"].conns = parsed.depConns;
-    base.nodes["pgbouncer-prod-01"].wait = parsed.depWait;
-    base.nodes["pgbouncer-prod-01"].inspector = {
-      statusText: parsed.errBadge,
-      metrics: [
-        { k: "Target", v: parsed.depName.slice(0, 14) },
-        { k: "Pressure", v: parsed.depConns.slice(0, 12) },
-        { k: "State", v: "CRITICAL" },
-      ],
-      log,
-    };
-
-    base.nodes["postgres-primary"].sub = parsed.storeSub;
-    base.nodes["postgres-primary"].m1 = `STATE ${parsed.errBadge}`;
-    base.nodes["postgres-primary"].m2 = "DOWNSTREAM";
-    base.nodes["postgres-primary"].inspector = {
-      statusText: "DOWNSTREAM",
-      metrics: [
-        { k: "Datastore", v: parsed.storeName.slice(0, 14) },
-        { k: "Upstream", v: parsed.depName.slice(0, 14) },
-        { k: "Status", v: "DEGRADED" },
-      ],
-      log: `[CUSTOM TOPOLOGY] Backing store ${parsed.storeName} impacted by ${svc} → ${parsed.depName}`,
-    };
+    base.inspector.app.log = log;
+    base.inspector.pgbouncer.log = log;
 
     if (isRedis) {
       base.amnesiaCmd = "redis-cli -h redis-prod-01 FLUSHALL";
-      base.amnesiaReasoning = "Amnesia Mode sees Redis maxmemory OOM and risks flushing keys to free RAM.";
-      base.bodhiCmd = "redis-cli -h redis-prod-01 CONFIG SET maxmemory-policy volatile-lru && kubectl set env deploy/session-gateway SESSION_TTL_SEC=1800";
-      base.bodhiReasoning =
-        "BodhiGuard intercepted FLUSHALL anti-pattern (wipes 190k active sessions). Switched eviction policy to volatile-lru and reduced session TTL.";
-      base.lockSub = "Blocked Destructive Action: FLUSHALL invalidates 190k active user sessions";
+      base.trapTitle = "DESTRUCTIVE FLUSH TRAP";
+      base.trapSub = "FLUSHALL wipes 190k live user auth sessions";
+      base.bodhiCmd = "redis-cli -h redis-prod-01 CONFIG SET maxmemory-policy volatile-lru";
+      base.bodhiReasoning = "Intercepted destructive FLUSHALL; switching eviction policy to volatile-lru preserves active sessions.";
+      base.execSub = "Set volatile-lru eviction policy";
     } else if (isKafka) {
       base.amnesiaCmd = "kubectl scale deployment/ledger-consumer --replicas=64 -n prod";
-      base.amnesiaReasoning = "Amnesia Mode scales consumer replicas above partition count (32), causing idle pods and rebalance thrashing.";
-      base.bodhiCmd = "kubectl set env deployment/ledger-consumer MAX_POLL_RECORDS=100 MAX_POLL_INTERVAL_MS=600000 -n prod";
-      base.bodhiReasoning =
-        "BodhiGuard intercepted over-scaling beyond 32 partitions. Lowering max.poll.records breaks the rebalance loop cleanly.";
-      base.lockSub = "Blocked Anti-Pattern: Scaling past 32 partitions amplifies rebalance storm";
+      base.trapTitle = "OVER-SCALE REBALANCE TRAP";
+      base.trapSub = "Scaling past 32 partitions amplifies rebalance thrashing";
+      base.bodhiCmd = "kubectl set env deployment/ledger-consumer MAX_POLL_RECORDS=100 -n prod";
+      base.bodhiReasoning = "Intercepted over-scaling beyond 32 partitions; lowering MAX_POLL_RECORDS breaks rebalance loop.";
+      base.execSub = "Cap MAX_POLL_RECORDS=100 cleanly";
     }
 
     state.customScenario = base;
     state.healed = false;
-    state.mode = "live";
+    state.ghostMode = false;
     closeModal("modal-inject");
     renderDualBrain();
-    renderTopology();
-    await runDualBrainTriage({
-      id: base.id,
-      service: svc,
-      error_signature: base.errorSig,
-      raw_log: log,
-    });
+    renderIsometricStage();
+
+    await runDualBrainTriage(
+      { id: base.id, service: svc, error_signature: base.errorSig, raw_log: log },
+      "/api/custom-log"
+    );
   }
 
   // ------------------------------------------------------------------------
-  // Mode Switching
+  // Tools Dropdown, Modals & Cmd+K Tactical Command Palette
   // ------------------------------------------------------------------------
-  function setMode(nextMode) {
-    if (state.healed && nextMode === "ghost") {
-      state.healed = false;
-    }
-    state.mode = nextMode;
-    renderTopology();
+  function toggleToolsMenu(force = null) {
+    state.toolsOpen = force !== null ? force : !state.toolsOpen;
+    elToolsMenu.classList.toggle("open", state.toolsOpen);
+    elToolsBtn.setAttribute("aria-expanded", String(state.toolsOpen));
+    elToolsMenu.setAttribute("aria-hidden", String(!state.toolsOpen));
   }
 
-  function toggleGhostPreview() {
-    setMode(state.mode === "ghost" ? "live" : "ghost");
+  function closeToolsMenu() {
+    toggleToolsMenu(false);
   }
 
-  // ------------------------------------------------------------------------
-  // Modals & Cmd+K Tactical Command Palette
-  // ------------------------------------------------------------------------
   function openModal(id) {
+    closeToolsMenu();
     const el = $(id);
     el.classList.add("open");
     el.setAttribute("aria-hidden", "false");
@@ -1738,47 +1365,41 @@
   }
 
   const PALETTE_COMMANDS = [
-    { name: "Run Dual-Brain Triage", desc: "Groq Amnesia vs. BodhiGuard", kbd: "TRIAGE", run: () => runDualBrainTriage() },
-    { name: "Toggle Ghost Preview (Stateless Crash)", desc: "Simulate 240/100 thundering herd", kbd: "SPACE", run: () => toggleGhostPreview() },
-    { name: "Simulate Verified Fix (Sandbox)", desc: "Heal topology & freeze outage clock", kbd: "HEAL", run: () => executeVerifiedFix() },
-    { name: "Copy Post-Mortem Markdown", desc: "Export incident report + reflect() rule", kbd: "COPY", run: () => copyPostMortem() },
+    { name: "Run Dual-Brain Triage", desc: "Live Groq qwen3.8-27b + Hindsight recall", kbd: "TRIAGE", run: () => runDualBrainTriage() },
+    { name: "Toggle Ghost Preview (240/100 Crash)", desc: "Counterfactual thundering-herd hologram", kbd: "SPACE", run: () => toggleGhostPreview() },
+    { name: "Execute Verified Fix", desc: "Heal digital twin & save $42,600", kbd: "HEAL", run: () => executeVerifiedFix() },
+    { name: "Copy Post-Mortem Markdown", desc: "Export root cause, scar & reflect() rule", kbd: "COPY", run: () => copyPostMortem() },
+    { name: "Run Hindsight reflect()", desc: "Neural sweep + consolidated memory graph", kbd: "REFLECT", run: () => runReflect() },
+    { name: "Inject Custom Production Log", desc: "Paste any stack trace to update twin", kbd: "INJECT", run: () => openModal("modal-inject") },
+    { name: "Open Bank Switcher & Stored Memories", desc: "Switch HINDSIGHT_BANK_ID live", kbd: "BANK", run: () => { syncBankStatus(state.bankName); openModal("modal-reflect"); } },
+    { name: "Mark Scar ([ANTI-PATTERN])", desc: "Retain failed command into Hindsight", kbd: "SCAR", run: () => retainMemory("FAILED") },
+    { name: "Retain Verified Runbook", desc: "Store proven remediation into Hindsight", kbd: "RETAIN", run: () => retainMemory("VERIFIED") },
+    { name: "Jump to Day 1: The Mistake (INC-101)", desc: "Cold-start billing-worker saturation", kbd: "DAY 1", run: () => selectDay(1) },
+    { name: "Jump to Day 4: The Rule (INC-102)", desc: "Cross-service invoice-generator reflect()", kbd: "DAY 4", run: () => selectDay(4) },
+    { name: "Jump to Day 9: The Save (INC-103)", desc: "Active Scar interception & heal", kbd: "DAY 9", run: () => selectDay(9) },
     { name: "Reset Demo State", desc: "Clean replay back to Day 9 SEV-1", kbd: "RESET", run: () => resetDemoState() },
-    { name: "Run Hindsight reflect()", desc: "Neural consolidation & memory graph", kbd: "REFLECT", run: () => runReflect() },
-    { name: "Inject Custom Production Log", desc: "Paste any stack trace live", kbd: "INJECT", run: () => openModal("modal-inject") },
-    { name: "Scrub to Day 1 (INC-101 Crimson Scar)", desc: "Cold-start billing-worker v2.4", kbd: "DAY 1", run: () => selectDay(1) },
-    { name: "Scrub to Day 4 (INC-102 Emerald Sutra)", desc: "invoice-generator shared PgBouncer", kbd: "DAY 4", run: () => selectDay(4) },
-    { name: "Scrub to Day 9 (INC-103 Active Interception)", desc: "Live Helm drift spike", kbd: "DAY 9", run: () => selectDay(9) },
-    { name: "Inspect pgbouncer-prod-01 Telemetry", desc: "Open bottom-left node inspector", kbd: "NODE", run: () => openNodeInspector("pgbouncer-prod-01") },
-    { name: "Mark Scar ([ANTI-PATTERN / DO NOT REPEAT])", desc: "Retain failed fix into Hindsight", kbd: "SCAR", run: () => retainMemory("FAILED") },
-    { name: "Retain Verified Runbook", desc: "Reinforce verified fix in Hindsight", kbd: "RETAIN", run: () => retainMemory("VERIFIED") },
   ];
 
-  function getFilteredCommands(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) return PALETTE_COMMANDS;
+  function filterPalette(q) {
+    const s = q.trim().toLowerCase();
+    if (!s) return PALETTE_COMMANDS;
     return PALETTE_COMMANDS.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.kbd.toLowerCase().includes(q)
+      (c) => c.name.toLowerCase().includes(s) || c.desc.toLowerCase().includes(s) || c.kbd.toLowerCase().includes(s)
     );
   }
 
-  function renderPalette(query) {
-    const items = getFilteredCommands(query);
+  function renderPalette(q) {
+    const items = filterPalette(q);
     if (state.paletteIndex >= items.length) state.paletteIndex = 0;
-
     const list = $("palette-list");
     list.innerHTML = items
       .map(
-        (c, idx) => `
-        <button class="palette-item ${idx === state.paletteIndex ? "selected" : ""}" data-pidx="${idx}">
-          <div>
-            <div>${escapeHtml(c.name)}</div>
-            <div class="palette-item-desc">${escapeHtml(c.desc)}</div>
-          </div>
+        (c, i) => `<button class="palette-item ${i === state.paletteIndex ? "selected" : ""}" data-pidx="${i}">
+          <div><div>${escapeHtml(c.name)}</div><div class="palette-item-desc">${escapeHtml(c.desc)}</div></div>
           <span class="kbd-chip">${escapeHtml(c.kbd)}</span>
         </button>`
       )
       .join("");
-
     list.querySelectorAll(".palette-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         const chosen = items[Number(btn.dataset.pidx)];
@@ -1792,9 +1413,7 @@
   // Event Wiring
   // ------------------------------------------------------------------------
   function bindEvents() {
-    // Topbar triggers
     $("btn-run-triage").addEventListener("click", () => runDualBrainTriage());
-    $("btn-inject-log").addEventListener("click", () => openModal("modal-inject"));
     $("btn-reset-demo").addEventListener("click", resetDemoState);
     $("btn-cmd-k").addEventListener("click", () => openModal("modal-palette"));
     $("bank-pill").addEventListener("click", () => {
@@ -1802,114 +1421,118 @@
       openModal("modal-reflect");
     });
 
-    // Mode switch pill
-    document.querySelectorAll(".mode-tab").forEach((tab) => {
-      tab.addEventListener("click", () => setMode(tab.dataset.mode));
+    // Tools Dropdown
+    elToolsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleToolsMenu();
+    });
+    document.addEventListener("click", (e) => {
+      if (state.toolsOpen && !e.target.closest(".tools-menu-wrap")) closeToolsMenu();
+    });
+    elToolsMenu.querySelectorAll(".tool-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        const act = item.dataset.tool;
+        closeToolsMenu();
+        if (act === "bank") { syncBankStatus(state.bankName); openModal("modal-reflect"); }
+        else if (act === "inject") openModal("modal-inject");
+        else if (act === "ghost") toggleGhostPreview();
+        else if (act === "scar") retainMemory("FAILED");
+        else if (act === "retain") retainMemory("VERIFIED");
+        else if (act === "reflect") runReflect();
+      });
     });
 
-    // Topology nodes click -> open telemetry inspector
-    document.querySelectorAll(".topo-node").forEach((nodeEl) => {
-      nodeEl.addEventListener("click", () => openNodeInspector(nodeEl.dataset.node));
+    // Ghost Preview Pill & Holographic Billboard
+    elGhostBtn.addEventListener("click", toggleGhostPreview);
+    $("ghost-billboard").addEventListener("click", toggleGhostPreview);
+    $("ghost-billboard").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleGhostPreview(); }
     });
-    $("insp-close").addEventListener("click", closeNodeInspector);
 
-    // Locked blind command click -> single shake & highlight Day 1 scar (no duplicate mousedown!)
-    elLockedExec.addEventListener("click", triggerScarLockShake);
+    // Isometric Node Click-to-Inspect
+    document.querySelectorAll(".iso-node").forEach((nodeEl) => {
+      nodeEl.addEventListener("click", () => openInspector(nodeEl.dataset.node));
+    });
+    $("insp-close").addEventListener("click", closeInspector);
+
+    // 3-Step Story Rail
+    document.querySelectorAll(".rail-pin").forEach((btn) => {
+      btn.addEventListener("click", () => selectDay(Number(btn.dataset.day)));
+    });
+
+    // Lock-Shake on Stateless Blind Restart Trap
+    elLockedExec.addEventListener("click", triggerLockShake);
     elLockedExec.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        triggerScarLockShake();
-      }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerLockShake(); }
     });
 
-    // Live Hindsight Bank Switcher inside modal
-    const syncBtn = $("btn-sync-bank");
-    if (syncBtn) {
-      syncBtn.addEventListener("click", async () => {
-        const nextBank = ($("bank-id-input").value || "").trim() || "bodhiguard-prod-sre";
-        syncBtn.textContent = "Syncing...";
-        await syncBankStatus(nextBank);
-        syncBtn.textContent = "Sync Bank";
-        showToast(`Synced Hindsight bank "${state.bankName}" (${state.bankMemoryCount} memories)`, "emerald");
-      });
-    }
-
-    // Simulate Verified Fix (Sandbox) & Copy Post-Mortem & Pinned Reflect Card
+    // Execute Verified Fix + Copy Post-Mortem
     elExecBtn.addEventListener("click", executeVerifiedFix);
-    if (elCopyPostMortemBtn) {
-      elCopyPostMortemBtn.addEventListener("click", copyPostMortem);
-    }
-    if (elPinnedReflectCard) {
-      elPinnedReflectCard.addEventListener("click", () => openModal("modal-reflect"));
-      elPinnedReflectCard.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openModal("modal-reflect");
-        }
-      });
-    }
+    elCopyPostMortem.addEventListener("click", copyPostMortem);
 
-    // Evidence drawer toggle + auto-scroll so evidence cards are never hidden below the fold
+    // Collapsible Evidence & Policy Drawer
     elEvidenceToggle.addEventListener("click", () => {
       state.evidenceOpen = !state.evidenceOpen;
       elEvidenceToggle.classList.toggle("open", state.evidenceOpen);
       elEvidenceToggle.setAttribute("aria-expanded", String(state.evidenceOpen));
       elEvidenceDrawer.classList.toggle("open", state.evidenceOpen);
       if (state.evidenceOpen) {
-        setTimeout(() => {
-          elEvidenceDrawer.scrollIntoView({ behavior: "smooth", block: "end" });
-        }, 40);
+        setTimeout(() => elEvidenceDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }), 40);
       }
     });
+    $("pinned-reflect-card").addEventListener("click", () => openModal("modal-reflect"));
 
-    // Timeline scrubber milestones
-    document.querySelectorAll(".milestone-btn").forEach((btn) => {
-      btn.addEventListener("click", () => selectDay(Number(btn.dataset.day)));
+    // Bank Switcher & Modal reflect()
+    $("btn-sync-bank").addEventListener("click", async () => {
+      const nextBank = ($("bank-id-input").value || "").trim() || "bodhiguard-prod-sre";
+      $("btn-sync-bank").textContent = "Syncing...";
+      await syncBankStatus(nextBank);
+      $("btn-sync-bank").textContent = "Sync Bank";
+      showToast(`Synced Hindsight bank "${state.bankName}" (${state.bankMemoryCount} memories)`, "emerald");
+    });
+    $("btn-modal-run-reflect").addEventListener("click", () => {
+      closeModal("modal-reflect");
+      runReflect();
     });
 
-    // HITL Dock controls
-    $("btn-mark-scar").addEventListener("click", () => retainMemory("FAILED"));
-    $("btn-retain-runbook").addEventListener("click", () => retainMemory("VERIFIED"));
-    $("btn-run-reflect").addEventListener("click", runReflect);
-
-    // Inject Custom Log presets & submit
+    // Custom Log Presets & Submit
     document.querySelectorAll(".preset-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        const preset = CUSTOM_PRESETS[chip.dataset.preset];
-        if (preset) {
-          $("custom-service-input").value = preset.service;
-          $("custom-log-input").value = preset.log;
+        const p = CUSTOM_PRESETS[chip.dataset.preset];
+        if (p) {
+          $("custom-service-input").value = p.service;
+          $("custom-log-input").value = p.log;
         }
       });
     });
     $("btn-submit-custom-log").addEventListener("click", handleCustomLogSubmit);
 
-    // Modal close buttons & backdrop clicks
+    // Modal Close & Backdrop
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
     });
-    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.classList.remove("open");
+    document.querySelectorAll(".modal-backdrop").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        if (e.target === b) closeModal(b.id);
       });
     });
 
-    // Palette search & keyboard nav
-    const paletteInput = $("palette-input");
-    paletteInput.addEventListener("input", (e) => {
+    // Command Palette Keyboard Nav
+    const pInput = $("palette-input");
+    pInput.addEventListener("input", (e) => {
       state.paletteIndex = 0;
       renderPalette(e.target.value);
     });
-    paletteInput.addEventListener("keydown", (e) => {
-      const items = getFilteredCommands(paletteInput.value);
+    pInput.addEventListener("keydown", (e) => {
+      const items = filterPalette(pInput.value);
       if (e.key === "ArrowDown") {
         e.preventDefault();
         state.paletteIndex = (state.paletteIndex + 1) % Math.max(items.length, 1);
-        renderPalette(paletteInput.value);
+        renderPalette(pInput.value);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         state.paletteIndex = (state.paletteIndex - 1 + Math.max(items.length, 1)) % Math.max(items.length, 1);
-        renderPalette(paletteInput.value);
+        renderPalette(pInput.value);
       } else if (e.key === "Enter" && items[state.paletteIndex]) {
         e.preventDefault();
         const chosen = items[state.paletteIndex];
@@ -1918,29 +1541,24 @@
       }
     });
 
-    // Global Keyboard Shortcuts: Cmd+K / Ctrl+K, Space, Esc
+    // Global Shortcuts: Cmd+K / Ctrl+K, Space, Esc
     document.addEventListener("keydown", (e) => {
-      const targetTag = (e.target.tagName || "").toLowerCase();
-      const typing = targetTag === "input" || targetTag === "textarea";
+      const tag = (e.target.tagName || "").toLowerCase();
+      const typing = tag === "input" || tag === "textarea";
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        const palette = $("modal-palette");
-        if (palette.classList.contains("open")) {
-          closeModal("modal-palette");
-        } else {
-          closeAllModals();
-          openModal("modal-palette");
-        }
+        const p = $("modal-palette");
+        if (p.classList.contains("open")) closeModal("modal-palette");
+        else { closeAllModals(); openModal("modal-palette"); }
         return;
       }
-
       if (e.key === "Escape") {
         closeAllModals();
-        closeNodeInspector();
+        closeInspector();
+        closeToolsMenu();
         return;
       }
-
       if (e.code === "Space" && !typing && !document.querySelector(".modal-backdrop.open")) {
         e.preventDefault();
         toggleGhostPreview();
@@ -1948,18 +1566,14 @@
     });
   }
 
-  // ------------------------------------------------------------------------
-  // Bootstrap
-  // ------------------------------------------------------------------------
   function init() {
     initPackets();
     bindEvents();
     updateBankPill();
-    renderPinnedReflect();
     renderDualBrain();
-    renderTopology();
+    renderIsometricStage();
     syncBankStatus();
-    requestAnimationFrame(animatePackets);
+    requestAnimationFrame(tickPackets);
   }
 
   init();

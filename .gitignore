@@ -6,8 +6,12 @@
 
 # Virtual environments
 .venv/
+.venv*/
 venv/
 env/
+
+# Raw demo production assets (keep submission/videos/ optional or explicit)
+demo_assets/
 
 # Python bytecode & caches
 __pycache__/

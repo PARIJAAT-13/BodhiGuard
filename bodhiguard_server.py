@@ -118,8 +118,13 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
 
         bank_id = body.get("bank_id") or os.getenv("HINDSIGHT_BANK_ID", DEFAULT_BANK_ID)
 
-        if self.path == "/api/triage":
-            incident = body.get("incident") or {}
+        if self.path in ("/api/triage", "/api/custom-log"):
+            incident = body.get("incident") or {
+                "id": "INC-CUSTOM",
+                "service": str(body.get("service", "custom-service")),
+                "error_signature": str(body.get("error_signature") or str(body.get("raw_log", "")).splitlines()[0] if body.get("raw_log") else ""),
+                "raw_log": str(body.get("raw_log", "")),
+            }
             try:
                 with ThreadPoolExecutor(max_workers=2) as pool:
                     fut_s = pool.submit(run_stateless_triage, incident)
