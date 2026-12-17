@@ -141,10 +141,23 @@
                 </svg>
               </span>
               <span class="tool-item-flex">
-                <span>Integrations</span>
+                <span>Integrations &amp; ROI</span>
                 <span class="tool-badge mono">PD · SLACK · K8S</span>
               </span>
             </button>
+            <a class="tool-item tool-link" href="https://github.com/PARIJAAT-13/BodhiGuard" target="_blank" rel="noopener noreferrer" role="menuitem">
+              <span class="tool-ico">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 0 0-2.05 12.67c.32.06.44-.14.44-.31v-1.1c-1.8.39-2.18-.87-2.18-.87-.3-.75-.72-.95-.72-.95-.59-.4.04-.39.04-.39.65.05 1 .67 1 .67.58 1 1.52.71 1.89.54.06-.42.23-.71.41-.87-1.44-.16-2.95-.72-2.95-3.2 0-.71.25-1.29.67-1.74-.07-.16-.29-.82.06-1.71 0 0 .55-.18 1.79.66a6.2 6.2 0 0 1 3.26 0c1.24-.84 1.79-.66 1.79-.66.35.89.13 1.55.06 1.71.42.45.67 1.03.67 1.74 0 2.49-1.52 3.04-2.96 3.2.23.2.44.6.44 1.21v1.79c0 .17.12.37.44.31A6.5 6.5 0 0 0 8 1.5Z" />
+                </svg>
+              </span>
+              <span class="tool-item-flex">
+                <span>GitHub Repository</span>
+                <svg class="ui-ico ui-ico-xs" style="color:var(--text-secondary)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M5 11L11 5M6.5 5H11v4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
           </div>
         </div>
 
@@ -491,6 +504,19 @@
           <div id="insp-metrics" class="insp-metrics"></div>
           <div id="insp-log" class="insp-log mono"></div>
         </aside>
+
+        <!-- Cost of Amnesia Side-by-Side ROI Delta Badge (revealed on Heal) -->
+        <div id="amnesia-delta-badge" class="amnesia-delta-badge mono" aria-live="polite">
+          <div class="delta-side delta-crimson">
+            <span class="delta-dot crimson"></span>
+            <span id="delta-stateless-text">Stateless AI: -$3,840/min · 78.2% loss · 240/100 crash</span>
+          </div>
+          <span class="delta-vs">VS</span>
+          <div class="delta-side delta-emerald">
+            <span class="delta-dot emerald"></span>
+            <span id="delta-bodhi-text">BodhiGuard: $0 outage · 0.00% loss · 34/100 healed</span>
+          </div>
+        </div>
       </div>
 
       <!-- Floating Telemetry Strip centered below the table -->
@@ -501,37 +527,51 @@
         </div>
       </div>
 
-      <!-- Bottom 3-Step Story Rail (under the isometric stage) -->
-      <nav id="story-rail" class="story-rail glass-card" aria-label="Hindsight Memory 3-Step Story Timeline">
-        <div class="rail-track">
-          <div id="rail-progress" class="rail-progress"></div>
-          <div id="rail-pulse" class="rail-pulse"></div>
-        </div>
-
-        <button class="rail-pin" id="ms-day1" data-day="1">
-          <span class="pin-orb crimson"></span>
-          <div class="pin-copy">
-            <div class="pin-title">Day 1: The Mistake</div>
-            <div class="pin-sub mono">Learned Anti-Pattern · INC-101</div>
+      <!-- Bottom 3-Step Story Rail + 1-Click 30s Learning Loop Auto-Play -->
+      <div class="story-rail-row">
+        <nav id="story-rail" class="story-rail glass-card" aria-label="Hindsight Memory 3-Step Story Timeline">
+          <div class="rail-track">
+            <div id="rail-progress" class="rail-progress"></div>
+            <div id="rail-pulse" class="rail-pulse"></div>
           </div>
-        </button>
 
-        <button class="rail-pin" id="ms-day4" data-day="4">
-          <span class="pin-orb cyan"></span>
-          <div class="pin-copy">
-            <div class="pin-title">Day 4: The Rule</div>
-            <div class="pin-sub mono">Cross-Service reflect() · INC-102</div>
-          </div>
-        </button>
+          <button class="rail-pin" id="ms-day1" data-day="1" title="Shortcut: 1">
+            <span class="pin-orb crimson"></span>
+            <div class="pin-copy">
+              <div class="pin-title">Day 1: The Mistake</div>
+              <div class="pin-sub mono">Learned Anti-Pattern · INC-101</div>
+            </div>
+          </button>
 
-        <button class="rail-pin active" id="ms-day9" data-day="9">
-          <span class="pin-orb emerald"></span>
-          <div class="pin-copy">
-            <div class="pin-title">Day 9: The Save</div>
-            <div class="pin-sub mono">Active Interception &amp; Heal · INC-103</div>
-          </div>
+          <button class="rail-pin" id="ms-day4" data-day="4" title="Shortcut: 2">
+            <span class="pin-orb cyan"></span>
+            <div class="pin-copy">
+              <div class="pin-title">Day 4: The Rule</div>
+              <div class="pin-sub mono">Cross-Service reflect() · INC-102</div>
+            </div>
+          </button>
+
+          <button class="rail-pin active" id="ms-day9" data-day="9" title="Shortcut: 3">
+            <span class="pin-orb emerald"></span>
+            <div class="pin-copy">
+              <div class="pin-title">Day 9: The Save</div>
+              <div class="pin-sub mono">Active Interception &amp; Heal · INC-103</div>
+            </div>
+          </button>
+        </nav>
+
+        <button id="btn-learning-loop" class="loop-play-btn glass-card" data-loop-state="idle" title="Auto-play Day 1 Scar -> Day 4 reflect() -> Day 9 Interception & Heal">
+          <span id="loop-btn-ico" class="loop-ico">
+            <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 3.2L12.8 8L4.5 12.8V3.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="loop-copy">
+            <span id="loop-btn-title" class="loop-title">Watch 30s Loop</span>
+            <span id="loop-btn-sub" class="loop-sub mono">Auto-Play D1→D4→D9</span>
+          </span>
         </button>
-      </nav>
+      </div>
     </section>
 
     <!-- ===================================================================
@@ -662,13 +702,22 @@
 
         <!-- Collapsible Recalled Evidence & reflect() Policy Drawer -->
         <div class="evidence-wrap">
-          <button id="evidence-toggle" class="evidence-toggle mono" aria-expanded="false">
+          <button id="evidence-toggle" class="evidence-toggle mono" aria-expanded="false" title="Scenario Evidence (baseline) vs Live Retained Bank (N MEM)">
             <span id="evidence-toggle-label">View Recalled Evidence &amp; reflect() Policy (3)</span>
             <svg class="ui-ico ui-ico-xs evidence-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
           <div id="evidence-drawer" class="evidence-drawer">
+            <div id="evidence-distinction" class="evidence-distinction mono">
+              Scenario Evidence (3 baseline) · Live Retained Bank (0 MEM)
+            </div>
+            <div id="hindsight-trace-strip" class="trace-chip-strip mono">
+              <span id="trace-op" class="trace-chip op-recall">RECALL</span>
+              <span id="trace-bank" class="trace-chip">bank: bodhiguard-prod-sre</span>
+              <span id="trace-id" class="trace-chip">id: baseline</span>
+              <span id="trace-lat" class="trace-chip">Ready</span>
+            </div>
             <div id="pinned-reflect-card" class="drawer-policy-card" role="button" tabindex="0">
               <div class="drawer-policy-head mono">
                 <span class="inline-flex-ico">
@@ -691,7 +740,7 @@
         <!-- Footer Live Telemetry Strip -->
         <div id="live-proof-strip" class="card-footer-telemetry mono">
           <span id="live-proof-dot" class="proof-dot"></span>
-          <span id="live-proof-metrics">Hindsight: 0 Facts · qwen3.8-27b · --ms</span>
+          <span id="live-proof-metrics">Hindsight: 0 Facts · qwen3.8-27b · Ready</span>
         </div>
       </section>
     </aside>
@@ -733,14 +782,23 @@
           <textarea id="custom-log-input" class="hud-textarea" placeholder="Paste any production stack trace, Kubernetes event, or database error..."></textarea>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="war-btn war-btn-ghost" data-close-modal="modal-inject">Cancel</button>
-        <button id="btn-submit-custom-log" class="war-btn war-btn-cyan">
-          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22" />
+      <div class="modal-footer modal-footer-between">
+        <button id="btn-copy-api-proof-inject" class="war-btn war-btn-ghost">
+          <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="8.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+            <path d="M6.2 6.2h4.2M6.2 9h4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
           </svg>
-          <span>Run Triage &amp; Retain Memory</span>
+          <span>Copy API Proof (JSON)</span>
         </button>
+        <div class="footer-btn-group">
+          <button class="war-btn war-btn-ghost" data-close-modal="modal-inject">Cancel</button>
+          <button id="btn-submit-custom-log" class="war-btn war-btn-cyan">
+            <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22" />
+            </svg>
+            <span>Run Triage &amp; Retain Memory</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -758,7 +816,9 @@
         <input id="palette-input" class="palette-input" type="text" placeholder="Search incidents or tools..." autocomplete="off" />
         <span class="kbd-chip">ESC</span>
       </div>
-      <div id="palette-list" class="palette-list"></div>
+      <div class="palette-list-wrap">
+        <div id="palette-list" class="palette-list"></div>
+      </div>
     </div>
   </div>
 
@@ -793,6 +853,13 @@
           <button class="bank-chip active" data-bank="bodhiguard-prod-sre">bodhiguard-prod-sre</button>
           <button class="bank-chip" data-bank="bodhiguard-staging">bodhiguard-staging</button>
           <button class="bank-chip" data-bank="bodhiguard-fresh-demo">bodhiguard-fresh-demo</button>
+        </div>
+
+        <div id="modal-trace-strip" class="trace-chip-strip mono">
+          <span id="modal-trace-op" class="trace-chip op-recall">RECALL</span>
+          <span id="modal-trace-bank" class="trace-chip">bank: bodhiguard-prod-sre</span>
+          <span id="modal-trace-id" class="trace-chip">id: synced</span>
+          <span id="modal-trace-lat" class="trace-chip">Ready</span>
         </div>
 
         <div class="reflect-graph-box">
@@ -890,6 +957,37 @@ Header: X-PagerDuty-Signature: v1=&lt;hmac-sha256&gt;</div>
             <div class="integ-code mono">/bodhi scar "kubectl rollout restart" --bank bodhiguard-prod-sre
 /bodhi reflect billing-worker pgbouncer</div>
           </div>
+        </div>
+
+        <!-- Monthly SEV-1 Outage ROI Calculator -->
+        <div class="roi-calc-bar">
+          <div class="roi-calc-left">
+            <span class="roi-label mono">PREVENTED 15-MIN SEV-1 OUTAGES ($3,840/MIN):</span>
+            <div class="roi-toggle-group" role="group" aria-label="Monthly prevented outages">
+              <button class="roi-chip active" data-outages="1">1/mo</button>
+              <button class="roi-chip" data-outages="3">3/mo</button>
+              <button class="roi-chip" data-outages="10">10/mo</button>
+            </div>
+          </div>
+          <div class="roi-calc-right mono">
+            <span id="roi-savings-value" class="roi-savings">$57,600/mo saved</span>
+            <span class="roi-vs">vs $50+/mo Team Tier</span>
+          </div>
+        </div>
+
+        <!-- Live API Proof Snapshot -->
+        <div class="integ-card integ-card-full">
+          <div class="integ-head">
+            <span class="integ-name">Live Incident API Proof (POST /api/custom-log)</span>
+            <button id="btn-copy-api-proof" class="war-btn war-btn-ghost integ-copy-btn">
+              <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="4" y="3" width="8.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                <path d="M6.2 6.2h4.2M6.2 9h4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              <span>Copy Incident JSON / API Proof</span>
+            </button>
+          </div>
+          <pre id="api-proof-json" class="integ-code api-proof-code mono"></pre>
         </div>
 
         <!-- Kubernetes Read-Only RBAC -->

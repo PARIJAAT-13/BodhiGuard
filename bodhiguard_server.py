@@ -10,6 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import time
 from typing import Any, Dict
 from urllib.parse import parse_qs, urlparse
 
@@ -128,15 +129,26 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                 "raw_log": str(body.get("raw_log", "")),
             }
             try:
+                t0 = time.perf_counter()
                 with ThreadPoolExecutor(max_workers=2) as pool:
                     fut_s = pool.submit(run_stateless_triage, incident)
                     fut_h = pool.submit(run_hindsight_triage, incident, bank_id)
                     stateless_res = fut_s.result()
                     hindsight_res = fut_h.result()
 
+                now_iso = datetime.now(timezone.utc).isoformat()
+                triage_ms = round((time.perf_counter() - t0) * 1000, 1)
                 payload_out: Dict[str, Any] = {
                     "stateless": stateless_res,
                     "hindsight": hindsight_res,
+                    "trace": {
+                        "operation": "RECALL",
+                        "bank_id": bank_id,
+                        "latency_ms": round(float(hindsight_res.get("latency_ms", triage_ms)), 1),
+                        "recalled_count": int(hindsight_res.get("memories_used_count", 0)),
+                        "memory_id": f"recall-{int(datetime.now(timezone.utc).timestamp())}",
+                        "timestamp": now_iso,
+                    },
                 }
 
                 # For live custom log injections, retain a real Hindsight memory and return updated bank state
@@ -146,6 +158,7 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     rec_cmd = str(hindsight_res.get("recommended_command", ""))
                     root_c = str(hindsight_res.get("root_cause", ""))
                     inc_id = str(incident.get("id", "INC-CUSTOM"))
+                    t_ret = time.perf_counter()
                     retained = retain_incident_outcome(
                         service=svc,
                         error_sig=err_sig,
@@ -154,10 +167,11 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                         notes=f"[{inc_id}] Live custom log triaged: {root_c[:220]}",
                         bank_id=bank_id,
                     )
+                    retain_ms = round((time.perf_counter() - t_ret) * 1000, 1)
                     mem_after = list_all_memories(bank_id=bank_id)
-                    now_iso = datetime.now(timezone.utc).isoformat()
+                    mem_id = f"mem-{int(datetime.now(timezone.utc).timestamp())}"
                     payload_out["retained_memory"] = {
-                        "id": f"custom-{int(datetime.now(timezone.utc).timestamp())}",
+                        "id": mem_id,
                         "text": retained["content"],
                         "fact_type": "experience",
                         "context": f"SRE Incident Resolution | Outcome: VERIFIED | {inc_id}",
@@ -167,6 +181,14 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     }
                     payload_out["bank_items"] = mem_after.get("items", [])
                     payload_out["memory_count"] = int(mem_after.get("total", len(payload_out["bank_items"])))
+                    payload_out["trace"] = {
+                        "operation": "RETAIN",
+                        "bank_id": bank_id,
+                        "latency_ms": retain_ms,
+                        "recalled_count": int(hindsight_res.get("memories_used_count", 0)),
+                        "memory_id": mem_id,
+                        "timestamp": now_iso,
+                    }
 
                 self._send_json(200, payload_out)
             except Exception as exc:
@@ -175,6 +197,7 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
 
         if self.path == "/api/retain":
             try:
+                t0 = time.perf_counter()
                 result = retain_incident_outcome(
                     service=str(body.get("service", "billing-worker")),
                     error_sig=str(body.get("error_sig", "")),
@@ -183,6 +206,7 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     notes=str(body.get("notes", "")),
                     bank_id=bank_id,
                 )
+                now_iso = datetime.now(timezone.utc).isoformat()
                 self._send_json(
                     200,
                     {
@@ -190,6 +214,13 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                         "bank_id": result["bank_id"],
                         "outcome": result["outcome"],
                         "anti_pattern": result["anti_pattern"],
+                        "trace": {
+                            "operation": "RETAIN",
+                            "bank_id": result["bank_id"],
+                            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                            "memory_id": f"ret-{int(datetime.now(timezone.utc).timestamp())}",
+                            "timestamp": now_iso,
+                        },
                     },
                 )
             except Exception as exc:
@@ -205,8 +236,22 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                 )
             )
             try:
+                t0 = time.perf_counter()
                 result = reflect_on_service(query=query, bank_id=bank_id)
-                self._send_json(200, {"insight": result.get("insight", "")})
+                now_iso = datetime.now(timezone.utc).isoformat()
+                self._send_json(
+                    200,
+                    {
+                        "insight": result.get("insight", ""),
+                        "trace": {
+                            "operation": "REFLECT",
+                            "bank_id": bank_id,
+                            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                            "memory_id": f"ref-{int(datetime.now(timezone.utc).timestamp())}",
+                            "timestamp": now_iso,
+                        },
+                    },
+                )
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
             return

@@ -13,6 +13,8 @@
     lock: `<svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3" stroke="currentColor" stroke-width="1.4"/></svg>`,
     warn: `<svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2L14.2 13.2H1.8L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.2v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.3" r="0.8" fill="currentColor"/></svg>`,
     spin: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="22 12"/></svg>`,
+    play: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 3.2L12.8 8L4.5 12.8V3.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+    stop: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2" fill="currentColor"/></svg>`,
   };
 
   // Exact SVG circumference for #holo-ring-gauge (r = 64 -> 2 * pi * 64 = 402.1238)
@@ -42,6 +44,7 @@
       pgbConns: 98,
       pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 240,
+      ghostLossPct: "63.4%",
       ghostHeadline: "240/100 THUNDERING HERD",
       ghostSub: "kubectl rollout restart floods PgBouncer · -$1,420/min",
       healedConns: 32,
@@ -119,6 +122,7 @@
       pgbConns: 96,
       pgbSatText: "SHARED POOL SATURATION (96%)",
       ghostConns: 192,
+      ghostLossPct: "41.8%",
       ghostHeadline: "192/100 QUEUEPOOL STORM",
       ghostSub: "kubectl scale --replicas=24 floods PgBouncer · -$890/min",
       healedConns: 34,
@@ -207,6 +211,7 @@
       pgbConns: 98,
       pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 240,
+      ghostLossPct: "78.2%",
       ghostHeadline: "240/100 THUNDERING HERD",
       ghostSub: "kubectl rollout restart floods PgBouncer · -$3,840/min",
       healedConns: 34,
@@ -288,7 +293,7 @@
       service: "session-gateway",
       log:
         "2026-12-16T22:15:19Z ERROR [session-gateway v3.2] redis.exceptions.ResponseError: OOM command not allowed when used memory > 'maxmemory'\n" +
-        "CONTEXT: host=redis-prod-01.internal:6379 used_memory=15.98GB maxmemory=16GB evicted_keys=48210\n" +
+        "CONTEXT: host=redis-cache-01.internal:6379 used_memory=15.98GB maxmemory=16GB evicted_keys=48210\n" +
         "TRAP_SIGNAL: FLUSHALL clears active auth tokens across 190k users",
     },
     kafka: {
@@ -330,6 +335,30 @@
     reflectPolicy:
       "Never restart worker pods during PgBouncer saturation; drain/reload PgBouncer first and enforce DB_POOL_SIZE <= 15 per pod.",
     reflectTimestamp: "DAY 4 · VERIFIED",
+    queryingHindsight: false,
+    loopRunning: false,
+    loopRunId: 0,
+    lastTrace: {
+      operation: "RECALL",
+      bank_id: "bodhiguard-prod-sre",
+      memory_id: "baseline",
+      latency_ms: 0,
+      timestamp: "",
+    },
+    lastApiProof: {
+      endpoint: "POST /api/custom-log",
+      request: {
+        bank_id: "bodhiguard-prod-sre",
+        incident: {
+          id: "INC-CUSTOM",
+          service: "session-gateway",
+          error_signature: "redis.exceptions.ResponseError: OOM command not allowed when used memory > 'maxmemory'",
+        },
+      },
+      response: {
+        status: "ready — submit Inject Custom Log or Dual-Brain Triage to capture live Hindsight memory_id",
+      },
+    },
   };
 
   const $ = (id) => document.getElementById(id);
@@ -385,6 +414,7 @@
   const elEvidenceToggle = $("evidence-toggle");
   const elEvidenceToggleLabel = $("evidence-toggle-label");
   const elEvidenceDrawer = $("evidence-drawer");
+  const elEvidenceDistinction = $("evidence-distinction");
   const elEvidenceList = $("evidence-list");
   const elPinnedReflectCard = $("pinned-reflect-card");
   const elPinnedReflectTitle = $("pinned-reflect-title");
@@ -393,6 +423,13 @@
   const elLiveProofStrip = $("live-proof-strip");
   const elLiveProofMetrics = $("live-proof-metrics");
   const elToastStack = $("toast-stack");
+  const elDeltaBadge = $("amnesia-delta-badge");
+  const elDeltaStateless = $("delta-stateless-text");
+  const elDeltaBodhi = $("delta-bodhi-text");
+  const elLoopBtn = $("btn-learning-loop");
+  const elLoopIco = $("loop-btn-ico");
+  const elLoopTitle = $("loop-btn-title");
+  const elLoopSub = $("loop-btn-sub");
 
   // ------------------------------------------------------------------------
   // Helpers
@@ -526,6 +563,10 @@
   }
 
   function updateBankPill() {
+    if (state.queryingHindsight) {
+      elBankPillText.textContent = `QUERYING HINDSIGHT... · ${state.bankName} (${state.bankMemoryCount} MEM)`;
+      return;
+    }
     const modePrefix = state.liveBackend ? "LIVE GROQ + HINDSIGHT" : "SANDBOX";
     elBankPillText.textContent = `${modePrefix} · ${state.bankName} (${state.bankMemoryCount} MEM)`;
     document.querySelectorAll(".bank-chip").forEach((chip) => {
@@ -533,13 +574,65 @@
     });
   }
 
+  function renderTraceChips(trace = null) {
+    if (trace) {
+      state.lastTrace = { ...state.lastTrace, ...trace };
+    }
+    const t = state.lastTrace;
+    const op = String(t.operation || "RECALL").toUpperCase();
+    const opCls = op === "RETAIN" ? "op-retain" : op === "REFLECT" ? "op-reflect" : "op-recall";
+    const bankTxt = `bank: ${t.bank_id || state.bankName}`;
+    const idTxt = `id: ${String(t.memory_id || "baseline").slice(0, 18)}`;
+    const latTxt = t.latency_ms && t.latency_ms > 0 ? `${Math.round(t.latency_ms)}ms` : "Ready";
+
+    const pairs = [
+      ["trace-op", "trace-bank", "trace-id", "trace-lat"],
+      ["modal-trace-op", "modal-trace-bank", "modal-trace-id", "modal-trace-lat"],
+    ];
+    for (const [opId, bId, iId, lId] of pairs) {
+      const eOp = $(opId);
+      const eB = $(bId);
+      const eI = $(iId);
+      const eL = $(lId);
+      if (eOp) {
+        eOp.className = `trace-chip ${opCls}`;
+        eOp.textContent = op;
+      }
+      if (eB) eB.textContent = bankTxt;
+      if (eI) eI.textContent = idTxt;
+      if (eL) eL.textContent = latTxt;
+    }
+  }
+
+  function renderApiProofPreview() {
+    const pre = $("api-proof-json");
+    if (pre) {
+      pre.textContent = JSON.stringify(state.lastApiProof, null, 2);
+    }
+  }
+
+  function updateEvidenceDistinction(liveRecalledCount = null) {
+    if (!elEvidenceDistinction) return;
+    const sc = currentScenario();
+    const leftLabel =
+      liveRecalledCount !== null
+        ? `Live Hindsight recall() (${liveRecalledCount} matched)`
+        : `Scenario Evidence (${sc.evidence.length} baseline)`;
+    elEvidenceDistinction.textContent = `${leftLabel} · Live Retained Bank (${state.bankMemoryCount} MEM)`;
+  }
+
   function renderLiveFooter(isLiveCall = false) {
     elLiveProofStrip.classList.toggle("verified-live", isLiveCall || state.liveBackend);
     // Single source of truth: always matches header N MEM pill and Bank Switcher modal count
     const factCount = state.bankMemoryCount;
     const factWord = factCount === 1 ? "Fact" : "Facts";
-    const msFmt = state.lastLatencyMs > 0 ? `${Math.round(state.lastLatencyMs).toLocaleString()}ms` : "--ms";
-    elLiveProofMetrics.textContent = `Hindsight: ${factCount} ${factWord} · qwen3.8-27b · ${msFmt}`;
+    const latLabel = state.queryingHindsight
+      ? "Querying Hindsight..."
+      : state.lastLatencyMs > 0
+      ? `${Math.round(state.lastLatencyMs).toLocaleString()}ms`
+      : "Ready";
+    elLiveProofMetrics.textContent = `Hindsight: ${factCount} ${factWord} · qwen3.8-27b · ${latLabel}`;
+    updateEvidenceDistinction();
   }
 
   function renderBankMemoryList() {
@@ -615,6 +708,10 @@
       return;
     }
     const qs = targetBankId ? `?bank_id=${encodeURIComponent(targetBankId)}` : "";
+    const t0 = performance.now();
+    state.queryingHindsight = true;
+    updateBankPill();
+    renderLiveFooter(false);
     try {
       const res = await fetch(`/api/status${qs}`, { method: "GET" });
       if (!res.ok) return;
@@ -638,12 +735,18 @@
       const lbl = $("reflect-sutra-label");
       if (lbl) lbl.textContent = `Synthesized Operational Policy (Bank: ${state.bankName})`;
 
-      updateBankPill();
-      renderBankMemoryList();
-      renderLiveFooter(false);
+      const latestId = fetchedItems[0]?.id ? String(fetchedItems[0].id).slice(0, 12) : "synced";
+      renderTraceChips({
+        operation: "RECALL",
+        bank_id: state.bankName,
+        memory_id: latestId,
+        latency_ms: state.lastLatencyMs > 0 ? state.lastLatencyMs : Math.round(performance.now() - t0),
+      });
     } catch (_) {
       state.liveBackend = false;
       state.bankMemoryCount = state.bankItems.length;
+    } finally {
+      state.queryingHindsight = false;
       updateBankPill();
       renderBankMemoryList();
       renderLiveFooter(false);
@@ -899,6 +1002,17 @@
 
       dbBadges.textContent = sc.dbBadges;
       elTeleStripText.textContent = sc.telemetryLive;
+    }
+
+    // Cost of Amnesia side-by-side ROI Delta Badge on Heal
+    if (elDeltaBadge) {
+      elDeltaBadge.classList.toggle("visible", state.healed);
+      if (state.healed) {
+        elDeltaStateless.textContent = `Stateless AI: -$${sc.ghostBurnPerMin.toLocaleString()}/min · ${
+          sc.ghostLossPct || "78.2%"
+        } loss · ${sc.ghostConns}/100 crash`;
+        elDeltaBodhi.textContent = `BodhiGuard: $0 outage · 0.00% loss · ${sc.healedConns}/100 healed`;
+      }
     }
 
     // Story rail active progress bar
@@ -1180,12 +1294,106 @@
   }
 
   // ------------------------------------------------------------------------
+  // 1-Click 30s Learning Loop Auto-Play (Day 1 Scar -> Day 4 reflect() -> Day 9 Heal)
+  // ------------------------------------------------------------------------
+  function stopLearningLoop(finalState = "idle") {
+    state.loopRunId += 1;
+    state.loopRunning = false;
+    if (elLoopBtn) {
+      elLoopBtn.classList.remove("running");
+      elLoopBtn.dataset.loopState = finalState;
+      elLoopIco.innerHTML = ICO.play;
+      elLoopTitle.textContent = finalState === "completed" ? "Replay 30s Loop" : "Watch 30s Loop";
+      elLoopSub.textContent = finalState === "completed" ? "D1→D4→D9 Complete" : "Auto-Play D1→D4→D9";
+    }
+  }
+
+  async function runLearningLoop() {
+    if (state.loopRunning) {
+      stopLearningLoop("idle");
+      showToast("30s Learning Loop stopped.", "emerald");
+      return;
+    }
+
+    const myRun = ++state.loopRunId;
+    state.loopRunning = true;
+    elLoopBtn.classList.add("running");
+    elLoopBtn.dataset.loopState = "running";
+    elLoopIco.innerHTML = ICO.stop;
+    elLoopTitle.textContent = "Stop Loop";
+
+    const waitBeat = (ms) =>
+      new Promise((resolve) => {
+        setTimeout(() => resolve(state.loopRunId === myRun), ms);
+      });
+
+    // Step 1: Day 1 Cold Start -> Ghost Preview Crash -> Mark Scar
+    elLoopSub.textContent = "Step 1/3 · Day 1 Scar";
+    selectDay(1);
+    if (!(await waitBeat(1100))) return;
+
+    state.ghostMode = true;
+    renderDualBrain();
+    renderIsometricStage();
+    showToast("Loop 1/3: Day 1 blind restart triggers 240/100 herd (-$1,420/min)", "crimson");
+    if (!(await waitBeat(1600))) return;
+
+    state.ghostMode = false;
+    renderTraceChips({
+      operation: "RETAIN",
+      bank_id: state.bankName,
+      memory_id: "scar-inc101",
+      latency_ms: 182,
+    });
+    renderDualBrain();
+    renderIsometricStage();
+    showToast("Loop 1/3: Hindsight retain() saved Day 1 [ANTI-PATTERN] Scar", "crimson");
+    if (!(await waitBeat(1100))) return;
+
+    // Step 2: Day 4 Cross-Service reflect() -> invoice-generator
+    elLoopSub.textContent = "Step 2/3 · Day 4 reflect()";
+    selectDay(4);
+    pulseStoryRail();
+    renderTraceChips({
+      operation: "REFLECT",
+      bank_id: state.bankName,
+      memory_id: "rule-inc102",
+      latency_ms: 340,
+    });
+    showToast("Loop 2/3: Hindsight reflect() transfers Scar to invoice-generator", "emerald");
+    if (!(await waitBeat(1800))) return;
+
+    // Step 3: Day 9 Active Interception + Verified Fix Heal
+    elLoopSub.textContent = "Step 3/3 · Day 9 Heal";
+    selectDay(9);
+    if (!(await waitBeat(800))) return;
+
+    triggerLockShake();
+    renderTraceChips({
+      operation: "RECALL",
+      bank_id: state.bankName,
+      memory_id: "recall-inc103",
+      latency_ms: 215,
+    });
+    if (!(await waitBeat(1100))) return;
+
+    await executeVerifiedFix();
+    if (state.loopRunId !== myRun) return;
+
+    stopLearningLoop("completed");
+    showToast("30s Learning Loop complete: Day 1 Scar prevented Day 9 SEV-1 ($42,600 saved).", "emerald");
+  }
+
+  // ------------------------------------------------------------------------
   // Live Dual-Brain Triage (Groq qwen3.8-27b + Hindsight recall / custom-log)
   // ------------------------------------------------------------------------
   async function runDualBrainTriage(customPayload = null, endpoint = "/api/triage") {
     const btn = $("btn-run-triage");
     btn.classList.add("busy");
-    btn.innerHTML = `${ICO.spin}<span>Running Dual-Brain...</span>`;
+    btn.innerHTML = `${ICO.spin}<span>Querying Hindsight...</span>`;
+    state.queryingHindsight = true;
+    updateBankPill();
+    renderLiveFooter(false);
 
     const sc = currentScenario();
     const payload = customPayload || {
@@ -1194,13 +1402,14 @@
       error_signature: sc.errorSig,
       raw_log: sc.inspector.app.log,
     };
+    const reqBody = { incident: payload, bank_id: state.bankName };
 
     try {
       if (state.liveBackend) {
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ incident: payload, bank_id: state.bankName }),
+          body: JSON.stringify(reqBody),
         });
         if (!res.ok) {
           const err = await res.text();
@@ -1208,6 +1417,21 @@
           return;
         }
         const data = await res.json();
+        state.lastApiProof = {
+          endpoint: `POST ${endpoint}`,
+          request: reqBody,
+          response: {
+            trace: data.trace || null,
+            memory_count: data.memory_count ?? state.bankMemoryCount,
+            retained_memory_id: data.retained_memory?.id || null,
+            stateless_cmd: data.stateless?.recommended_command || null,
+            hindsight_cmd: data.hindsight?.recommended_command || null,
+            anti_pattern_warnings: data.hindsight?.anti_pattern_warnings || [],
+          },
+        };
+        renderApiProofPreview();
+        if (data.trace) renderTraceChips(data.trace);
+
         if (data.stateless) {
           const sLat = Math.round(data.stateless.latency_ms || 312);
           elAmnesiaLatency.textContent = `0 MEM · ${sLat}ms`;
@@ -1245,6 +1469,7 @@
             ? data.hindsight.recalled_memories
             : [];
           elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${recalled.length})`;
+          updateEvidenceDistinction(recalled.length);
           elEvidenceList.innerHTML = recalled.length
             ? recalled
                 .map((m) => {
@@ -1297,23 +1522,44 @@
       elAmnesiaLatency.textContent = `0 MEM · ${simMs}ms`;
       state.lastLatencyMs = simMs + 95;
       if (endpoint === "/api/custom-log") {
+        const memId = `custom-${Date.now()}`;
         const retainedObj = {
-          id: `custom-${Date.now()}`,
+          id: memId,
           text: `[INC-CUSTOM] Service: ${payload.service} | Error: ${payload.error_signature} | Verified Runbook: ${sc.bodhiCmd}`,
           context: "SRE Incident Resolution | Incident: INC-CUSTOM | Outcome: VERIFIED",
           fact_type: "experience",
           metadata: { service: payload.service, outcome: "VERIFIED", incident_id: "INC-CUSTOM" },
           mentioned_at: new Date().toISOString(),
         };
+        state.lastApiProof = {
+          endpoint: "POST /api/custom-log",
+          request: reqBody,
+          response: {
+            trace: { operation: "RETAIN", bank_id: state.bankName, memory_id: memId, latency_ms: state.lastLatencyMs },
+            retained_memory_id: memId,
+            hindsight_cmd: sc.bodhiCmd,
+          },
+        };
+        renderApiProofPreview();
+        renderTraceChips(state.lastApiProof.response.trace);
         const { prevCount, nextCount } = mergeRetainedMemoryIntoBank(retainedObj);
         showToast(`Custom log retained (${prevCount} MEM -> ${nextCount} MEM)`, "emerald");
       } else {
+        renderTraceChips({
+          operation: "RECALL",
+          bank_id: state.bankName,
+          memory_id: sc.id.toLowerCase(),
+          latency_ms: state.lastLatencyMs,
+        });
         renderDualBrain();
         showToast(`Dual-Brain Triage complete · ${sc.evidence.length} memories recalled`, "emerald");
       }
     } finally {
+      state.queryingHindsight = false;
       btn.classList.remove("busy");
       btn.innerHTML = `${ICO.bolt}<span>Run Dual-Brain Triage</span>`;
+      updateBankPill();
+      renderLiveFooter(state.liveBackend);
     }
   }
 
@@ -1357,6 +1603,8 @@
           showToast(`Hindsight retain() error (${res.status})`, "crimson");
           return;
         }
+        const rData = await res.json().catch(() => ({}));
+        if (rData.trace) renderTraceChips(rData.trace);
         await syncBankStatus(state.bankName);
         mergeRetainedMemoryIntoBank(optimisticEntry);
       } catch (err) {
@@ -1411,6 +1659,7 @@
         if (res.ok) {
           const data = await res.json();
           if (data.insight) insightText = data.insight;
+          if (data.trace) renderTraceChips(data.trace);
         }
       } catch (_) {}
     }
@@ -1501,7 +1750,7 @@
     base.coldStart = false;
     base.service = svc;
     base.appLabel = `${svc} (live)`;
-    base.pgbLabel = isRedis ? depHost || "redis-prod-01" : isKafka ? depHost || "kafka-broker-01" : depHost;
+    base.pgbLabel = isRedis ? depHost || "redis-cache-01" : isKafka ? depHost || "kafka-broker-01" : depHost || `${svc}-dep`;
     base.dbLabel = isRedis ? "redis-replica-02" : isKafka ? "payment.settled" : "primary-datastore";
     base.stageContext = `CUSTOM LOG · ${svc} -> ${base.pgbLabel} -> ${base.dbLabel}`;
     base.errorSig = log.split("\n")[0].slice(0, 140);
@@ -1519,18 +1768,20 @@
       base.burnPerMin = 2450;
       base.ghostBurnPerMin = 6200;
       base.ghostConns = 190;
+      base.ghostLossPct = "94.1%";
       base.ghostHeadline = "190K SESSIONS WIPED";
       base.ghostSub = "redis-cli FLUSHALL clears active auth tokens · -$6,200/min";
-      base.amnesiaCmd = "redis-cli -h redis-prod-01 FLUSHALL";
+      base.amnesiaCmd = "redis-cli -h redis-cache-01 FLUSHALL";
       base.trapTitle = "DESTRUCTIVE FLUSH TRAP";
       base.trapSub = "FLUSHALL wipes 190k live user auth sessions";
-      base.bodhiCmd = "redis-cli -h redis-prod-01 CONFIG SET maxmemory-policy volatile-lru";
+      base.bodhiCmd = "redis-cli -h redis-cache-01 CONFIG SET maxmemory-policy volatile-lru";
       base.bodhiReasoning = "Intercepted destructive FLUSHALL; switching eviction policy to volatile-lru preserves active sessions.";
       base.execSub = "Set volatile-lru eviction policy";
     } else if (isKafka) {
       base.burnPerMin = 1780;
       base.ghostBurnPerMin = 4100;
       base.ghostConns = 185;
+      base.ghostLossPct = "58.4%";
       base.ghostHeadline = "64 POD REBALANCE STORM";
       base.ghostSub = "Scaling past 32 partitions amplifies lag · -$4,100/min";
       base.amnesiaCmd = "kubectl scale deployment/ledger-consumer --replicas=64 -n prod";
@@ -1590,6 +1841,10 @@
     }
     if (id === "modal-reflect") {
       renderBankMemoryList();
+      renderTraceChips();
+    }
+    if (id === "modal-integrations") {
+      renderApiProofPreview();
     }
   }
 
@@ -1700,10 +1955,16 @@
     });
     $("insp-close").addEventListener("click", closeInspector);
 
-    // 3-Step Story Rail
+    // 3-Step Story Rail + 1-Click 30s Learning Loop
     document.querySelectorAll(".rail-pin").forEach((btn) => {
-      btn.addEventListener("click", () => selectDay(Number(btn.dataset.day)));
+      btn.addEventListener("click", () => {
+        if (state.loopRunning) stopLearningLoop("idle");
+        selectDay(Number(btn.dataset.day));
+      });
     });
+    if (elLoopBtn) {
+      elLoopBtn.addEventListener("click", runLearningLoop);
+    }
 
     // Lock-Shake on Stateless Blind Restart Trap
     elLockedExec.addEventListener("click", triggerLockShake);
@@ -1753,7 +2014,7 @@
       runReflect();
     });
 
-    // Integrations Modal: Copy Read-Only RBAC YAML
+    // Integrations Modal: Copy Read-Only RBAC YAML, Copy API Proof & Monthly ROI Calculator
     const btnCopyRbac = $("btn-copy-rbac");
     if (btnCopyRbac) {
       btnCopyRbac.addEventListener("click", async () => {
@@ -1762,6 +2023,25 @@
         showToast("Kubernetes Read-Only RBAC YAML copied to clipboard", "emerald");
       });
     }
+
+    const copyApiProofHandler = async () => {
+      await copyTextSafe(JSON.stringify(state.lastApiProof, null, 2));
+      showToast("Incident JSON / API Proof copied to clipboard", "emerald");
+    };
+    const btnCopyApiProof = $("btn-copy-api-proof");
+    if (btnCopyApiProof) btnCopyApiProof.addEventListener("click", copyApiProofHandler);
+    const btnCopyApiProofInject = $("btn-copy-api-proof-inject");
+    if (btnCopyApiProofInject) btnCopyApiProofInject.addEventListener("click", copyApiProofHandler);
+
+    document.querySelectorAll(".roi-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const outages = Number(chip.dataset.outages || 1);
+        document.querySelectorAll(".roi-chip").forEach((c) => c.classList.toggle("active", c === chip));
+        const monthlySavings = outages * 15 * 3840;
+        const elVal = $("roi-savings-value");
+        if (elVal) elVal.textContent = `$${monthlySavings.toLocaleString()}/mo saved`;
+      });
+    });
 
     // Custom Log Presets & Submit
     document.querySelectorAll(".preset-chip").forEach((chip) => {
@@ -1809,7 +2089,7 @@
       }
     });
 
-    // Global Shortcuts: Cmd+K / Ctrl+K, Space, Esc
+    // Global Shortcuts: Cmd+K / Ctrl+K, Escape (always closes overlays), 1/2/3 (Day 1/4/9), Space (Ghost Preview)
     document.addEventListener("keydown", (e) => {
       const tag = (e.target.tagName || "").toLowerCase();
       const typing = tag === "input" || tag === "textarea";
@@ -1822,14 +2102,37 @@
         return;
       }
       if (e.key === "Escape") {
+        e.preventDefault();
         closeAllModals();
         closeInspector();
         closeToolsMenu();
+        if (state.loopRunning) stopLearningLoop("idle");
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
         return;
       }
-      if (e.code === "Space" && !typing && !document.querySelector(".modal-backdrop.open")) {
-        e.preventDefault();
-        toggleGhostPreview();
+      if (!typing && !document.querySelector(".modal-backdrop.open")) {
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggleGhostPreview();
+          return;
+        }
+        if (e.key === "1") {
+          if (state.loopRunning) stopLearningLoop("idle");
+          selectDay(1);
+          return;
+        }
+        if (e.key === "2") {
+          if (state.loopRunning) stopLearningLoop("idle");
+          selectDay(4);
+          return;
+        }
+        if (e.key === "3") {
+          if (state.loopRunning) stopLearningLoop("idle");
+          selectDay(9);
+          return;
+        }
       }
     });
   }
@@ -1838,6 +2141,8 @@
     initPackets();
     bindEvents();
     updateBankPill();
+    renderTraceChips();
+    renderApiProofPreview();
     renderDualBrain();
     renderIsometricStage();
     syncBankStatus();
