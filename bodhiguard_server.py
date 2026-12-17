@@ -86,7 +86,7 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                 {
                     "status": "ok",
                     "service": "bodhiguard",
-                    "version": "v96",
+                    "version": "v97",
                     "commit": os.getenv("RENDER_GIT_COMMIT", "local")[:7],
                 },
             )

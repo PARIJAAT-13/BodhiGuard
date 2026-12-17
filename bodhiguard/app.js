@@ -327,6 +327,7 @@
     bankName: "bodhiguard-prod-sre",
     bankMemoryCount: 0,
     bankItems: [],
+    sandboxBanks: {},
     liveBackend: false,
     lastLatencyMs: 0,
     lastFactsCount: 0,
@@ -693,6 +694,9 @@
     );
     state.bankMemoryCount = state.bankItems.length || nextCount;
     state.lastFactsCount = state.bankMemoryCount;
+    if (!state.liveBackend) {
+      state.sandboxBanks[state.bankName] = state.bankItems.slice();
+    }
     updateBankPill();
     renderBankMemoryList();
     renderLiveFooter(true);
@@ -718,16 +722,19 @@
       const data = await res.json();
       if (data.bank_id) state.bankName = data.bank_id;
       const fetchedItems = Array.isArray(data.items) ? data.items : [];
-      state.bankItems = fetchedItems;
 
       if (data.live_ready) {
         state.liveBackend = true;
+        state.bankItems = fetchedItems;
         // Keep header N MEM badge and Bank Switcher list count 100% identical
         state.bankMemoryCount = fetchedItems.length;
         state.lastFactsCount = state.bankMemoryCount;
       } else {
         state.liveBackend = false;
-        state.bankMemoryCount = fetchedItems.length;
+        const savedSandbox = state.sandboxBanks[state.bankName] || [];
+        state.bankItems = savedSandbox.slice();
+        state.bankMemoryCount = state.bankItems.length;
+        state.lastFactsCount = state.bankMemoryCount;
       }
 
       const inp = $("bank-id-input");
