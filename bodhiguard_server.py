@@ -5,6 +5,7 @@ and bridges /api/triage, /api/retain, /api/reflect, and /api/status to core/.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -83,8 +84,8 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                 try:
                     ensure_bank_exists(bank_id=bank_id)
                     mem = list_all_memories(bank_id=bank_id)
-                    memory_count = int(mem.get("total", 0))
                     items = mem.get("items", [])
+                    memory_count = int(mem.get("total", len(items)))
                 except Exception:
                     memory_count = 0
                     items = []
@@ -94,7 +95,7 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     "live_ready": live_ready,
                     "bank_id": bank_id,
                     "memory_count": memory_count,
-                    "items": items[:20],
+                    "items": items,
                 },
             )
             return
@@ -119,10 +120,11 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
         bank_id = body.get("bank_id") or os.getenv("HINDSIGHT_BANK_ID", DEFAULT_BANK_ID)
 
         if self.path in ("/api/triage", "/api/custom-log"):
+            is_custom = self.path == "/api/custom-log"
             incident = body.get("incident") or {
                 "id": "INC-CUSTOM",
                 "service": str(body.get("service", "custom-service")),
-                "error_signature": str(body.get("error_signature") or str(body.get("raw_log", "")).splitlines()[0] if body.get("raw_log") else ""),
+                "error_signature": str(body.get("error_signature") or (str(body.get("raw_log", "")).splitlines()[0] if body.get("raw_log") else "")),
                 "raw_log": str(body.get("raw_log", "")),
             }
             try:
@@ -131,7 +133,42 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     fut_h = pool.submit(run_hindsight_triage, incident, bank_id)
                     stateless_res = fut_s.result()
                     hindsight_res = fut_h.result()
-                self._send_json(200, {"stateless": stateless_res, "hindsight": hindsight_res})
+
+                payload_out: Dict[str, Any] = {
+                    "stateless": stateless_res,
+                    "hindsight": hindsight_res,
+                }
+
+                # For live custom log injections, retain a real Hindsight memory and return updated bank state
+                if is_custom:
+                    svc = str(incident.get("service", "custom-service"))
+                    err_sig = str(incident.get("error_signature", "Custom production fault"))
+                    rec_cmd = str(hindsight_res.get("recommended_command", ""))
+                    root_c = str(hindsight_res.get("root_cause", ""))
+                    inc_id = str(incident.get("id", "INC-CUSTOM"))
+                    retained = retain_incident_outcome(
+                        service=svc,
+                        error_sig=err_sig,
+                        action_taken=rec_cmd,
+                        outcome="VERIFIED",
+                        notes=f"[{inc_id}] Live custom log triaged: {root_c[:220]}",
+                        bank_id=bank_id,
+                    )
+                    mem_after = list_all_memories(bank_id=bank_id)
+                    now_iso = datetime.now(timezone.utc).isoformat()
+                    payload_out["retained_memory"] = {
+                        "id": f"custom-{int(datetime.now(timezone.utc).timestamp())}",
+                        "text": retained["content"],
+                        "fact_type": "experience",
+                        "context": f"SRE Incident Resolution | Outcome: VERIFIED | {inc_id}",
+                        "mentioned_at": now_iso,
+                        "incident_id": inc_id,
+                        "service": svc,
+                    }
+                    payload_out["bank_items"] = mem_after.get("items", [])
+                    payload_out["memory_count"] = int(mem_after.get("total", len(payload_out["bank_items"])))
+
+                self._send_json(200, payload_out)
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
             return

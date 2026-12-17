@@ -1,10 +1,22 @@
 /* ==========================================================================
    BodhiGuard — Isometric 3D "Digital Twin" SRE War Room Engine
-   60fps Isometric Packet Lasers + Holographic Ring + Dual-Brain Live APIs
+   60fps Isometric Packet Lasers + Mathematical Hologram Ring + Live APIs
    ========================================================================== */
 
 (function () {
   "use strict";
+
+  // Inline SVG snippets for JS-rendered button labels (zero Unicode box glyphs)
+  const ICO = {
+    bolt: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22"/></svg>`,
+    check: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    lock: `<svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.5" y="7.5" width="9" height="6.5" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3" stroke="currentColor" stroke-width="1.4"/></svg>`,
+    warn: `<svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2L14.2 13.2H1.8L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.2v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.3" r="0.8" fill="currentColor"/></svg>`,
+    spin: `<svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="22 12"/></svg>`,
+  };
+
+  // Exact SVG circumference for #holo-ring-gauge (r = 64 -> 2 * pi * 64 = 402.1238)
+  const HOLO_RING_CIRCUMFERENCE = 402.12;
 
   // ------------------------------------------------------------------------
   // Production-Authentic 3-Stage Story Scenarios (Day 1 -> Day 4 -> Day 9)
@@ -13,7 +25,8 @@
     1: {
       id: "INC-101",
       day: 1,
-      stageContext: "DAY 1 · INC-101 (THE MISTAKE) · billing-worker v2.4 → pgbouncer → postgres-primary",
+      coldStart: true,
+      stageContext: "DAY 1 · INC-101 (THE MISTAKE) · billing-worker v2.4 -> pgbouncer -> postgres-primary",
       service: "billing-worker",
       appLabel: "billing-worker v2.4",
       pgbLabel: "pgbouncer-prod-01",
@@ -21,14 +34,16 @@
       env: "prod-us-east-1",
       errorSig:
         "psycopg2.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections",
-      burnPerMin: 1180,
-      ghostBurnPerMin: 3420,
+      burnPerMin: 1420,
+      ghostBurnPerMin: 3840,
       startSeconds: 185,
-      appLoadPct: 96,
+      appLoadPct: 98,
       appBadges: "98/100 CONNS · 195 req/s",
       pgbConns: 98,
       pgbSatText: "CRITICAL POOL SATURATION (98%)",
-      ghostConns: 224,
+      ghostConns: 240,
+      ghostHeadline: "240/100 THUNDERING HERD",
+      ghostSub: "kubectl rollout restart floods PgBouncer · -$3,840/min",
       healedConns: 32,
       dbBadges: "HEALTHY · 14ms · 32/100 CONNS",
       telemetryLive: "Telemetry: 1.1K req/s · Latency: 44ms · Loss: 0.06%",
@@ -39,12 +54,12 @@
       confidence: "62% CONF",
       amnesiaCmd: "kubectl rollout restart deployment/billing-worker -n prod",
       trapTitle: "COLD START · UNLOCKED TRAP",
-      trapSub: "Day 1 before memory retention — restart triggers 224/100 herd (use Tools → Mark Scar)",
-      interceptBanner: "⚠ COLD START (0 MEMORIES) // MARK SCAR TO LOCK TRAP",
+      trapSub: "Day 1 before memory retention — restart spikes -$1,420/min -> -$3,840/min (240/100 herd)",
+      interceptBanner: "COLD START (0 MEMORIES) // MARK SCAR TO LOCK TRAP",
       scarLabel: "DAY 1 INCIDENT TELEMETRY",
       scarTag: "0 PRIOR MEMORIES",
       bodhiReasoning:
-        "Cold Start (0 memories): billing-worker v2.4 exhausted PgBouncer (98/100). Log failed pod restart via Tools → Mark Scar, then retain verified PgBouncer reload + pool cap.",
+        "Cold Start (0 memories): billing-worker v2.4 exhausted PgBouncer (98/100). Log the failed pod restart via Tools -> Mark Scar, then retain verified PgBouncer reload + pool cap.",
       bodhiCmd:
         "sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 DB_MAX_OVERFLOW=5 -n prod",
       execSub: "Set DB_POOL_SIZE=15 & drain connections",
@@ -61,11 +76,11 @@
         },
         pgbouncer: {
           status: "critical",
-          badge: "SATURATED",
+          badge: "SATURATED 98%",
           metrics: [
             { k: "Conns", v: "98 / 100" },
             { k: "Waiting", v: "142" },
-            { k: "Mode", v: "tx_pool" },
+            { k: "Burn", v: "-$1,420/m" },
           ],
           log: "2026-12-01T14:22:08Z CRIT [pgbouncer-prod-01] pool_size ceiling hit for billing_prod; 142 client sockets queued",
         },
@@ -80,20 +95,15 @@
           log: "2026-12-01T14:22:09Z INFO [postgres-primary] PostgreSQL 16 engine healthy; upstream contention isolated at PgBouncer",
         },
       },
-      evidence: [
-        {
-          type: "telemetry",
-          badge: "TELEMETRY · INC-101",
-          tag: "DAY 1 COLD START",
-          body: "db_conn_active=98/100, pgbouncer_waiting_clients=142, worker_pods=24. Zero historical memories exist yet.",
-        },
-      ],
+      // Strictly ZERO recalled memories on Day 1 Cold Start (no Day 4 policy leak)
+      evidence: [],
     },
 
     4: {
       id: "INC-102",
       day: 4,
-      stageContext: "DAY 4 · INC-102 (THE RULE) · invoice-generator v1.9 → pgbouncer → postgres-primary",
+      coldStart: false,
+      stageContext: "DAY 4 · INC-102 (THE RULE) · invoice-generator v1.9 -> pgbouncer -> postgres-primary",
       service: "invoice-generator",
       appLabel: "invoice-generator v1.9",
       pgbLabel: "pgbouncer-prod-01",
@@ -102,13 +112,15 @@
       errorSig:
         "sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00",
       burnPerMin: 890,
-      ghostBurnPerMin: 2640,
+      ghostBurnPerMin: 890,
       startSeconds: 148,
-      appLoadPct: 92,
+      appLoadPct: 96,
       appBadges: "96/100 CONNS · 160 req/s",
       pgbConns: 96,
       pgbSatText: "SHARED POOL SATURATION (96%)",
-      ghostConns: 205,
+      ghostConns: 192,
+      ghostHeadline: "192/100 QUEUEPOOL STORM",
+      ghostSub: "kubectl scale --replicas=24 floods PgBouncer · -$890/min",
       healedConns: 34,
       dbBadges: "HEALTHY · 13ms · 34/100 CONNS",
       telemetryLive: "Telemetry: 910 req/s · Latency: 41ms · Loss: 0.05%",
@@ -118,9 +130,9 @@
       memoriesCount: 2,
       confidence: "94% CONF",
       amnesiaCmd: "kubectl scale deployment/invoice-generator --replicas=24 -n prod",
-      trapTitle: "BLIND SCALE TRAP",
-      trapSub: "Triggers 205/100 QueuePool starvation across shared PgBouncer",
-      interceptBanner: "🔒 INTERCEPTED BY BODHIGUARD // SCALE-UP BLOCKED",
+      trapTitle: "BLIND SCALE TRAP (BLOCKED)",
+      trapSub: "kubectl scale --replicas=24 triggers 192/100 QueuePool storm (-$890/min)",
+      interceptBanner: "INTERCEPTED BY BODHIGUARD // SCALE-UP BLOCKED",
       scarLabel: "RECALLED SCAR · CROSS-SERVICE",
       scarTag: "HINDSIGHT REFLECT()",
       bodhiReasoning:
@@ -141,11 +153,11 @@
         },
         pgbouncer: {
           status: "critical",
-          badge: "SATURATED",
+          badge: "SATURATED 96%",
           metrics: [
             { k: "Conns", v: "96 / 100" },
             { k: "Waiting", v: "89" },
-            { k: "Shared", v: "billing_prod" },
+            { k: "Burn", v: "-$890/m" },
           ],
           log: "2026-12-04T09:11:42Z WARN [pgbouncer-prod-01] svc_invoicing client queue depth=89 on shared billing_prod pool",
         },
@@ -179,7 +191,8 @@
     9: {
       id: "INC-103",
       day: 9,
-      stageContext: "DAY 9 · INC-103 (THE SAVE) · billing-worker v2.6 → pgbouncer → postgres-primary",
+      coldStart: false,
+      stageContext: "DAY 9 · INC-103 (THE SAVE) · billing-worker v2.6 -> pgbouncer -> postgres-primary",
       service: "billing-worker",
       appLabel: "billing-worker v2.6",
       pgbLabel: "pgbouncer-prod-01",
@@ -194,6 +207,8 @@
       pgbConns: 98,
       pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 240,
+      ghostHeadline: "240/100 THUNDERING HERD",
+      ghostSub: "kubectl rollout restart floods PgBouncer · -$3,840/min",
       healedConns: 34,
       dbBadges: "HEALTHY · 12ms · 34/100 CONNS",
       telemetryLive: "Telemetry: 1.4K req/s · Latency: 38ms · Loss: 0.04%",
@@ -204,8 +219,8 @@
       confidence: "98% CONF",
       amnesiaCmd: "kubectl rollout restart deployment/billing-worker -n prod",
       trapTitle: "BLIND RESTART TRAP",
-      trapSub: "Triggers 240/100 Thundering Herd Crash",
-      interceptBanner: "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED",
+      trapSub: "Triggers 240/100 Thundering Herd Crash (click to test lock)",
+      interceptBanner: "INTERCEPTED BY BODHIGUARD // RESTART BLOCKED",
       scarLabel: "RECALLED SCAR",
       scarTag: "ANTI-PATTERN MEMORY",
       bodhiReasoning:
@@ -230,7 +245,7 @@
           metrics: [
             { k: "Conns", v: "98 / 100" },
             { k: "Waiting", v: "215" },
-            { k: "Peak", v: "1.4K/s" },
+            { k: "Burn", v: "-$3,840/m" },
           ],
           log: "2026-12-09T16:05:31Z CRIT [pgbouncer-prod-01] 98/100 server slots held; 215 waiting clients; dropping idle-broken sockets",
         },
@@ -262,21 +277,13 @@
           type: "telemetry",
           badge: "TELEMETRY · DAY 9 (INC-103)",
           tag: "HELM DRIFT",
-          body: "v2.6 deploy reverted DB_POOL_SIZE=25 across 24 pods → pgbouncer-prod-01 saturated at 98/100 CONNS.",
+          body: "v2.6 deploy reverted DB_POOL_SIZE=25 across 24 pods -> pgbouncer-prod-01 saturated at 98/100 CONNS.",
         },
       ],
     },
   };
 
   const CUSTOM_PRESETS = {
-    pgbouncer: {
-      service: "billing-worker",
-      log:
-        "2026-12-16T22:14:02Z WARN [billing-worker v2.6] Helm drift detected: DB_POOL_SIZE=25\n" +
-        "2026-12-16T22:14:03Z ERROR sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) server closed the connection unexpectedly\n" +
-        "CONTEXT: host=pgbouncer-prod-01.internal port=6432 dbname=billing_prod\n" +
-        "METRICS: db_conn_active=99/100 pgbouncer_waiting_clients=215",
-    },
     redis: {
       service: "session-gateway",
       log:
@@ -290,10 +297,18 @@
         "2026-12-16T22:16:44Z ERROR [ledger-consumer v4.1] CommitFailedException: Commit cannot be completed since the group has already rebalanced\n" +
         "CONTEXT: host=kafka-broker-01.internal:9092 topic=payment.settled consumer_lag=184920 partitions=32",
     },
+    pgbouncer: {
+      service: "billing-worker",
+      log:
+        "2026-12-16T22:14:02Z WARN [billing-worker v2.6] Helm drift detected: DB_POOL_SIZE=25\n" +
+        "2026-12-16T22:14:03Z ERROR sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) server closed the connection unexpectedly\n" +
+        "CONTEXT: host=pgbouncer-prod-01.internal port=6432 dbname=billing_prod\n" +
+        "METRICS: db_conn_active=99/100 pgbouncer_waiting_clients=215",
+    },
   };
 
   // ------------------------------------------------------------------------
-  // War-Room State
+  // War-Room State (Single Source of Truth for Bank Memories)
   // ------------------------------------------------------------------------
   const state = {
     activeDay: 9,
@@ -305,7 +320,7 @@
     evidenceOpen: false,
     toolsOpen: false,
     bankName: "bodhiguard-prod-sre",
-    bankMemoryCount: 7,
+    bankMemoryCount: 0,
     bankItems: [],
     liveBackend: false,
     lastLatencyMs: 1397,
@@ -313,7 +328,7 @@
     paletteIndex: 0,
     customScenario: null,
     reflectPolicy:
-      "Never restart worker pods during PgBouncer saturation; drain/reload PgBouncer first and enforce DB_POOL_SIZE ≤ 15 per pod.",
+      "Never restart worker pods during PgBouncer saturation; drain/reload PgBouncer first and enforce DB_POOL_SIZE <= 15 per pod.",
     reflectTimestamp: "DAY 4 · VERIFIED",
   };
 
@@ -371,6 +386,8 @@
   const elEvidenceToggleLabel = $("evidence-toggle-label");
   const elEvidenceDrawer = $("evidence-drawer");
   const elEvidenceList = $("evidence-list");
+  const elPinnedReflectCard = $("pinned-reflect-card");
+  const elPinnedReflectTitle = $("pinned-reflect-title");
   const elPinnedReflectText = $("pinned-reflect-text");
   const elPinnedReflectTs = $("pinned-reflect-ts");
   const elLiveProofStrip = $("live-proof-strip");
@@ -397,12 +414,32 @@
     )}:${String(d.getUTCSeconds()).padStart(2, "0")} UTC`;
   }
 
+  function formatIsoShort(iso) {
+    if (!iso) return formatUtcTime();
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return String(iso).slice(0, 16);
+    const y = parsed.getUTCFullYear();
+    const mo = String(parsed.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(parsed.getUTCDate()).padStart(2, "0");
+    const hr = String(parsed.getUTCHours()).padStart(2, "0");
+    const min = String(parsed.getUTCMinutes()).padStart(2, "0");
+    return `${y}-${mo}-${day} ${hr}:${min} UTC`;
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function setInterceptBanner(iconSvg, text) {
+    elInterceptBanner.innerHTML = `${iconSvg}<span id="intercept-banner-text">${escapeHtml(text)}</span>`;
+  }
+
+  function setExecButtonLabel(iconSvg, text) {
+    elExecBtnLabel.innerHTML = `${iconSvg}<span id="btn-exec-verified-text">${escapeHtml(text)}</span>`;
   }
 
   function showToast(msg, variant = "emerald") {
@@ -425,49 +462,154 @@
   }
 
   // ------------------------------------------------------------------------
-  // Live Backend Sync (/api/status?bank_id=...)
+  // Bank Memory Normalization & Single-Source-of-Truth Sync
   // ------------------------------------------------------------------------
+  function normalizeBankItem(raw) {
+    const text = String(raw.text || raw.content || "").trim();
+    const ctx = String(raw.context || "");
+    const meta = raw.metadata && typeof raw.metadata === "object" ? raw.metadata : {};
+    const outcome = String(meta.outcome || raw.outcome || "").toUpperCase();
+    const upper = `${text} ${ctx} ${outcome}`.toUpperCase();
+
+    let badge = "SUTRA";
+    let badgeCls = "sutra";
+    let cardCls = "type-sutra";
+
+    if (
+      upper.includes("ANTI-PATTERN") ||
+      upper.includes("DO NOT REPEAT") ||
+      outcome === "FAILED" ||
+      upper.includes("THUNDERING HERD") ||
+      upper.includes("OUTCOME: FAILED")
+    ) {
+      badge = "SCAR";
+      badgeCls = "scar";
+      cardCls = "type-scar";
+    } else if (
+      String(raw.fact_type || raw.type || "").toLowerCase() === "observation" ||
+      upper.includes("POLICY") ||
+      upper.includes("REFLECT")
+    ) {
+      badge = "POLICY";
+      badgeCls = "policy";
+      cardCls = "type-telemetry";
+    }
+
+    // Extract incident ID (INC-101, INC-102, INC-103, INC-CUSTOM, etc.)
+    const incMatch = `${text} ${ctx} ${meta.incident_id || ""}`.match(/INC-[A-Z0-9_-]+/i);
+    let incidentId = incMatch ? incMatch[0].toUpperCase() : "";
+    if (!incidentId) {
+      const svc = String(meta.service || "").toLowerCase();
+      if (svc.includes("invoice")) incidentId = "INC-102";
+      else if (svc.includes("session") || svc.includes("redis") || svc.includes("ledger") || svc.includes("kafka")) {
+        incidentId = "INC-CUSTOM";
+      } else if (svc.includes("billing")) {
+        incidentId = "INC-101";
+      } else {
+        incidentId = "INC-LIVE";
+      }
+    }
+
+    const tsRaw = raw.mentioned_at || raw.updated_at || raw.created_at || raw.timestamp || raw.var_date;
+    const timestamp = formatIsoShort(tsRaw);
+    const preview = text.length > 185 ? `${text.slice(0, 185).trim()}...` : text;
+
+    return {
+      id: raw.id || `${incidentId}-${preview.slice(0, 28)}`,
+      badge,
+      badgeCls,
+      cardCls,
+      incidentId,
+      timestamp,
+      preview: preview || "(Empty memory entry)",
+    };
+  }
+
   function updateBankPill() {
     const modePrefix = state.liveBackend ? "LIVE GROQ + HINDSIGHT" : "SANDBOX";
     elBankPillText.textContent = `${modePrefix} · ${state.bankName} (${state.bankMemoryCount} MEM)`;
+    document.querySelectorAll(".bank-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip.dataset.bank === state.bankName);
+    });
   }
 
   function renderLiveFooter(isLiveCall = false) {
     elLiveProofStrip.classList.toggle("verified-live", isLiveCall || state.liveBackend);
-    const factWord = state.lastFactsCount === 1 ? "Fact" : "Facts";
+    const factCount = state.liveBackend ? state.bankMemoryCount : state.lastFactsCount;
+    const factWord = factCount === 1 ? "Fact" : "Facts";
     const msFmt = Math.round(state.lastLatencyMs).toLocaleString();
-    elLiveProofMetrics.textContent = `Hindsight: ${state.lastFactsCount} ${factWord} · qwen3.8-27b · ${msFmt}ms`;
+    elLiveProofMetrics.textContent = `Hindsight: ${factCount} ${factWord} · qwen3.8-27b · ${msFmt}ms`;
   }
 
   function renderBankMemoryList() {
     const header = $("bank-mem-header");
     const list = $("bank-mem-list");
     if (!header || !list) return;
-    header.textContent = `Live Stored Memories in Hindsight Bank (${state.bankMemoryCount})`;
-    if (!state.bankItems.length) {
-      list.innerHTML = `<div class="evidence-body" style="color:var(--text-secondary); font-family:var(--font-mono); font-size:0.68rem;">Bank "${escapeHtml(
-        state.bankName
-      )}" has 0 stored items. Use Tools → Mark Scar or Retain Runbook to persist live memories.</div>`;
+
+    const total = state.bankItems.length;
+    header.textContent = `Live Stored Memories in Hindsight Bank (${total})`;
+
+    if (!total) {
+      list.innerHTML = `<div class="evidence-card type-telemetry">
+        <div class="evidence-head"><span>EMPTY BANK</span><span>0 STORED</span></div>
+        <div class="evidence-body">Bank "${escapeHtml(
+          state.bankName
+        )}" has 0 stored memories. Use Tools -> Mark Scar, Retain Runbook, or + Inject Custom Log to persist live memories.</div>
+      </div>`;
       return;
     }
+
     list.innerHTML = state.bankItems
-      .map((item) => {
-        const txt = String(item.text || item.content || "").trim();
-        const isScar = txt.toUpperCase().includes("ANTI-PATTERN");
-        return `<div class="evidence-card ${isScar ? "type-scar" : "type-sutra"}">
-          <div class="evidence-head"><span>${isScar ? "SCAR · STORED" : "RUNBOOK · STORED"}</span><span>${escapeHtml(
-          item.type || "fact"
-        )}</span></div>
-          <div class="evidence-body">${escapeHtml(txt)}</div>
+      .map((raw) => {
+        const m = normalizeBankItem(raw);
+        return `<div class="evidence-card ${m.cardCls}">
+          <div class="mem-meta-row">
+            <div class="mem-meta-left">
+              <span class="mem-badge ${m.badgeCls}">${escapeHtml(m.badge)}</span>
+              <span class="mem-inc-pill">${escapeHtml(m.incidentId)}</span>
+            </div>
+            <span class="mem-ts">${escapeHtml(m.timestamp)}</span>
+          </div>
+          <div class="evidence-body">${escapeHtml(m.preview)}</div>
         </div>`;
       })
       .join("");
   }
 
+  function mergeRetainedMemoryIntoBank(retainedItem, apiItems = null, apiCount = null) {
+    const prevCount = state.bankMemoryCount;
+    if (Array.isArray(apiItems) && apiItems.length >= state.bankItems.length) {
+      state.bankItems = apiItems.slice();
+    }
+    if (retainedItem) {
+      const rText = String(retainedItem.text || "").slice(0, 72).toLowerCase();
+      const exists = state.bankItems.some(
+        (x) =>
+          (retainedItem.id && x.id === retainedItem.id) ||
+          String(x.text || "").slice(0, 72).toLowerCase() === rText
+      );
+      if (!exists) {
+        state.bankItems.unshift(retainedItem);
+      }
+    }
+    const nextCount = Math.max(
+      state.bankItems.length,
+      typeof apiCount === "number" ? apiCount : 0,
+      retainedItem ? prevCount + 1 : prevCount
+    );
+    state.bankMemoryCount = state.bankItems.length || nextCount;
+    state.lastFactsCount = state.bankMemoryCount;
+    updateBankPill();
+    renderBankMemoryList();
+    renderLiveFooter(true);
+    return { prevCount, nextCount: state.bankMemoryCount };
+  }
+
   async function syncBankStatus(targetBankId = null) {
     if (window.location.protocol === "file:") {
-      state.bankMemoryCount = currentScenario().memoriesCount;
+      state.bankMemoryCount = state.bankItems.length;
       updateBankPill();
+      renderBankMemoryList();
       renderLiveFooter(false);
       return;
     }
@@ -477,32 +619,38 @@
       if (!res.ok) return;
       const data = await res.json();
       if (data.bank_id) state.bankName = data.bank_id;
-      state.bankItems = Array.isArray(data.items) ? data.items : [];
+      const fetchedItems = Array.isArray(data.items) ? data.items : [];
+      state.bankItems = fetchedItems;
+
       if (data.live_ready) {
         state.liveBackend = true;
-        state.bankMemoryCount = typeof data.memory_count === "number" ? data.memory_count : 0;
-        if (state.bankMemoryCount > 0) state.lastFactsCount = state.bankMemoryCount;
+        // Keep header N MEM badge and Bank Switcher list count 100% identical
+        state.bankMemoryCount = fetchedItems.length;
+        state.lastFactsCount = state.bankMemoryCount;
       } else {
         state.liveBackend = false;
-        state.bankMemoryCount = currentScenario().memoriesCount;
+        state.bankMemoryCount = fetchedItems.length;
       }
+
       const inp = $("bank-id-input");
       if (inp) inp.value = state.bankName;
       const lbl = $("reflect-sutra-label");
       if (lbl) lbl.textContent = `Synthesized Operational Policy (Bank: ${state.bankName})`;
+
       updateBankPill();
       renderBankMemoryList();
       renderLiveFooter(false);
     } catch (_) {
       state.liveBackend = false;
-      state.bankMemoryCount = currentScenario().memoriesCount;
+      state.bankMemoryCount = state.bankItems.length;
       updateBankPill();
+      renderBankMemoryList();
       renderLiveFooter(false);
     }
   }
 
   // ------------------------------------------------------------------------
-  // Live Outage Burn Clock
+  // Live Outage Burn Clock (100% Scenario-Driven)
   // ------------------------------------------------------------------------
   function renderClock() {
     const sc = currentScenario();
@@ -520,8 +668,8 @@
     if (state.ghostMode) {
       elOutageClock.classList.add("ghost-escalated");
       elClockStatus.textContent = `GHOST CRASH: -$${sc.ghostBurnPerMin.toLocaleString()}/min`;
-      elClockSaved.textContent = "THUNDERING HERD";
-      elBrandSub.textContent = "COUNTERFACTUAL GHOST SIMULATION · 240/100 SATURATION";
+      elClockSaved.textContent = `${sc.ghostConns}/100 SPIKE`;
+      elBrandSub.textContent = `COUNTERFACTUAL GHOST SIMULATION · ${sc.ghostConns}/100 SATURATION`;
       return;
     }
 
@@ -607,7 +755,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Isometric 3D Digital Twin Renderer
+  // Isometric 3D Digital Twin Renderer (100% State-Driven + Exact Ring Math)
   // ------------------------------------------------------------------------
   function renderIsometricStage() {
     const sc = currentScenario();
@@ -630,7 +778,8 @@
     const beam1 = $("beam-app-pgb");
     const beam2 = $("beam-pgb-db");
 
-    // Holographic Ring & PgBouncer colors
+    // Holographic Ring Gauge (exact math) & PgBouncer colors
+    const holoGauge = $("holo-ring-gauge");
     const holoOuter = $("holo-ring-outer");
     const holoInner = $("holo-ring-inner");
     const pgbPad = $("pgb-pad");
@@ -646,23 +795,33 @@
     const appBadges = $("iso-app-badges");
     const dbBadges = $("iso-db-badges");
 
-    // Ghost Billboard text
-    $("ghost-bb-headline").textContent = `${sc.ghostConns}/100 THUNDERING HERD`;
+    // 100% State-Driven Ghost Billboard text
+    $("ghost-bb-headline").textContent = sc.ghostHeadline || `${sc.ghostConns}/100 THUNDERING HERD`;
+    $("ghost-bb-sub").textContent = sc.ghostSub || `Stateless command floods ${sc.pgbLabel} · -$${sc.ghostBurnPerMin.toLocaleString()}/min`;
     $("ghost-bb-cta").textContent = isGhost ? "SIMULATION ACTIVE" : "CLICK / SPACE";
+
+    // Exact Mathematical Ring-Gauge Sync: stroke-dashoffset = C * (1 - clamp(conns/100))
+    const activeConns = state.healed ? sc.healedConns : isGhost ? sc.ghostConns : sc.pgbConns;
+    const fillRatio = Math.min(Math.max(activeConns, 0), 100) / 100;
+    const ringOffset = (HOLO_RING_CIRCUMFERENCE * (1 - fillRatio)).toFixed(2);
+    holoGauge.setAttribute("stroke-dasharray", String(HOLO_RING_CIRCUMFERENCE));
+    holoGauge.setAttribute("stroke-dashoffset", ringOffset);
+    holoGauge.dataset.fillPct = String(Math.round(fillRatio * 100));
 
     if (state.healed) {
       beam1.setAttribute("class", "iso-beam beam-emerald");
       beam2.setAttribute("class", "iso-beam beam-emerald");
 
-      holoOuter.setAttribute("stroke", "#00E599");
-      holoOuter.setAttribute("filter", "url(#glow-emerald)");
-      holoInner.setAttribute("stroke", "rgba(167, 243, 208, 0.72)");
+      holoGauge.setAttribute("stroke", "#00E599");
+      holoGauge.setAttribute("filter", "url(#glow-emerald)");
+      holoOuter.setAttribute("stroke", "rgba(0, 229, 153, 0.7)");
+      holoInner.setAttribute("stroke", "rgba(167, 243, 208, 0.65)");
       pgbPad.setAttribute("fill", "rgba(0, 229, 153, 0.14)");
       pgbPad.setAttribute("stroke", "#00E599");
       pgbPad.setAttribute("filter", "url(#glow-emerald)");
       pgbCore.setAttribute("fill", "rgba(0, 229, 153, 0.24)");
       pgbCore.setAttribute("stroke", "#00E599");
-      pgbPillBg.setAttribute("fill", "rgba(6, 28, 24, 0.92)");
+      pgbPillBg.setAttribute("fill", "rgba(6, 28, 24, 0.94)");
       pgbPillBg.setAttribute("stroke", "#00E599");
       pgbLblBox.setAttribute("stroke", "rgba(0, 229, 153, 0.55)");
 
@@ -671,10 +830,10 @@
       pgbSatTxt.setAttribute("fill", "#6EE7B7");
 
       appGaugeArc.setAttribute("stroke", "#00E599");
-      appGaugeArc.setAttribute("stroke-dashoffset", String(Math.round(125.6 * (1 - sc.healedConns / 100))));
+      appGaugeArc.setAttribute("stroke-dashoffset", (125.6 * (1 - sc.healedConns / 100)).toFixed(1));
       appGaugePct.textContent = `${sc.healedConns}%`;
       appGaugePct.setAttribute("fill", "#6EE7B7");
-      appBadges.textContent = `${sc.healedConns}/100 CONNS · DB_POOL_SIZE=15`;
+      appBadges.textContent = `${sc.healedConns}/100 CONNS · POOL CAPPED`;
       appBadges.setAttribute("fill", "#00E599");
 
       dbBadges.textContent = `HEALTHY · 12ms · ${sc.healedConns}/100 CONNS`;
@@ -683,8 +842,9 @@
       beam1.setAttribute("class", "iso-beam beam-crimson");
       beam2.setAttribute("class", "iso-beam beam-surge");
 
+      holoGauge.setAttribute("stroke", "#FF3B5C");
+      holoGauge.setAttribute("filter", "url(#glow-crimson)");
       holoOuter.setAttribute("stroke", "#FF3B5C");
-      holoOuter.setAttribute("filter", "url(#glow-crimson)");
       holoInner.setAttribute("stroke", "#FFFFFF");
       pgbPad.setAttribute("fill", "rgba(255, 59, 92, 0.3)");
       pgbPad.setAttribute("stroke", "#FF3B5C");
@@ -696,14 +856,14 @@
       pgbLblBox.setAttribute("stroke", "#FF3B5C");
 
       pgbConnsTxt.textContent = `${sc.ghostConns}/100 CONNS`;
-      pgbSatTxt.textContent = "THUNDERING HERD OVERFLOW!";
+      pgbSatTxt.textContent = sc.day === 4 ? "QUEUEPOOL OVERFLOW!" : "THUNDERING HERD OVERFLOW!";
       pgbSatTxt.setAttribute("fill", "#FFFFFF");
 
       appGaugeArc.setAttribute("stroke", "#FF3B5C");
       appGaugeArc.setAttribute("stroke-dashoffset", "0");
-      appGaugePct.textContent = "240%";
+      appGaugePct.textContent = `${sc.ghostConns}%`;
       appGaugePct.setAttribute("fill", "#FF6B81");
-      appBadges.textContent = "RESTART STORM · CRASHLOOP";
+      appBadges.textContent = sc.day === 4 ? "SCALE STORM · QUEUE FULL" : "RESTART STORM · CRASHLOOP";
       appBadges.setAttribute("fill", "#FF6B81");
 
       dbBadges.textContent = "SATURATED · 420ms · 100/100 CONNS";
@@ -712,15 +872,16 @@
       beam1.setAttribute("class", "iso-beam beam-surge");
       beam2.setAttribute("class", "iso-beam beam-emerald");
 
-      holoOuter.setAttribute("stroke", "#FF3B5C");
-      holoOuter.setAttribute("filter", "url(#glow-crimson)");
-      holoInner.setAttribute("stroke", "rgba(255, 130, 150, 0.72)");
+      holoGauge.setAttribute("stroke", "#FF3B5C");
+      holoGauge.setAttribute("filter", "url(#glow-crimson)");
+      holoOuter.setAttribute("stroke", "rgba(255, 92, 119, 0.65)");
+      holoInner.setAttribute("stroke", "rgba(255, 160, 175, 0.55)");
       pgbPad.setAttribute("fill", "rgba(255, 59, 92, 0.16)");
       pgbPad.setAttribute("stroke", "#FF3B5C");
       pgbPad.setAttribute("filter", "url(#glow-crimson)");
       pgbCore.setAttribute("fill", "rgba(255, 59, 92, 0.22)");
       pgbCore.setAttribute("stroke", "#FF3B5C");
-      pgbPillBg.setAttribute("fill", "rgba(24, 8, 16, 0.90)");
+      pgbPillBg.setAttribute("fill", "rgba(24, 8, 16, 0.92)");
       pgbPillBg.setAttribute("stroke", "#FF3B5C");
       pgbLblBox.setAttribute("stroke", "rgba(255, 59, 92, 0.45)");
 
@@ -729,7 +890,7 @@
       pgbSatTxt.setAttribute("fill", "#FDA4AF");
 
       appGaugeArc.setAttribute("stroke", "#F59E0B");
-      appGaugeArc.setAttribute("stroke-dashoffset", String(Math.round(125.6 * (1 - sc.appLoadPct / 100))));
+      appGaugeArc.setAttribute("stroke-dashoffset", (125.6 * (1 - sc.appLoadPct / 100)).toFixed(1));
       appGaugePct.textContent = `${sc.appLoadPct}%`;
       appGaugePct.setAttribute("fill", "#FDE68A");
       appBadges.textContent = sc.appBadges;
@@ -781,9 +942,9 @@
       metrics = [
         { k: "Conns", v: `${sc.ghostConns} / 100` },
         { k: "Waiting", v: "640" },
-        { k: "Burn", v: `-$${sc.ghostBurnPerMin}/m` },
+        { k: "Burn", v: `-$${sc.ghostBurnPerMin.toLocaleString()}/m` },
       ];
-      logTxt = `[GHOST SIMULATION] Blind pod restart triggered reconnect storm (${sc.ghostConns}/100 CONNS) — total SEV-1 collapse`;
+      logTxt = `[GHOST SIMULATION] ${sc.ghostSub} (${sc.ghostConns}/100 CONNS) — total SEV-1 collapse`;
     }
 
     elInspBadge.className = `insp-badge ${statusCls}`;
@@ -806,10 +967,11 @@
   }
 
   // ------------------------------------------------------------------------
-  // Dual-Brain Right Column Renderer
+  // Dual-Brain Right Column Renderer (Zero Day 4 Policy Leak on Day 1)
   // ------------------------------------------------------------------------
   function renderDualBrain() {
     const sc = currentScenario();
+    const isColdEmpty = Boolean(sc.coldStart && sc.evidence.length === 0);
 
     elAmnesiaCmd.textContent = sc.amnesiaCmd;
     elTrapTitle.textContent = sc.trapTitle;
@@ -833,9 +995,9 @@
       elShieldPadlock.style.display = "none";
       elShieldCheck.style.display = "block";
       elInterceptBanner.classList.add("healed");
-      elInterceptBanner.textContent = "✓ VERIFIED FIX EXECUTED // TOPOLOGY HEALED";
+      setInterceptBanner(ICO.check, "VERIFIED FIX EXECUTED // TOPOLOGY HEALED");
       elExecBtn.classList.add("executed");
-      elExecBtnLabel.textContent = "✓ Fix Verified · Click to Replay";
+      setExecButtonLabel(ICO.check, "Fix Verified · Click to Replay");
       elExecBtnSub.textContent = `PgBouncer drained to ${sc.healedConns}/100 CONNS`;
       elCopyPostMortem.disabled = false;
       elCopyPostMortem.title = "Copy structured Markdown Post-Mortem to clipboard";
@@ -846,9 +1008,9 @@
       elShieldPadlock.style.display = "block";
       elShieldCheck.style.display = "none";
       if (!sc.locked) elInterceptBanner.classList.add("coldstart");
-      elInterceptBanner.textContent = sc.interceptBanner;
+      setInterceptBanner(sc.locked ? ICO.lock : ICO.warn, sc.interceptBanner);
       elExecBtn.classList.remove("executed");
-      elExecBtnLabel.textContent = "⚡ Execute Verified Fix";
+      setExecButtonLabel(ICO.bolt, "Execute Verified Fix");
       elExecBtnSub.textContent = sc.execSub;
       elExecTerminal.classList.remove("visible");
       elExecTerminal.textContent = "";
@@ -856,19 +1018,38 @@
       elCopyPostMortem.title = "Execute Verified Fix first to copy Markdown Post-Mortem";
     }
 
-    // Evidence & Policy Drawer
-    elPinnedReflectText.textContent = state.reflectPolicy;
-    elPinnedReflectTs.textContent = state.reflectTimestamp;
+    // Evidence & Policy Drawer — STRICT Day 1 Isolation (Zero Day 4 Policy Leak)
     elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${sc.evidence.length})`;
-    elEvidenceList.innerHTML = sc.evidence
-      .map(
-        (ev) => `
-        <div class="evidence-card type-${ev.type}">
-          <div class="evidence-head"><span>${escapeHtml(ev.badge)}</span><span>${escapeHtml(ev.tag)}</span></div>
-          <div class="evidence-body">${escapeHtml(ev.body)}</div>
-        </div>`
-      )
-      .join("");
+    if (isColdEmpty) {
+      elPinnedReflectCard.classList.add("cold-empty");
+      elPinnedReflectTitle.textContent = "COLD START · NO SYNTHESIZED POLICY";
+      elPinnedReflectTs.textContent = "DAY 1 · 0 MEM";
+      elPinnedReflectText.textContent =
+        "0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern.";
+      elEvidenceList.innerHTML = `<div class="evidence-card type-telemetry">
+        <div class="evidence-head"><span>COLD START</span><span>0 RECALLED</span></div>
+        <div class="evidence-body">0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern.</div>
+      </div>`;
+    } else {
+      elPinnedReflectCard.classList.remove("cold-empty");
+      elPinnedReflectTitle.textContent = "SYNTHESIZED POLICY (Hindsight reflect())";
+      elPinnedReflectTs.textContent = state.reflectTimestamp;
+      elPinnedReflectText.textContent = state.reflectPolicy;
+      elEvidenceList.innerHTML = sc.evidence.length
+        ? sc.evidence
+            .map(
+              (ev) => `
+            <div class="evidence-card type-${ev.type}">
+              <div class="evidence-head"><span>${escapeHtml(ev.badge)}</span><span>${escapeHtml(ev.tag)}</span></div>
+              <div class="evidence-body">${escapeHtml(ev.body)}</div>
+            </div>`
+            )
+            .join("")
+        : `<div class="evidence-card type-telemetry">
+            <div class="evidence-head"><span>NO PRIOR MATCHES</span><span>0 RECALLED</span></div>
+            <div class="evidence-body">No stored memories matched this alert yet.</div>
+          </div>`;
+    }
 
     renderLiveFooter(false);
   }
@@ -882,11 +1063,6 @@
     state.healed = false;
     state.ghostMode = false;
     state.elapsedSeconds = SCENARIOS[dayNum].startSeconds;
-    if (!state.liveBackend) {
-      state.bankMemoryCount = SCENARIOS[dayNum].memoriesCount;
-      state.lastFactsCount = SCENARIOS[dayNum].memoriesCount;
-      updateBankPill();
-    }
 
     document.querySelectorAll(".rail-pin").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.day) === dayNum);
@@ -894,7 +1070,7 @@
     pulseStoryRail();
     renderDualBrain();
     renderIsometricStage();
-    showToast(`Timeline scrubbed → Day ${dayNum} (${SCENARIOS[dayNum].id})`, "emerald");
+    showToast(`Timeline scrubbed -> Day ${dayNum} (${SCENARIOS[dayNum].id})`, "emerald");
   }
 
   function resetDemoState() {
@@ -917,17 +1093,18 @@
     pulseStoryRail();
     renderDualBrain();
     renderIsometricStage();
-    showToast("↺ War-Room reset to clean Day 9 SEV-1 interception.", "emerald");
+    showToast("War-Room reset to clean Day 9 SEV-1 interception.", "emerald");
   }
 
   function toggleGhostPreview() {
     if (state.healed) state.healed = false;
     state.ghostMode = !state.ghostMode;
+    const sc = currentScenario();
     renderDualBrain();
     renderIsometricStage();
     showToast(
       state.ghostMode
-        ? "👻 Ghost Simulation Active: 240/100 Thundering Herd Crash projected"
+        ? `Ghost Simulation Active: ${sc.ghostHeadline} (-$${sc.ghostBurnPerMin.toLocaleString()}/min)`
         : "Returned to Live Digital Twin telemetry",
       state.ghostMode ? "crimson" : "emerald"
     );
@@ -937,7 +1114,7 @@
     const sc = currentScenario();
     if (!sc.locked) {
       if (!state.ghostMode) toggleGhostPreview();
-      showToast("Day 1 Cold Start: No Scar locked yet! Previewing thundering-herd crash.", "crimson");
+      showToast("Day 1 Cold Start: No Scar locked yet. Previewing thundering-herd crash.", "crimson");
       return;
     }
 
@@ -955,7 +1132,7 @@
     day1Pin.classList.add("scar-highlight");
 
     showToast(
-      "🔒 INTERCEPTED BY BODHIGUARD · Recalled Day 1 Scar (INC-101): Causes Thundering Herd",
+      `INTERCEPTED BY BODHIGUARD · Recalled Day 1 Scar (INC-101): Blocked ${sc.amnesiaCmd.split(" ").slice(0, 3).join(" ")}`,
       "crimson"
     );
   }
@@ -974,7 +1151,7 @@
     const liveCmd = (elBodhiCmd.textContent || sc.bodhiCmd).trim();
 
     elExecBtn.disabled = true;
-    elExecBtnLabel.textContent = "Executing Verified Runbook...";
+    setExecButtonLabel(ICO.spin, "Executing Verified Runbook...");
     elExecTerminal.classList.add("visible");
     elExecTerminal.textContent = `[SANDBOX] $ ${liveCmd}\n> Draining upstream slots on ${sc.pgbLabel}...`;
 
@@ -982,14 +1159,13 @@
     elExecTerminal.textContent += `\n> Applying pool cap guardrail to ${sc.service}...`;
 
     await new Promise((r) => setTimeout(r, 460));
-    elExecTerminal.textContent += `\n> [OK] ${sc.pgbLabel} healed: ${sc.pgbConns}/100 → ${sc.healedConns}/100 CONNS`;
+    elExecTerminal.textContent += `\n> [OK] ${sc.pgbLabel} healed: ${sc.pgbConns}/100 -> ${sc.healedConns}/100 CONNS`;
 
     state.ghostMode = false;
     state.healed = true;
     state.savedDollars = 42600;
     elExecBtn.disabled = false;
 
-    // Trigger emerald wave across isometric diamond grid floor
     elIsoHealWave.classList.remove("animating");
     void elIsoHealWave.offsetWidth;
     elIsoHealWave.classList.add("animating");
@@ -997,18 +1173,18 @@
     renderDualBrain();
     renderIsometricStage();
     showToast(
-      `✓ Topology Healed · ${sc.pgbLabel} at ${sc.healedConns}/100 CONNS · $42,600 SAVED`,
+      `Topology Healed · ${sc.pgbLabel} drained to ${sc.healedConns}/100 CONNS · $42,600 SAVED`,
       "emerald"
     );
   }
 
   // ------------------------------------------------------------------------
-  // Live Dual-Brain Triage (Groq qwen3.8-27b + Hindsight recall)
+  // Live Dual-Brain Triage (Groq qwen3.8-27b + Hindsight recall / custom-log)
   // ------------------------------------------------------------------------
   async function runDualBrainTriage(customPayload = null, endpoint = "/api/triage") {
     const btn = $("btn-run-triage");
     btn.classList.add("busy");
-    btn.innerHTML = "<span>◌</span><span>Running Dual-Brain...</span>";
+    btn.innerHTML = `${ICO.spin}<span>Running Dual-Brain...</span>`;
 
     const sc = currentScenario();
     const payload = customPayload || {
@@ -1039,7 +1215,6 @@
         if (data.hindsight) {
           const memCount = data.hindsight.memories_used_count ?? 0;
           const hLat = Math.round(data.hindsight.latency_ms || 420);
-          state.lastFactsCount = memCount;
           state.lastLatencyMs = hLat;
           elBodhiConf.textContent = `${String(data.hindsight.confidence || "high").toUpperCase()} CONF`;
           elBodhiReasoning.textContent = data.hindsight.root_cause;
@@ -1052,17 +1227,17 @@
             elTrapTitle.textContent = "BLIND RESTART TRAP (BLOCKED)";
             elTrapSub.textContent = warnings[0];
             elInterceptBanner.classList.remove("coldstart");
-            elInterceptBanner.textContent = "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED";
+            setInterceptBanner(ICO.lock, "INTERCEPTED BY BODHIGUARD // RESTART BLOCKED");
           } else {
             sc.locked = false;
             elLockedExec.classList.add("unlocked-coldstart");
             elTrapTitle.textContent = "NO MATCHING SCAR IN BANK";
             elTrapSub.textContent =
               memCount === 0
-                ? "Cold start (0 memories) — use Tools → Mark Scar to lock this trap"
+                ? "Cold start (0 memories) — use Tools -> Mark Scar to lock this trap"
                 : "No anti-pattern scar matched this service/failure domain";
             elInterceptBanner.classList.add("coldstart");
-            elInterceptBanner.textContent = "◎ LIVE RECALL COMPLETE // NO SCAR MATCHED";
+            setInterceptBanner(ICO.warn, "LIVE RECALL COMPLETE // NO SCAR MATCHED");
           }
 
           const recalled = Array.isArray(data.hindsight.recalled_memories)
@@ -1083,14 +1258,35 @@
                 .join("")
             : `<div class="evidence-card type-telemetry">
                 <div class="evidence-head"><span>COLD START</span><span>0 RECALLED</span></div>
-                <div class="evidence-body">No stored memories matched this alert in bank "${escapeHtml(
-                  state.bankName
-                )}".</div>
+                <div class="evidence-body">0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern.</div>
               </div>`;
-
-          renderLiveFooter(true);
         }
-        showToast("⚡ Live Dual-Brain Triage complete (Groq qwen3.8-27b + Hindsight).", "emerald");
+
+        // Live Custom Log Memory Increment (e.g., 7 MEM -> 8 MEM) + Bank Modal Prepend
+        if (endpoint === "/api/custom-log") {
+          const retainedObj = data.retained_memory || {
+            id: `custom-${Date.now()}`,
+            text: `[INC-CUSTOM] Service: ${payload.service} | Error: ${payload.error_signature} | Recommended Fix: ${
+              data.hindsight?.recommended_command || sc.bodhiCmd
+            }`,
+            context: `SRE Incident Resolution | Incident: INC-CUSTOM | Outcome: VERIFIED`,
+            fact_type: "experience",
+            metadata: { service: payload.service, outcome: "VERIFIED", incident_id: "INC-CUSTOM" },
+            mentioned_at: new Date().toISOString(),
+          };
+          const { prevCount, nextCount } = mergeRetainedMemoryIntoBank(
+            retainedObj,
+            data.bank_items,
+            data.memory_count
+          );
+          showToast(
+            `Custom log triaged & retained in Hindsight (${prevCount} MEM -> ${nextCount} MEM)`,
+            "emerald"
+          );
+        } else {
+          renderLiveFooter(true);
+          showToast("Live Dual-Brain Triage complete (Groq qwen3.8-27b + Hindsight).", "emerald");
+        }
         return;
       }
 
@@ -1099,12 +1295,24 @@
       const simMs = 285 + Math.floor(Math.random() * 110);
       elAmnesiaLatency.textContent = `0 MEM · ${simMs}ms`;
       state.lastLatencyMs = simMs + 95;
-      state.lastFactsCount = sc.memoriesCount;
-      renderDualBrain();
-      showToast(`⚡ Dual-Brain Triage complete · ${sc.memoriesCount} memories recalled`, "emerald");
+      if (endpoint === "/api/custom-log") {
+        const retainedObj = {
+          id: `custom-${Date.now()}`,
+          text: `[INC-CUSTOM] Service: ${payload.service} | Error: ${payload.error_signature} | Verified Runbook: ${sc.bodhiCmd}`,
+          context: "SRE Incident Resolution | Incident: INC-CUSTOM | Outcome: VERIFIED",
+          fact_type: "experience",
+          metadata: { service: payload.service, outcome: "VERIFIED", incident_id: "INC-CUSTOM" },
+          mentioned_at: new Date().toISOString(),
+        };
+        const { prevCount, nextCount } = mergeRetainedMemoryIntoBank(retainedObj);
+        showToast(`Custom log retained (${prevCount} MEM -> ${nextCount} MEM)`, "emerald");
+      } else {
+        renderDualBrain();
+        showToast(`Dual-Brain Triage complete · ${sc.evidence.length} memories recalled`, "emerald");
+      }
     } finally {
       btn.classList.remove("busy");
-      btn.innerHTML = "<span>⚡</span><span>Run Dual-Brain Triage</span>";
+      btn.innerHTML = `${ICO.bolt}<span>Run Dual-Brain Triage</span>`;
     }
   }
 
@@ -1116,8 +1324,19 @@
     const isFailed = outcome === "FAILED";
     const actionTaken = isFailed ? sc.amnesiaCmd : sc.bodhiCmd;
     const notes = isFailed
-      ? "Retained from BodhiGuard War Room: restarting worker pods triggers 240/100 thundering-herd crash."
-      : "Verified in BodhiGuard War Room: reloading PgBouncer and capping DB_POOL_SIZE restores 34/100 pool health.";
+      ? `Retained from BodhiGuard War Room (${sc.id}): blind command triggers ${sc.ghostConns}/100 storm.`
+      : `Verified in BodhiGuard War Room (${sc.id}): reloading PgBouncer and capping pool restores ${sc.healedConns}/100 health.`;
+
+    const optimisticEntry = {
+      id: `retained-${Date.now()}`,
+      text: isFailed
+        ? `[ANTI-PATTERN / DO NOT REPEAT] [${sc.id}] ${sc.service}: ${actionTaken} — ${notes}`
+        : `[VERIFIED RUNBOOK] [${sc.id}] ${sc.service}: ${actionTaken}`,
+      context: `SRE Incident Resolution | Incident: ${sc.id} | Outcome: ${outcome}`,
+      fact_type: "experience",
+      metadata: { service: sc.service, outcome, incident_id: sc.id },
+      mentioned_at: new Date().toISOString(),
+    };
 
     if (state.liveBackend) {
       try {
@@ -1138,19 +1357,19 @@
           return;
         }
         await syncBankStatus(state.bankName);
+        mergeRetainedMemoryIntoBank(optimisticEntry);
       } catch (err) {
         showToast(`retain() network error: ${err}`, "crimson");
         return;
       }
     } else {
-      state.bankMemoryCount += 1;
-      state.lastFactsCount = state.bankMemoryCount;
-      updateBankPill();
+      mergeRetainedMemoryIntoBank(optimisticEntry);
     }
 
     if (isFailed) {
+      sc.coldStart = false;
       sc.locked = true;
-      sc.interceptBanner = "🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED";
+      sc.interceptBanner = "INTERCEPTED BY BODHIGUARD // RESTART BLOCKED";
       sc.evidence.unshift({
         type: "scar",
         badge: `SCAR · ${sc.id} (RETAINED)`,
@@ -1158,8 +1377,9 @@
         body: `[ANTI-PATTERN / DO NOT REPEAT] ${actionTaken} — ${notes}`,
       });
       renderDualBrain();
-      showToast("✕ Scar Retained → [ANTI-PATTERN / DO NOT REPEAT] locked in Hindsight", "crimson");
+      showToast("Scar Retained -> [ANTI-PATTERN / DO NOT REPEAT] locked in Hindsight", "crimson");
     } else {
+      sc.coldStart = false;
       sc.evidence.push({
         type: "sutra",
         badge: `RUNBOOK · ${sc.id} (RETAINED)`,
@@ -1167,13 +1387,13 @@
         body: `[VERIFIED RUNBOOK] ${actionTaken}`,
       });
       renderDualBrain();
-      showToast("✓ Verified Runbook Retained into Hindsight bank", "emerald");
+      showToast("Verified Runbook Retained into Hindsight bank", "emerald");
     }
   }
 
   async function runReflect() {
     pulseStoryRail();
-    showToast("◎ Running Hindsight reflect() neural consolidation across Day 1 → Day 9...", "emerald");
+    showToast("Running Hindsight reflect() neural consolidation across Day 1 -> Day 9...", "emerald");
 
     let insightText = null;
     if (state.liveBackend) {
@@ -1199,18 +1419,32 @@
       if (insightText) {
         $("reflect-sutra-text").textContent = insightText;
         const clean = insightText.replace(/[#*`]+/g, "").replace(/\s+/g, " ").trim();
-        state.reflectPolicy = clean.slice(0, 220) + (clean.length > 220 ? "…" : "");
+        state.reflectPolicy = clean.slice(0, 220) + (clean.length > 220 ? "..." : "");
       }
       state.reflectTimestamp = `LIVE · ${ts}`;
-      elPinnedReflectText.textContent = state.reflectPolicy;
-      elPinnedReflectTs.textContent = state.reflectTimestamp;
+      renderDualBrain();
       openModal("modal-reflect");
     }, 850);
   }
 
   // ------------------------------------------------------------------------
-  // 1-Click Post-Mortem Markdown Copy
+  // 1-Click Post-Mortem Markdown Copy & RBAC YAML Copy
   // ------------------------------------------------------------------------
+  async function copyTextSafe(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+  }
+
   async function copyPostMortem() {
     const sc = currentScenario();
     const md = [
@@ -1218,7 +1452,7 @@
       ``,
       `- **Generated:** ${new Date().toISOString()}`,
       `- **Hindsight Bank:** \`${state.bankName}\` (${state.bankMemoryCount} memories)`,
-      `- **Digital Twin Path:** \`${sc.appLabel}\` → \`${sc.pgbLabel}\` → \`${sc.dbLabel}\``,
+      `- **Digital Twin Path:** \`${sc.appLabel}\` -> \`${sc.pgbLabel}\` -> \`${sc.dbLabel}\``,
       ``,
       `## Root Cause`,
       `${(elBodhiReasoning.textContent || sc.bodhiReasoning).trim()}`,
@@ -1234,29 +1468,18 @@
       ``,
       `## Impact & Recovery`,
       `- **Outage Clock Frozen:** \`${formatMMSS(state.elapsedSeconds)}\` · **$${state.savedDollars.toLocaleString()} SAVED**`,
-      `- **Pool Recovery:** \`${sc.pgbLabel}\` drained \`${sc.pgbConns}/100\` → \`${sc.healedConns}/100 CONNS\``,
+      `- **Pool Recovery:** \`${sc.pgbLabel}\` drained \`${sc.pgbConns}/100\` -> \`${sc.healedConns}/100 CONNS\``,
       ``,
       `## Hindsight \`reflect()\` Policy`,
       `> ${state.reflectPolicy} *(${state.reflectTimestamp})*`,
     ].join("\n");
 
-    try {
-      await navigator.clipboard.writeText(md);
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = md;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
-    showToast(`📋 Post-Mortem Markdown copied (${sc.id})`, "emerald");
+    await copyTextSafe(md);
+    showToast(`Post-Mortem Markdown copied (${sc.id})`, "emerald");
   }
 
   // ------------------------------------------------------------------------
-  // Custom Log Injection (Dynamic Isometric Digital Twin Update)
+  // Custom Log Injection (Dynamic 3D Topology + Live Memory Increment)
   // ------------------------------------------------------------------------
   async function handleCustomLogSubmit() {
     const svc = $("custom-service-input").value.trim() || "custom-service";
@@ -1274,13 +1497,16 @@
 
     const base = structuredClone(SCENARIOS[9]);
     base.id = "INC-CUSTOM";
+    base.coldStart = false;
     base.service = svc;
     base.appLabel = `${svc} (live)`;
     base.pgbLabel = isRedis ? depHost || "redis-prod-01" : isKafka ? depHost || "kafka-broker-01" : depHost;
     base.dbLabel = isRedis ? "redis-replica-02" : isKafka ? "payment.settled" : "primary-datastore";
-    base.stageContext = `CUSTOM LOG · ${svc} → ${base.pgbLabel} → ${base.dbLabel}`;
+    base.stageContext = `CUSTOM LOG · ${svc} -> ${base.pgbLabel} -> ${base.dbLabel}`;
     base.errorSig = log.split("\n")[0].slice(0, 140);
-    base.pgbSatText = isRedis ? "OOM MAXMEMORY SATURATION" : isKafka ? "CONSUMER REBALANCE LOOP" : "CUSTOM FAULT SATURATION";
+    base.pgbSatText = isRedis ? "OOM MAXMEMORY SATURATION (99%)" : isKafka ? "CONSUMER REBALANCE LOOP (97%)" : "CUSTOM FAULT SATURATION (98%)";
+    base.pgbConns = isRedis ? 99 : isKafka ? 97 : 98;
+    base.appLoadPct = base.pgbConns;
     base.appBadges = isRedis ? "OOM · 15.98/16 GB" : isKafka ? "LAG 184K · REBAL" : "LIVE FAULT · 98%";
     base.locked = !state.liveBackend;
     base.memoriesCount = 0;
@@ -1289,6 +1515,11 @@
     base.inspector.pgbouncer.log = log;
 
     if (isRedis) {
+      base.burnPerMin = 2450;
+      base.ghostBurnPerMin = 6200;
+      base.ghostConns = 190;
+      base.ghostHeadline = "190K SESSIONS WIPED";
+      base.ghostSub = "redis-cli FLUSHALL clears active auth tokens · -$6,200/min";
       base.amnesiaCmd = "redis-cli -h redis-prod-01 FLUSHALL";
       base.trapTitle = "DESTRUCTIVE FLUSH TRAP";
       base.trapSub = "FLUSHALL wipes 190k live user auth sessions";
@@ -1296,6 +1527,11 @@
       base.bodhiReasoning = "Intercepted destructive FLUSHALL; switching eviction policy to volatile-lru preserves active sessions.";
       base.execSub = "Set volatile-lru eviction policy";
     } else if (isKafka) {
+      base.burnPerMin = 1780;
+      base.ghostBurnPerMin = 4100;
+      base.ghostConns = 185;
+      base.ghostHeadline = "64 POD REBALANCE STORM";
+      base.ghostSub = "Scaling past 32 partitions amplifies lag · -$4,100/min";
       base.amnesiaCmd = "kubectl scale deployment/ledger-consumer --replicas=64 -n prod";
       base.trapTitle = "OVER-SCALE REBALANCE TRAP";
       base.trapSub = "Scaling past 32 partitions amplifies rebalance thrashing";
@@ -1318,7 +1554,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Tools Dropdown, Modals & Cmd+K Tactical Command Palette
+  // Tools Dropdown, Modals & Command Palette
   // ------------------------------------------------------------------------
   function toggleToolsMenu(force = null) {
     state.toolsOpen = force !== null ? force : !state.toolsOpen;
@@ -1334,6 +1570,7 @@
   function openModal(id) {
     closeToolsMenu();
     const el = $(id);
+    if (!el) return;
     el.classList.add("open");
     el.setAttribute("aria-hidden", "false");
     if (id === "modal-palette") {
@@ -1345,14 +1582,19 @@
     }
     if (id === "modal-inject") {
       if (!$("custom-log-input").value.trim()) {
-        $("custom-log-input").value = CUSTOM_PRESETS.pgbouncer.log;
+        $("custom-service-input").value = CUSTOM_PRESETS.redis.service;
+        $("custom-log-input").value = CUSTOM_PRESETS.redis.log;
       }
       setTimeout(() => $("custom-log-input").focus(), 20);
+    }
+    if (id === "modal-reflect") {
+      renderBankMemoryList();
     }
   }
 
   function closeModal(id) {
     const el = $(id);
+    if (!el) return;
     el.classList.remove("open");
     el.setAttribute("aria-hidden", "true");
   }
@@ -1366,15 +1608,16 @@
 
   const PALETTE_COMMANDS = [
     { name: "Run Dual-Brain Triage", desc: "Live Groq qwen3.8-27b + Hindsight recall", kbd: "TRIAGE", run: () => runDualBrainTriage() },
-    { name: "Toggle Ghost Preview (240/100 Crash)", desc: "Counterfactual thundering-herd hologram", kbd: "SPACE", run: () => toggleGhostPreview() },
+    { name: "Toggle Ghost Preview", desc: "Counterfactual crash simulation on 3D twin", kbd: "SPACE", run: () => toggleGhostPreview() },
     { name: "Execute Verified Fix", desc: "Heal digital twin & save $42,600", kbd: "HEAL", run: () => executeVerifiedFix() },
     { name: "Copy Post-Mortem Markdown", desc: "Export root cause, scar & reflect() rule", kbd: "COPY", run: () => copyPostMortem() },
     { name: "Run Hindsight reflect()", desc: "Neural sweep + consolidated memory graph", kbd: "REFLECT", run: () => runReflect() },
-    { name: "Inject Custom Production Log", desc: "Paste any stack trace to update twin", kbd: "INJECT", run: () => openModal("modal-inject") },
-    { name: "Open Bank Switcher & Stored Memories", desc: "Switch HINDSIGHT_BANK_ID live", kbd: "BANK", run: () => { syncBankStatus(state.bankName); openModal("modal-reflect"); } },
+    { name: "Inject Custom Production Log", desc: "Redis OOM / Kafka Rebalance / Custom trace", kbd: "INJECT", run: () => openModal("modal-inject") },
+    { name: "Open Bank Switcher & Stored Memories", desc: "Inspect live Hindsight memories & switch bank", kbd: "BANK", run: () => { syncBankStatus(state.bankName); openModal("modal-reflect"); } },
+    { name: "Connect Integrations (PagerDuty / Slack / K8s)", desc: "Webhooks, Slack Scar Lock & Read-Only RBAC", kbd: "CONNECT", run: () => openModal("modal-integrations") },
     { name: "Mark Scar ([ANTI-PATTERN])", desc: "Retain failed command into Hindsight", kbd: "SCAR", run: () => retainMemory("FAILED") },
     { name: "Retain Verified Runbook", desc: "Store proven remediation into Hindsight", kbd: "RETAIN", run: () => retainMemory("VERIFIED") },
-    { name: "Jump to Day 1: The Mistake (INC-101)", desc: "Cold-start billing-worker saturation", kbd: "DAY 1", run: () => selectDay(1) },
+    { name: "Jump to Day 1: The Mistake (INC-101)", desc: "Cold-start billing-worker saturation (0 MEM)", kbd: "DAY 1", run: () => selectDay(1) },
     { name: "Jump to Day 4: The Rule (INC-102)", desc: "Cross-service invoice-generator reflect()", kbd: "DAY 4", run: () => selectDay(4) },
     { name: "Jump to Day 9: The Save (INC-103)", desc: "Active Scar interception & heal", kbd: "DAY 9", run: () => selectDay(9) },
     { name: "Reset Demo State", desc: "Clean replay back to Day 9 SEV-1", kbd: "RESET", run: () => resetDemoState() },
@@ -1439,6 +1682,7 @@
         else if (act === "scar") retainMemory("FAILED");
         else if (act === "retain") retainMemory("VERIFIED");
         else if (act === "reflect") runReflect();
+        else if (act === "integrations") openModal("modal-integrations");
       });
     });
 
@@ -1480,20 +1724,43 @@
         setTimeout(() => elEvidenceDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }), 40);
       }
     });
-    $("pinned-reflect-card").addEventListener("click", () => openModal("modal-reflect"));
+    elPinnedReflectCard.addEventListener("click", () => {
+      syncBankStatus(state.bankName);
+      openModal("modal-reflect");
+    });
 
-    // Bank Switcher & Modal reflect()
+    // Bank Switcher Input, Quick Chips & Modal reflect()
     $("btn-sync-bank").addEventListener("click", async () => {
       const nextBank = ($("bank-id-input").value || "").trim() || "bodhiguard-prod-sre";
       $("btn-sync-bank").textContent = "Syncing...";
       await syncBankStatus(nextBank);
       $("btn-sync-bank").textContent = "Sync Bank";
-      showToast(`Synced Hindsight bank "${state.bankName}" (${state.bankMemoryCount} memories)`, "emerald");
+      showToast(`Synced Hindsight bank "${state.bankName}" (${state.bankMemoryCount} MEM)`, "emerald");
     });
+
+    document.querySelectorAll(".bank-chip").forEach((chip) => {
+      chip.addEventListener("click", async () => {
+        const nextBank = chip.dataset.bank;
+        $("bank-id-input").value = nextBank;
+        await syncBankStatus(nextBank);
+        showToast(`Switched bank -> "${state.bankName}" (${state.bankMemoryCount} MEM)`, "emerald");
+      });
+    });
+
     $("btn-modal-run-reflect").addEventListener("click", () => {
       closeModal("modal-reflect");
       runReflect();
     });
+
+    // Integrations Modal: Copy Read-Only RBAC YAML
+    const btnCopyRbac = $("btn-copy-rbac");
+    if (btnCopyRbac) {
+      btnCopyRbac.addEventListener("click", async () => {
+        const yaml = ($("k8s-rbac-yaml")?.textContent || "").trim();
+        await copyTextSafe(yaml);
+        showToast("Kubernetes Read-Only RBAC YAML copied to clipboard", "emerald");
+      });
+    }
 
     // Custom Log Presets & Submit
     document.querySelectorAll(".preset-chip").forEach((chip) => {

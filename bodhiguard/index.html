@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Floating Toast Stack -->
+  <!-- Floating Toast Stack (Top-Center below Topbar) -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- =====================================================================
@@ -43,7 +43,7 @@
 
       <button id="bank-pill" class="bank-pill" title="Open Hindsight Bank Switcher & Memory Graph">
         <span class="bank-dot" id="bank-dot"></span>
-        <span id="bank-pill-text">LIVE  GROQ + HINDSIGHT · BANK: bodhiguard-prod-sre</span>
+        <span id="bank-pill-text">LIVE GROQ + HINDSIGHT · bodhiguard-prod-sre (7 MEM)</span>
       </button>
     </div>
 
@@ -59,51 +59,102 @@
 
       <div class="control-actions">
         <button id="btn-run-triage" class="war-btn war-btn-cyan">
-          <span>⚡</span>
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22" />
+          </svg>
           <span>Run Dual-Brain Triage</span>
         </button>
 
         <button id="btn-reset-demo" class="war-btn war-btn-ghost" title="Reset Demo State">
-          <span>↺</span>
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8a5 5 0 1 0 1.4-3.5L3 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 2.8V6h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
           <span>Reset</span>
         </button>
 
         <div class="tools-menu-wrap">
           <button id="btn-tools" class="war-btn war-btn-ghost" aria-haspopup="true" aria-expanded="false">
             <span>Tools</span>
-            <span class="caret">▾</span>
+            <svg class="ui-ico ui-ico-xs caret" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </button>
-          <div id="tools-dropdown" class="tools-dropdown glass-card" role="menu" aria-hidden="true">
+          <div id="tools-dropdown" class="tools-dropdown solid-overlay" role="menu" aria-hidden="true">
             <button class="tool-item" data-tool="bank" role="menuitem">
-              <span class="tool-ico emerald">◎</span>
+              <span class="tool-ico emerald">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="8" cy="8" r="2" fill="currentColor" />
+                </svg>
+              </span>
               <span>Bank Switcher &amp; Memories</span>
             </button>
             <button class="tool-item" data-tool="inject" role="menuitem">
-              <span class="tool-ico cyan">+</span>
+              <span class="tool-ico cyan">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </span>
               <span>Inject Custom Log</span>
             </button>
             <button class="tool-item" data-tool="ghost" role="menuitem">
-              <span class="tool-ico crimson">👻</span>
+              <span class="tool-ico crimson">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="8" cy="8" r="1.8" fill="currentColor" />
+                </svg>
+              </span>
               <span>Toggle Ghost Preview (Space)</span>
             </button>
             <div class="tool-divider"></div>
             <button class="tool-item" data-tool="scar" role="menuitem">
-              <span class="tool-ico crimson">✕</span>
+              <span class="tool-ico crimson">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 2L13.5 4.3V8.2C13.5 11.4 11.2 13.7 8 14.5C4.8 13.7 2.5 11.4 2.5 8.2V4.3L8 2Z" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M6 6l4 4M10 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </span>
               <span>Mark Scar (Retain Anti-Pattern)</span>
             </button>
             <button class="tool-item" data-tool="retain" role="menuitem">
-              <span class="tool-ico emerald">✓</span>
+              <span class="tool-ico emerald">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.2 8.4L6.4 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span>Retain Runbook (Verified Fix)</span>
             </button>
             <button class="tool-item" data-tool="reflect" role="menuitem">
-              <span class="tool-ico emerald">✦</span>
+              <span class="tool-ico emerald">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 1.8L9.6 6.4L14.2 8L9.6 9.6L8 14.2L6.4 9.6L1.8 8L6.4 6.4L8 1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg>
+              </span>
               <span>Run Hindsight reflect()</span>
+            </button>
+            <div class="tool-divider"></div>
+            <button class="tool-item" data-tool="integrations" role="menuitem">
+              <span class="tool-ico cyan">
+                <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6.2 9.8L9.8 6.2M7.5 4.2l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L11 7.7M8.5 11.8l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5 8.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="tool-item-flex">
+                <span>Integrations</span>
+                <span class="tool-badge mono">PD · SLACK · K8S</span>
+              </span>
             </button>
           </div>
         </div>
 
-        <button id="btn-cmd-k" class="war-btn war-btn-kbd" title="Open Tactical Command Palette (Cmd+K / Ctrl+K)">
-          <span class="kbd-chip">⌘K</span>
+        <button id="btn-cmd-k" class="war-btn war-btn-kbd" title="Open Tactical Command Palette (Ctrl+K / Cmd+K)">
+          <span class="kbd-chip kbd-chip-ico">
+            <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 6h4v4H6V6ZM6 6V4.5a1.5 1.5 0 1 0-1.5 1.5H6Zm4 0h1.5A1.5 1.5 0 1 0 10 4.5V6Zm0 4v1.5a1.5 1.5 0 1 0 1.5-1.5H10Zm-4 0H4.5A1.5 1.5 0 1 0 6 11.5V10Z" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+            <span>K</span>
+          </span>
           <span class="kbd-label">Command Palette</span>
         </button>
       </div>
@@ -125,7 +176,10 @@
           <span id="stage-context-text">DAY 9 · INC-103 · billing-worker v2.6 → pgbouncer → postgres-primary</span>
         </div>
         <button id="btn-ghost-toggle" class="ghost-pill-btn mono" aria-pressed="false">
-          <span>👻</span>
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="8" cy="8" r="1.9" fill="currentColor" />
+          </svg>
           <span id="ghost-pill-label">Ghost Preview</span>
           <span class="kbd-mini desktop-only">Space</span>
         </button>
@@ -205,8 +259,8 @@
             </linearGradient>
 
             <linearGradient id="holo-billboard-bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgba(255, 59, 92, 0.22)" />
-              <stop offset="100%" stop-color="rgba(16, 12, 26, 0.78)" />
+              <stop offset="0%" stop-color="rgba(255, 59, 92, 0.24)" />
+              <stop offset="100%" stop-color="rgba(12, 10, 24, 0.90)" />
             </linearGradient>
 
             <clipPath id="iso-table-clip">
@@ -216,33 +270,28 @@
 
           <!-- 1. ISOMETRIC WAR-ROOM GRID FLOOR -->
           <g id="iso-floor">
-            <!-- Outer Table Rim Glow -->
             <polygon
               points="460,92 882,278 460,464 38,278"
               fill="url(#table-surface)"
               stroke="rgba(56, 189, 248, 0.25)"
               stroke-width="1.2"
             />
-            <!-- Subtle Isometric Grid Lines -->
             <g clip-path="url(#iso-table-clip)" stroke="rgba(56, 189, 248, 0.08)" stroke-width="1">
-              <!-- NE-SW lines -->
               <line x1="108" y1="247" x2="530" y2="433" />
               <line x1="178" y1="216" x2="600" y2="402" />
               <line x1="249" y1="185" x2="671" y2="371" />
               <line x1="319" y1="154" x2="741" y2="340" />
               <line x1="390" y1="123" x2="812" y2="309" />
-              <!-- NW-SE lines -->
               <line x1="812" y1="247" x2="390" y2="433" />
               <line x1="742" y1="216" x2="320" y2="402" />
               <line x1="671" y1="185" x2="249" y2="371" />
               <line x1="601" y1="154" x2="179" y2="340" />
               <line x1="530" y1="123" x2="108" y2="309" />
             </g>
-            <!-- Table Edge Thickness Bevel -->
             <polyline points="38,278 460,464 882,278" fill="none" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.8" />
             <polyline points="38,284 460,470 882,284" fill="none" stroke="rgba(56, 189, 248, 0.12)" stroke-width="1.2" />
 
-            <!-- Emerald Healing Wave Diamond (animates on Verified Fix) -->
+            <!-- Emerald Healing Wave Diamond -->
             <polygon
               id="iso-heal-wave"
               class="iso-heal-wave"
@@ -256,57 +305,46 @@
 
           <!-- 2. ANIMATED LASER CONDUITS & DATA PACKET STREAMS -->
           <g id="iso-conduits">
-            <!-- Base Tracks -->
             <path id="path-app-pgb" class="iso-track" d="M 244 316 C 314 300, 352 292, 404 282" />
             <path id="path-pgb-db" class="iso-track" d="M 516 266 C 578 256, 616 248, 668 238" />
 
-            <!-- Animated Laser Beams -->
             <path id="beam-app-pgb" class="iso-beam beam-surge" d="M 244 316 C 314 300, 352 292, 404 282" />
             <path id="beam-pgb-db" class="iso-beam beam-emerald" d="M 516 266 C 578 256, 616 248, 668 238" />
 
-            <!-- Projection Beams from PgBouncer -> Ghost Preview Hologram Billboard -->
-            <path id="ghost-ray-1" class="ghost-ray" d="M 460 198 L 560 104" />
-            <path id="ghost-ray-2" class="ghost-ray" d="M 484 206 L 788 122" />
+            <path id="ghost-ray-1" class="ghost-ray" d="M 460 198 L 552 108" />
+            <path id="ghost-ray-2" class="ghost-ray" d="M 484 206 L 800 124" />
             <path id="ghost-surge-arc" class="ghost-surge-arc" d="M 224 274 C 300 185, 378 164, 444 198" />
 
-            <!-- 60fps Traveling Packet Orbs -->
             <g id="packets-layer"></g>
           </g>
 
-          <!-- 3. HOLOGRAPHIC GHOST PREVIEW BILLBOARD (Interactive) -->
+          <!-- 3. HOLOGRAPHIC GHOST PREVIEW BILLBOARD (100% State-Driven) -->
           <g id="ghost-billboard" class="ghost-billboard" role="button" tabindex="0" aria-label="Toggle Ghost Preview Simulation">
-            <rect x="548" y="24" width="298" height="98" rx="10" fill="url(#holo-billboard-bg)" stroke="rgba(255, 59, 92, 0.58)" stroke-width="1.2" />
-            <!-- Hologram scanline accents -->
-            <line x1="560" y1="50" x2="834" y2="50" stroke="rgba(255, 59, 92, 0.22)" stroke-width="1" />
-            <circle cx="566" cy="38" r="3.8" fill="#FF3B5C" filter="url(#glow-crimson)" />
-            <text x="578" y="42" class="svg-mono-xs" fill="#FDA4AF" font-weight="700" letter-spacing="1.1">GHOST SIMULATION · COUNTERFACTUAL</text>
-            <text id="ghost-bb-headline" x="562" y="75" class="svg-mono-lg" fill="#FFFFFF" font-weight="800">240/100 THUNDERING HERD</text>
-            <text id="ghost-bb-sub" x="562" y="96" class="svg-sans-xs" fill="#FECDD3">Stateless pod restart floods PgBouncer · -$3,840/min</text>
-            <rect x="752" y="102" width="84" height="14" rx="4" fill="rgba(255,59,92,0.22)" />
-            <text id="ghost-bb-cta" x="794" y="112" text-anchor="middle" class="svg-mono-xxs" fill="#FF8FA3">CLICK / SPACE</text>
+            <rect x="536" y="22" width="336" height="102" rx="10" fill="url(#holo-billboard-bg)" stroke="rgba(255, 59, 92, 0.62)" stroke-width="1.2" />
+            <line x1="548" y1="48" x2="860" y2="48" stroke="rgba(255, 59, 92, 0.24)" stroke-width="1" />
+            <circle cx="556" cy="36" r="3.8" fill="#FF3B5C" filter="url(#glow-crimson)" />
+            <text x="568" y="40" class="svg-mono-xs" fill="#FDA4AF" font-weight="700" letter-spacing="1.0">GHOST SIMULATION · COUNTERFACTUAL</text>
+            <text id="ghost-bb-headline" x="550" y="73" class="svg-mono-lg" fill="#FFFFFF" font-weight="800">240/100 THUNDERING HERD</text>
+            <text id="ghost-bb-sub" x="550" y="94" class="svg-sans-xs" fill="#FECDD3">kubectl rollout restart floods PgBouncer · -$3,840/min</text>
+            <rect x="768" y="103" width="92" height="15" rx="4" fill="rgba(255,59,92,0.24)" />
+            <text id="ghost-bb-cta" x="814" y="114" text-anchor="middle" class="svg-mono-xxs" fill="#FF8FA3">CLICK / SPACE</text>
           </g>
 
-          <!-- 4. NODE 1 (LEFT — AMBER 3D APP CONTAINER CUBE: billing-worker / invoice-generator) -->
+          <!-- 4. NODE 1 (LEFT — AMBER 3D APP CONTAINER CUBE) -->
           <g id="iso-node-app" class="iso-node iso-float-1" data-node="app" transform="translate(198, 290)">
-            <!-- Shockwave rings (visible in Ghost Preview) -->
             <ellipse id="app-shock-1" class="iso-shock-ring" cx="0" cy="24" rx="46" ry="22" />
             <ellipse id="app-shock-2" class="iso-shock-ring iso-shock-delay" cx="0" cy="24" rx="46" ry="22" />
 
-            <!-- Luminous Amber Base Pad -->
             <polygon id="app-pad" points="0,-6 64,24 0,54 -64,24" fill="rgba(245, 158, 11, 0.16)" stroke="#F59E0B" stroke-width="1.3" filter="url(#glow-amber)" />
             <polygon points="0,2 48,24 0,46 -48,24" fill="rgba(245, 158, 11, 0.10)" stroke="rgba(252, 211, 77, 0.45)" stroke-width="0.9" />
 
-            <!-- Isometric 3D Amber Container Cube Stack -->
             <g transform="translate(0, -18)">
-              <!-- Bottom tier cube -->
               <polygon points="0,-24 40,-6 40,22 0,40 -40,22 -40,-6" fill="rgba(15,23,42,0.8)" />
               <polygon id="app-face-l" points="-40,-6 0,12 0,40 -40,22" fill="url(#amber-left)" stroke="rgba(253,224,71,0.35)" stroke-width="0.8" />
               <polygon id="app-face-r" points="40,-6 0,12 0,40 40,22" fill="url(#amber-right)" stroke="rgba(253,224,71,0.45)" stroke-width="0.8" />
               <polygon id="app-face-t" points="0,-24 40,-6 0,12 -40,-6" fill="url(#amber-top)" stroke="#FDE68A" stroke-width="1" />
-              <!-- Pod grid lines on top face -->
               <line x1="-20" y1="-15" x2="20" y2="3" stroke="rgba(120,53,15,0.45)" stroke-width="1" />
               <line x1="20" y1="-15" x2="-20" y2="3" stroke="rgba(120,53,15,0.45)" stroke-width="1" />
-              <!-- Glowing status LEDs on left face -->
               <circle cx="-26" cy="11" r="2.2" fill="#FEF08A" />
               <circle cx="-16" cy="15.5" r="2.2" fill="#FEF08A" />
               <circle cx="-6" cy="20" r="2.2" fill="#FF3B5C" />
@@ -323,7 +361,7 @@
                 stroke-width="3.2"
                 stroke-linecap="round"
                 stroke-dasharray="125.6"
-                stroke-dashoffset="10"
+                stroke-dashoffset="2.5"
                 transform="rotate(-90)"
               />
               <text id="app-gauge-pct" x="0" y="4" text-anchor="middle" class="svg-mono-xs" fill="#FDE68A" font-weight="800">98%</text>
@@ -331,28 +369,22 @@
 
             <!-- Floating Node Telemetry Tag -->
             <g transform="translate(0, 74)">
-              <rect x="-102" y="-12" width="204" height="50" rx="8" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(245, 158, 11, 0.45)" stroke-width="1" />
+              <rect x="-102" y="-12" width="204" height="50" rx="8" fill="rgba(10, 18, 34, 0.90)" stroke="rgba(245, 158, 11, 0.45)" stroke-width="1" />
               <text id="iso-app-name" x="0" y="6" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">billing-worker v2.6</text>
               <text id="iso-app-badges" x="0" y="26" text-anchor="middle" class="svg-mono-xs" fill="#FBBF24">98/100 CONNS · 240 req/s</text>
             </g>
           </g>
 
-          <!-- 5. NODE 2 (CENTER — METALLIC PGBOUNCER CHIP + ROTATING 3D HOLOGRAPHIC RING) -->
+          <!-- 5. NODE 2 (CENTER — METALLIC PGBOUNCER CHIP + EXACT MATHEMATICAL HOLOGRAPHIC RING) -->
           <g id="iso-node-pgb" class="iso-node iso-float-2" data-node="pgbouncer" transform="translate(460, 270)">
-            <!-- Shockwave ring -->
             <ellipse id="pgb-shock-1" class="iso-shock-ring" cx="0" cy="18" rx="64" ry="30" />
-
-            <!-- Glowing Crimson / Emerald Base Pad -->
             <polygon id="pgb-pad" points="0,-16 74,18 0,52 -74,18" fill="rgba(255, 59, 92, 0.16)" stroke="#FF3B5C" stroke-width="1.4" filter="url(#glow-crimson)" />
 
-            <!-- Isometric 3D Metallic Gateway/Router Chip -->
             <g transform="translate(0, -10)">
               <polygon points="-48,2 0,24 0,40 -48,18" fill="url(#chip-left)" stroke="rgba(148,163,184,0.3)" stroke-width="0.9" />
               <polygon points="48,2 0,24 0,40 48,18" fill="url(#chip-right)" stroke="rgba(148,163,184,0.35)" stroke-width="0.9" />
               <polygon points="0,-20 48,2 0,24 -48,2" fill="url(#chip-top)" stroke="rgba(148,163,184,0.5)" stroke-width="1.1" />
-              <!-- Inner Metallic Silicon Die -->
               <polygon id="pgb-core" points="0,-10 24,1 0,12 -24,1" fill="rgba(255,59,92,0.22)" stroke="#FF3B5C" stroke-width="1.1" />
-              <!-- Router Circuit Pins -->
               <g stroke="#38BDF8" stroke-width="1.2" opacity="0.7">
                 <line x1="-34" y1="22" x2="-34" y2="29" />
                 <line x1="-22" y1="27" x2="-22" y2="34" />
@@ -363,44 +395,61 @@
               </g>
             </g>
 
-            <!-- Floating, Rotating 3D Crimson (or Emerald) Holographic Ring -->
+            <!-- Floating 3D Holographic Ring: Outer Exact Mathematical Gauge + Inner Hologram Spinner -->
             <g id="holo-ring-wrap" transform="translate(0, -56)">
-              <!-- Perspective-squashed rotating ring -->
               <g transform="scale(1, 0.42)">
+                <!-- Outer Exact State-Driven Progress Ring (r=64 -> C=402.12) -->
+                <circle
+                  id="holo-ring-track"
+                  cx="0" cy="0" r="64"
+                  fill="none"
+                  stroke="rgba(148, 163, 184, 0.22)"
+                  stroke-width="6"
+                />
+                <circle
+                  id="holo-ring-gauge"
+                  class="holo-ring-gauge"
+                  cx="0" cy="0" r="64"
+                  fill="none"
+                  stroke="#FF3B5C"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  stroke-dasharray="402.12"
+                  stroke-dashoffset="8.04"
+                  transform="rotate(-90)"
+                  filter="url(#glow-crimson)"
+                />
+                <!-- Inner Rotating Hologram Accent Ring -->
                 <g id="holo-ring-spinner" class="holo-ring-spin">
-                  <circle id="holo-ring-outer" cx="0" cy="0" r="64" fill="none" stroke="#FF3B5C" stroke-width="4" stroke-dasharray="68 24 22 18" filter="url(#glow-crimson)" />
-                  <circle id="holo-ring-inner" cx="0" cy="0" r="49" fill="none" stroke="rgba(255, 130, 150, 0.72)" stroke-width="2" stroke-dasharray="14 14" />
-                  <circle cx="64" cy="0" r="4" fill="#FFFFFF" />
-                  <circle cx="-64" cy="0" r="3.5" fill="#FF3B5C" />
+                  <circle id="holo-ring-outer" cx="0" cy="0" r="51" fill="none" stroke="rgba(255, 92, 119, 0.65)" stroke-width="2.2" stroke-dasharray="42 22 18 16" />
+                  <circle id="holo-ring-inner" cx="0" cy="0" r="41" fill="none" stroke="rgba(255, 160, 175, 0.55)" stroke-width="1.6" stroke-dasharray="10 12" />
+                  <circle cx="51" cy="0" r="3.4" fill="#FFFFFF" />
+                  <circle cx="-51" cy="0" r="3" fill="#FF3B5C" />
                 </g>
               </g>
               <!-- Center Floating Conns Callout -->
-              <rect id="pgb-pill-bg" x="-86" y="-50" width="172" height="36" rx="8" fill="rgba(24, 8, 16, 0.90)" stroke="#FF3B5C" stroke-width="1.2" />
+              <rect id="pgb-pill-bg" x="-88" y="-50" width="176" height="36" rx="8" fill="rgba(24, 8, 16, 0.92)" stroke="#FF3B5C" stroke-width="1.2" />
               <text id="pgb-conns-txt" x="0" y="-34" text-anchor="middle" class="svg-mono-sm" fill="#FFFFFF" font-weight="800">98/100 CONNS</text>
               <text id="pgb-sat-txt" x="0" y="-20" text-anchor="middle" class="svg-mono-xxs" fill="#FDA4AF">CRITICAL POOL SATURATION (98%)</text>
             </g>
 
             <!-- Node Label Below -->
             <g transform="translate(0, 72)">
-              <rect x="-82" y="-12" width="164" height="32" rx="7" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(255, 59, 92, 0.45)" stroke-width="1" id="pgb-lbl-box" />
+              <rect x="-82" y="-12" width="164" height="32" rx="7" fill="rgba(10, 18, 34, 0.90)" stroke="rgba(255, 59, 92, 0.45)" stroke-width="1" id="pgb-lbl-box" />
               <text id="iso-pgb-name" x="0" y="9" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">pgbouncer-prod-01</text>
             </g>
           </g>
 
-          <!-- 6. NODE 3 (RIGHT — EMERALD 3D DATABASE SERVER STACK: postgres-primary) -->
+          <!-- 6. NODE 3 (RIGHT — EMERALD 3D DATABASE SERVER STACK) -->
           <g id="iso-node-db" class="iso-node iso-float-3" data-node="postgres" transform="translate(716, 224)">
-            <!-- Luminous Emerald Base Pad -->
             <polygon id="db-pad" points="0,-6 64,24 0,54 -64,24" fill="rgba(0, 229, 153, 0.14)" stroke="#00E599" stroke-width="1.3" filter="url(#glow-emerald)" />
 
-            <!-- 3-Tier Isometric Emerald Database Server Stack -->
             <g transform="translate(0, -34)">
-              <!-- Tier 3 (bottom) -->
               <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.35)" stroke-width="0.8" />
               <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.45)" stroke-width="0.8" />
               <polygon points="0,7 38,24 0,41 -38,24" fill="url(#db-top)" stroke="#10B981" stroke-width="0.9" />
               <circle cx="-26" cy="34" r="1.9" fill="#00E599" />
 
-              <!-- Tier 2 (middle) -->
               <g transform="translate(0, -17)">
                 <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.35)" stroke-width="0.8" />
                 <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.45)" stroke-width="0.8" />
@@ -409,7 +458,6 @@
                 <circle cx="-18" cy="37.5" r="1.9" fill="#00E599" />
               </g>
 
-              <!-- Tier 1 (top) -->
               <g transform="translate(0, -34)">
                 <polygon points="-38,24 0,41 0,54 -38,37" fill="url(#db-left)" stroke="rgba(0,229,153,0.45)" stroke-width="0.9" />
                 <polygon points="38,24 0,41 0,54 38,37" fill="url(#db-right)" stroke="rgba(0,229,153,0.55)" stroke-width="0.9" />
@@ -419,23 +467,26 @@
               </g>
             </g>
 
-            <!-- Floating Node Telemetry Tag -->
             <g transform="translate(0, 74)">
-              <rect x="-106" y="-12" width="212" height="50" rx="8" fill="rgba(10, 18, 34, 0.88)" stroke="rgba(0, 229, 153, 0.48)" stroke-width="1" />
+              <rect x="-106" y="-12" width="212" height="50" rx="8" fill="rgba(10, 18, 34, 0.90)" stroke="rgba(0, 229, 153, 0.48)" stroke-width="1" />
               <text id="iso-db-name" x="0" y="6" text-anchor="middle" class="svg-sans-md" fill="#FFFFFF" font-weight="700">postgres-primary</text>
               <text id="iso-db-badges" x="0" y="26" text-anchor="middle" class="svg-mono-xs" fill="#00E599">HEALTHY · 12ms · 34/100 CONNS</text>
             </g>
           </g>
         </svg>
 
-        <!-- Click-to-Inspect Live Telemetry Popover -->
-        <aside id="node-inspector" class="node-inspector glass-card" aria-label="Service Telemetry Inspector">
+        <!-- Click-to-Inspect Live Telemetry Popover (Solid Opaque Overlay) -->
+        <aside id="node-inspector" class="node-inspector solid-overlay" aria-label="Service Telemetry Inspector">
           <div class="inspector-head">
             <div class="inspector-title-row">
               <span id="insp-name" class="mono">pgbouncer-prod-01</span>
               <span id="insp-badge" class="insp-badge critical">CRITICAL</span>
             </div>
-            <button id="insp-close" class="icon-close" title="Close Inspector (Esc)">✕</button>
+            <button id="insp-close" class="icon-close" title="Close Inspector (Esc)" aria-label="Close Inspector">
+              <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
           <div id="insp-metrics" class="insp-metrics"></div>
           <div id="insp-log" class="insp-log mono"></div>
@@ -501,7 +552,13 @@
 
         <!-- Interactive Blind Restart Trap Box (triggers lock-shake interception) -->
         <div id="locked-exec-zone" class="trap-alert-box" role="button" tabindex="0" aria-label="Attempt blocked blind restart command">
-          <div class="trap-alert-icon">⚠</div>
+          <div class="trap-alert-icon">
+            <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.2L14.2 13.2H1.8L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M8 6.2v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="8" cy="11.3" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
           <div class="trap-alert-copy">
             <div id="trap-alert-title" class="trap-alert-title mono">BLIND RESTART TRAP</div>
             <div id="trap-alert-sub" class="trap-alert-sub">Triggers 240/100 Thundering Herd Crash (click to test lock)</div>
@@ -535,7 +592,6 @@
                   <stop offset="100%" stop-color="#064E3B" />
                 </linearGradient>
               </defs>
-              <!-- 3D Beveled Outer Shield -->
               <path
                 id="shield-outer-path"
                 d="M32 5L54 13.5V30C54 44.2 44.6 55.4 32 59.5C19.4 55.4 10 44.2 10 30V13.5L32 5Z"
@@ -543,7 +599,6 @@
                 stroke="url(#shield-grad-crimson)"
                 stroke-width="2.4"
               />
-              <!-- Inner 3D Facet -->
               <path
                 id="shield-inner-path"
                 d="M32 10.5L48.5 17V29.8C48.5 41 41.3 49.8 32 53.3C22.7 49.8 15.5 41 15.5 29.8V17L32 10.5Z"
@@ -551,7 +606,6 @@
                 stroke="rgba(255, 255, 255, 0.18)"
                 stroke-width="1"
               />
-              <!-- Padlock Icon (swaps to checkmark on heal) -->
               <g id="shield-padlock">
                 <rect x="24" y="30" width="16" height="13" rx="3" fill="#FF3B5C" stroke="#FFE4E6" stroke-width="1.2" />
                 <path d="M27.5 30V25.5C27.5 23 29.5 21 32 21C34.5 21 36.5 23 36.5 25.5V30" stroke="#FFE4E6" stroke-width="2.2" stroke-linecap="round" />
@@ -561,7 +615,11 @@
             </svg>
           </div>
           <div id="intercept-banner" class="intercept-banner mono">
-            🔒 INTERCEPTED BY BODHIGUARD // RESTART BLOCKED
+            <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="3.5" y="7.5" width="9" height="6.5" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+              <path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            <span id="intercept-banner-text">INTERCEPTED BY BODHIGUARD // RESTART BLOCKED</span>
           </div>
         </div>
 
@@ -576,17 +634,25 @@
           </div>
         </div>
 
-        <!-- Verified Runbook Command -->
+        <!-- Verified Runbook Command (Full Wrap, Zero Clipping) -->
         <div id="bodhi-cmd" class="terminal-cmd emerald-cmd mono">sudo systemctl reload pgbouncer && kubectl set env deployment/billing-worker DB_POOL_SIZE=15 -n prod</div>
 
         <!-- Single-Row Action Buttons: Execute Verified Fix + Post-Mortem -->
         <div class="hero-actions-row">
           <button id="btn-exec-verified" class="btn-execute-fix">
-            <span class="exec-main" id="btn-exec-verified-label">⚡ Execute Verified Fix</span>
+            <span class="exec-main" id="btn-exec-verified-label">
+              <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22" />
+              </svg>
+              <span id="btn-exec-verified-text">Execute Verified Fix</span>
+            </span>
             <span class="exec-sub mono" id="btn-exec-verified-sub">Set DB_POOL_SIZE=15 &amp; drain connections</span>
           </button>
           <button id="btn-copy-postmortem" class="btn-postmortem" disabled title="Execute Verified Fix first to copy Markdown Post-Mortem">
-            <span>📋</span>
+            <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="4" y="3" width="8.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+              <path d="M6.2 6.2h4.2M6.2 8.8h4.2M6.2 11.4h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
             <span>Post-Mortem</span>
           </button>
         </div>
@@ -598,12 +664,20 @@
         <div class="evidence-wrap">
           <button id="evidence-toggle" class="evidence-toggle mono" aria-expanded="false">
             <span id="evidence-toggle-label">View Recalled Evidence &amp; reflect() Policy (3)</span>
-            <span class="evidence-chevron">▾</span>
+            <svg class="ui-ico ui-ico-xs evidence-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </button>
           <div id="evidence-drawer" class="evidence-drawer">
             <div id="pinned-reflect-card" class="drawer-policy-card" role="button" tabindex="0">
               <div class="drawer-policy-head mono">
-                <span>◎ SYNTHESIZED POLICY (Hindsight reflect())</span>
+                <span class="inline-flex-ico">
+                  <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4" />
+                    <circle cx="8" cy="8" r="2" fill="currentColor" />
+                  </svg>
+                  <span id="pinned-reflect-title">SYNTHESIZED POLICY (Hindsight reflect())</span>
+                </span>
                 <span id="pinned-reflect-ts">DAY 4 · VERIFIED</span>
               </div>
               <div id="pinned-reflect-text" class="drawer-policy-text">
@@ -624,29 +698,35 @@
   </main>
 
   <!-- =====================================================================
-       MODAL 1: + Inject Custom Log
+       MODAL 1: + Inject Custom Log (Solid Opaque Overlay)
        ===================================================================== -->
   <div id="modal-inject" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inject-modal-title">
-    <div class="modal-window glass-card">
+    <div class="modal-window solid-overlay">
       <div class="modal-header">
         <div id="inject-modal-title" class="modal-title mono">
-          <span style="color:var(--cyan)">+</span>
+          <svg class="ui-ico" style="color:var(--cyan)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
           <span>Inject Live Production Error Log</span>
         </div>
-        <button class="icon-close" data-close-modal="modal-inject">✕</button>
+        <button class="icon-close" data-close-modal="modal-inject" aria-label="Close modal">
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
         <div>
-          <span class="field-label">Quick Production Presets</span>
+          <span class="field-label">1-Click Unseen Production Presets (Retains Live into Hindsight)</span>
           <div class="preset-row">
+            <button class="preset-chip preset-highlight" data-preset="redis">Redis OOM Eviction Storm</button>
+            <button class="preset-chip preset-highlight" data-preset="kafka">Kafka Rebalance Loop</button>
             <button class="preset-chip" data-preset="pgbouncer">PgBouncer Pool Exhaustion</button>
-            <button class="preset-chip" data-preset="redis">Redis OOM Eviction Storm</button>
-            <button class="preset-chip" data-preset="kafka">Kafka Rebalance Loop</button>
           </div>
         </div>
         <div>
           <label class="field-label" for="custom-service-input">Target Service</label>
-          <input id="custom-service-input" class="hud-input" type="text" value="billing-worker" />
+          <input id="custom-service-input" class="hud-input" type="text" value="session-gateway" />
         </div>
         <div>
           <label class="field-label" for="custom-log-input">Raw Stack Trace / Error Payload</label>
@@ -655,19 +735,27 @@
       </div>
       <div class="modal-footer">
         <button class="war-btn war-btn-ghost" data-close-modal="modal-inject">Cancel</button>
-        <button id="btn-submit-custom-log" class="war-btn war-btn-cyan">⚡ Run Dual-Brain Triage</button>
+        <button id="btn-submit-custom-log" class="war-btn war-btn-cyan">
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M9 1.5L3.5 9H8L7 14.5L12.5 7H8L9 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22" />
+          </svg>
+          <span>Run Triage &amp; Retain Memory</span>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       MODAL 2: Cmd+K Tactical Command Palette
+       MODAL 2: Tactical Command Palette (Solid Opaque Overlay)
        ===================================================================== -->
   <div id="modal-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Tactical Command Palette">
-    <div class="modal-window palette-window glass-card">
+    <div class="modal-window palette-window solid-overlay">
       <div class="palette-search-row">
-        <span class="mono" style="color:var(--cyan); font-size:0.82rem;">⌘K</span>
-        <input id="palette-input" class="palette-input" type="text" placeholder="Type a command (triage, ghost, fix, reflect, inject, day 1)..." autocomplete="off" />
+        <svg class="ui-ico" style="color:var(--cyan)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7.2" cy="7.2" r="4.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <input id="palette-input" class="palette-input" type="text" placeholder="Type a command (triage, ghost, fix, reflect, inject, integrations, day 1)..." autocomplete="off" />
         <span class="kbd-chip">ESC</span>
       </div>
       <div id="palette-list" class="palette-list"></div>
@@ -678,13 +766,20 @@
        MODAL 3: Hindsight Bank Switcher & reflect() Memory Graph
        ===================================================================== -->
   <div id="modal-reflect" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reflect-modal-title">
-    <div class="modal-window wide glass-card">
+    <div class="modal-window wide solid-overlay">
       <div class="modal-header">
         <div id="reflect-modal-title" class="modal-title mono">
-          <span style="color:var(--emerald)">◎</span>
+          <svg class="ui-ico" style="color:var(--emerald)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="8" cy="8" r="2" fill="currentColor" />
+          </svg>
           <span>Hindsight Memory Bank &amp; reflect() Graph</span>
         </div>
-        <button class="icon-close" data-close-modal="modal-reflect">✕</button>
+        <button class="icon-close" data-close-modal="modal-reflect" aria-label="Close modal">
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="bank-switcher-bar">
@@ -693,8 +788,15 @@
           <button id="btn-sync-bank" class="war-btn war-btn-cyan" style="height:34px;">Sync Bank</button>
         </div>
 
+        <div class="bank-chip-row">
+          <span class="mono bank-chip-label">QUICK SWITCH:</span>
+          <button class="bank-chip active" data-bank="bodhiguard-prod-sre">bodhiguard-prod-sre</button>
+          <button class="bank-chip" data-bank="bodhiguard-staging">bodhiguard-staging</button>
+          <button class="bank-chip" data-bank="bodhiguard-fresh-demo">bodhiguard-fresh-demo</button>
+        </div>
+
         <div class="reflect-graph-box">
-          <svg viewBox="0 0 720 175" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 720 175" width="100%" height="158" xmlns="http://www.w3.org/2000/svg">
             <path d="M 175 44 C 245 44, 255 88, 305 88" fill="none" stroke="#FF3B5C" stroke-width="2" stroke-dasharray="5 5" />
             <path d="M 175 132 C 245 132, 255 88, 305 88" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 5" />
             <path d="M 455 88 L 520 88" fill="none" stroke="#00E599" stroke-width="2.5" />
@@ -711,7 +813,7 @@
             <text x="380" y="81" text-anchor="middle" fill="#00E599" font-family="JetBrains Mono" font-size="11" font-weight="800">HINDSIGHT</text>
             <text x="380" y="101" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="12" font-weight="700">reflect()</text>
 
-            <rect x="520" y="42" width="186" height="92" rx="10" fill="rgba(13,22,38,0.94)" stroke="#00E599" stroke-width="1.5" />
+            <rect x="520" y="42" width="186" height="92" rx="10" fill="rgba(13,22,38,0.96)" stroke="#00E599" stroke-width="1.5" />
             <text x="534" y="65" fill="#00E599" font-family="JetBrains Mono" font-size="10" font-weight="700">ACTIVE GUARDRAIL</text>
             <text x="534" y="85" fill="#FFFFFF" font-family="Inter" font-size="11.5" font-weight="600">Block worker restarts</text>
             <text x="534" y="103" fill="#A7F3D0" font-family="JetBrains Mono" font-size="10">Reload PgBouncer</text>
@@ -732,8 +834,92 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btn-modal-run-reflect" class="war-btn war-btn-ghost">◎ Re-run reflect()</button>
+        <button id="btn-modal-run-reflect" class="war-btn war-btn-ghost">
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.8L9.6 6.4L14.2 8L9.6 9.6L8 14.2L6.4 9.6L1.8 8L6.4 6.4L8 1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+          </svg>
+          <span>Re-run reflect()</span>
+        </button>
         <button class="war-btn war-btn-cyan" data-close-modal="modal-reflect">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: Enterprise Integrations Preview (PagerDuty / Slack / K8s)
+       ===================================================================== -->
+  <div id="modal-integrations" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="integ-modal-title">
+    <div class="modal-window wide solid-overlay">
+      <div class="modal-header">
+        <div id="integ-modal-title" class="modal-title mono">
+          <svg class="ui-ico" style="color:var(--cyan)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.2 9.8L9.8 6.2M7.5 4.2l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L11 7.7M8.5 11.8l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5 8.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span>Connect PagerDuty / Slack / Kubernetes</span>
+        </div>
+        <button class="icon-close" data-close-modal="modal-integrations" aria-label="Close modal">
+          <svg class="ui-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="integ-intro">
+          Drop-in production connectors stream live SEV-1 webhooks into BodhiGuard, enforce Anti-Pattern Scar locks directly in Slack war rooms, and inspect Kubernetes topology via strict <strong>read-only RBAC</strong>.
+        </div>
+
+        <div class="integ-grid">
+          <!-- PagerDuty -->
+          <div class="integ-card">
+            <div class="integ-head">
+              <span class="integ-name">PagerDuty Events v3 Webhook</span>
+              <span class="integ-status ready mono">WEBHOOK READY</span>
+            </div>
+            <div class="integ-desc">Auto-triggers Dual-Brain Triage and Hindsight recall on every P1/P2 incident payload.</div>
+            <div class="integ-code mono">POST https://bodhiguard.onrender.com/api/custom-log
+Header: X-PagerDuty-Signature: v1=&lt;hmac-sha256&gt;</div>
+          </div>
+
+          <!-- Slack -->
+          <div class="integ-card">
+            <div class="integ-head">
+              <span class="integ-name">Slack War-Room Bot</span>
+              <span class="integ-status ready mono">APP MANIFEST</span>
+            </div>
+            <div class="integ-desc">Posts blocked Anti-Pattern Scars &amp; 1-click verified runbooks straight into <code>#inc-sev1</code>.</div>
+            <div class="integ-code mono">/bodhi scar "kubectl rollout restart" --bank bodhiguard-prod-sre
+/bodhi reflect billing-worker pgbouncer</div>
+          </div>
+        </div>
+
+        <!-- Kubernetes Read-Only RBAC -->
+        <div class="integ-card integ-card-full">
+          <div class="integ-head">
+            <span class="integ-name">Kubernetes Read-Only RBAC (Zero Cluster-Admin Risk)</span>
+            <button id="btn-copy-rbac" class="war-btn war-btn-ghost integ-copy-btn">
+              <svg class="ui-ico ui-ico-xs" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="4" y="3" width="8.5" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+                <path d="M6.2 6.2h4.2M6.2 9h4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              <span>Copy RBAC YAML</span>
+            </button>
+          </div>
+          <pre id="k8s-rbac-yaml" class="integ-code mono">apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bodhiguard-readonly-observer
+rules:
+  - apiGroups: ["", "apps"]
+    resources: ["pods", "deployments", "events", "pods/log"]
+    verbs: ["get", "list", "watch"]</pre>
+        </div>
+      </div>
+      <div class="modal-footer integ-footer">
+        <div class="tier-cue mono">
+          <span class="tier-dot"></span>
+          <span>Team Tier — $50+/mo · Multi-Bank Hindsight Sync, SSO &amp; SOC 2 Audit Trail</span>
+        </div>
+        <button class="war-btn war-btn-cyan" data-close-modal="modal-integrations">Done</button>
       </div>
     </div>
   </div>
