@@ -47,6 +47,15 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
 
+    def end_headers(self) -> None:
+        # Prevent stale HTML/CSS/JS caching across Render deployments
+        if not any(
+            h.lower().startswith(b"cache-control:")
+            for h in getattr(self, "_headers_buffer", [])
+        ):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        super().end_headers()
+
     def _send_json(self, status: int, payload: Dict[str, Any]) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
@@ -72,7 +81,15 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed_path = urlparse(self.path).path
         if parsed_path == "/health":
-            self._send_json(200, {"status": "ok", "service": "bodhiguard"})
+            self._send_json(
+                200,
+                {
+                    "status": "ok",
+                    "service": "bodhiguard",
+                    "version": "v96",
+                    "commit": os.getenv("RENDER_GIT_COMMIT", "local")[:7],
+                },
+            )
             return
 
         if parsed_path == "/api/status":
@@ -181,6 +198,21 @@ class BodhiGuardHandler(SimpleHTTPRequestHandler):
                     }
                     payload_out["bank_items"] = mem_after.get("items", [])
                     payload_out["memory_count"] = int(mem_after.get("total", len(payload_out["bank_items"])))
+                    low_sig = f"{svc} {err_sig} {incident.get('raw_log', '')}".lower()
+                    if "redis" in low_sig or "maxmemory" in low_sig or "oom" in low_sig:
+                        payload_out["service_policy"] = (
+                            "No matching Redis policy yet — retaining first Redis OOM anti-pattern "
+                            "(never run FLUSHALL; switch maxmemory-policy to volatile-lru)."
+                        )
+                    elif "kafka" in low_sig or "rebalance" in low_sig:
+                        payload_out["service_policy"] = (
+                            "No matching Kafka policy yet — retaining first Kafka rebalance anti-pattern "
+                            "(never scale past 32 partitions; cap MAX_POLL_RECORDS=100)."
+                        )
+                    elif "pgbouncer" not in low_sig and "psycopg2" not in low_sig:
+                        payload_out["service_policy"] = (
+                            f"No matching policy yet for {svc} — retaining first incident memory into Hindsight."
+                        )
                     payload_out["trace"] = {
                         "operation": "RETAIN",
                         "bank_id": bank_id,

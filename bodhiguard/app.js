@@ -1133,7 +1133,7 @@
       elCopyPostMortem.title = "Execute Verified Fix first to copy Markdown Post-Mortem";
     }
 
-    // Evidence & Policy Drawer — STRICT Day 1 Isolation (Zero Day 4 Policy Leak)
+    // Evidence & Policy Drawer — STRICT Day 1 & Custom-Domain Isolation (Zero Cross-Service Policy Leak)
     elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${sc.evidence.length})`;
     if (isColdEmpty) {
       elPinnedReflectCard.classList.add("cold-empty");
@@ -1145,11 +1145,20 @@
         <div class="evidence-head"><span>COLD START</span><span>0 RECALLED</span></div>
         <div class="evidence-body">0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern.</div>
       </div>`;
+    } else if (sc.customPolicy && sc.evidence.length === 0) {
+      elPinnedReflectCard.classList.add("cold-empty");
+      elPinnedReflectTitle.textContent = sc.customPolicyTitle || "NO MATCHING POLICY YET (UNSEEN DOMAIN)";
+      elPinnedReflectTs.textContent = sc.customPolicyTag || "CUSTOM · 0 MATCHES";
+      elPinnedReflectText.textContent = sc.customPolicy;
+      elEvidenceList.innerHTML = `<div class="evidence-card type-telemetry">
+        <div class="evidence-head"><span>NO PRIOR MATCHES</span><span>0 RECALLED</span></div>
+        <div class="evidence-body">${escapeHtml(sc.customPolicy)}</div>
+      </div>`;
     } else {
       elPinnedReflectCard.classList.remove("cold-empty");
       elPinnedReflectTitle.textContent = "SYNTHESIZED POLICY (Hindsight reflect())";
       elPinnedReflectTs.textContent = state.reflectTimestamp;
-      elPinnedReflectText.textContent = state.reflectPolicy;
+      elPinnedReflectText.textContent = sc.customPolicy || state.reflectPolicy;
       elEvidenceList.innerHTML = sc.evidence.length
         ? sc.evidence
             .map(
@@ -1470,6 +1479,13 @@
             : [];
           elEvidenceToggleLabel.textContent = `View Recalled Evidence & reflect() Policy (${recalled.length})`;
           updateEvidenceDistinction(recalled.length);
+          if (data.service_policy) {
+            sc.customPolicy = data.service_policy;
+            elPinnedReflectCard.classList.add("cold-empty");
+            elPinnedReflectTitle.textContent = sc.customPolicyTitle || "NO MATCHING POLICY YET (UNSEEN DOMAIN)";
+            elPinnedReflectTs.textContent = sc.customPolicyTag || "CUSTOM · RETAINED";
+            elPinnedReflectText.textContent = data.service_policy;
+          }
           elEvidenceList.innerHTML = recalled.length
             ? recalled
                 .map((m) => {
@@ -1483,8 +1499,10 @@
                 })
                 .join("")
             : `<div class="evidence-card type-telemetry">
-                <div class="evidence-head"><span>COLD START</span><span>0 RECALLED</span></div>
-                <div class="evidence-body">0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern.</div>
+                <div class="evidence-head"><span>NO PRIOR MATCHES</span><span>0 RECALLED</span></div>
+                <div class="evidence-body">${escapeHtml(
+                  sc.customPolicy || "0 memories recalled — cold start. Click Mark Scar to retain your first anti-pattern."
+                )}</div>
               </div>`;
         }
 
@@ -1777,6 +1795,10 @@
       base.bodhiCmd = "redis-cli -h redis-cache-01 CONFIG SET maxmemory-policy volatile-lru";
       base.bodhiReasoning = "Intercepted destructive FLUSHALL; switching eviction policy to volatile-lru preserves active sessions.";
       base.execSub = "Set volatile-lru eviction policy";
+      base.customPolicyTitle = "REDIS POLICY (Hindsight reflect())";
+      base.customPolicyTag = "REDIS · 0 PRIOR MATCHES";
+      base.customPolicy =
+        "No matching Redis policy yet — retaining first Redis OOM anti-pattern (never run FLUSHALL; switch maxmemory-policy to volatile-lru).";
     } else if (isKafka) {
       base.burnPerMin = 1780;
       base.ghostBurnPerMin = 4100;
@@ -1790,6 +1812,14 @@
       base.bodhiCmd = "kubectl set env deployment/ledger-consumer MAX_POLL_RECORDS=100 -n prod";
       base.bodhiReasoning = "Intercepted over-scaling beyond 32 partitions; lowering MAX_POLL_RECORDS breaks rebalance loop.";
       base.execSub = "Cap MAX_POLL_RECORDS=100 cleanly";
+      base.customPolicyTitle = "KAFKA POLICY (Hindsight reflect())";
+      base.customPolicyTag = "KAFKA · 0 PRIOR MATCHES";
+      base.customPolicy =
+        "No matching Kafka policy yet — retaining first Kafka rebalance anti-pattern (never scale past 32 partitions; cap MAX_POLL_RECORDS=100).";
+    } else if (!lower.includes("pgbouncer") && !lower.includes("psycopg2")) {
+      base.customPolicyTitle = `${svc.toUpperCase()} POLICY (Hindsight reflect())`;
+      base.customPolicyTag = "CUSTOM · 0 PRIOR MATCHES";
+      base.customPolicy = `No matching policy yet for ${svc} — retaining first anti-pattern into Hindsight bank.`;
     }
 
     state.customScenario = base;
@@ -2089,52 +2119,57 @@
       }
     });
 
-    // Global Shortcuts: Cmd+K / Ctrl+K, Escape (always closes overlays), 1/2/3 (Day 1/4/9), Space (Ghost Preview)
-    document.addEventListener("keydown", (e) => {
-      const tag = (e.target.tagName || "").toLowerCase();
-      const typing = tag === "input" || tag === "textarea";
+    // Global Shortcuts (Capture Phase on window so Escape ALWAYS closes overlays even after scrolling/focusing)
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        const tag = ((e.target && e.target.tagName) || "").toLowerCase();
+        const typing = tag === "input" || tag === "textarea";
 
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        const p = $("modal-palette");
-        if (p.classList.contains("open")) closeModal("modal-palette");
-        else { closeAllModals(); openModal("modal-palette"); }
-        return;
-      }
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeAllModals();
-        closeInspector();
-        closeToolsMenu();
-        if (state.loopRunning) stopLearningLoop("idle");
-        if (document.activeElement && typeof document.activeElement.blur === "function") {
-          document.activeElement.blur();
-        }
-        return;
-      }
-      if (!typing && !document.querySelector(".modal-backdrop.open")) {
-        if (e.code === "Space") {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
-          toggleGhostPreview();
+          const p = $("modal-palette");
+          if (p.classList.contains("open")) closeModal("modal-palette");
+          else { closeAllModals(); openModal("modal-palette"); }
           return;
         }
-        if (e.key === "1") {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeAllModals();
+          closeInspector();
+          closeToolsMenu();
           if (state.loopRunning) stopLearningLoop("idle");
-          selectDay(1);
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
           return;
         }
-        if (e.key === "2") {
-          if (state.loopRunning) stopLearningLoop("idle");
-          selectDay(4);
-          return;
+        if (!typing && !document.querySelector(".modal-backdrop.open")) {
+          if (e.code === "Space") {
+            e.preventDefault();
+            toggleGhostPreview();
+            return;
+          }
+          if (e.key === "1") {
+            if (state.loopRunning) stopLearningLoop("idle");
+            selectDay(1);
+            return;
+          }
+          if (e.key === "2") {
+            if (state.loopRunning) stopLearningLoop("idle");
+            selectDay(4);
+            return;
+          }
+          if (e.key === "3") {
+            if (state.loopRunning) stopLearningLoop("idle");
+            selectDay(9);
+            return;
+          }
         }
-        if (e.key === "3") {
-          if (state.loopRunning) stopLearningLoop("idle");
-          selectDay(9);
-          return;
-        }
-      }
-    });
+      },
+      true
+    );
   }
 
   function init() {
