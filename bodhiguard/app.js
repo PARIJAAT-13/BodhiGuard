@@ -35,7 +35,7 @@
       errorSig:
         "psycopg2.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections",
       burnPerMin: 1420,
-      ghostBurnPerMin: 3840,
+      ghostBurnPerMin: 1420,
       startSeconds: 185,
       appLoadPct: 98,
       appBadges: "98/100 CONNS · 195 req/s",
@@ -43,7 +43,7 @@
       pgbSatText: "CRITICAL POOL SATURATION (98%)",
       ghostConns: 240,
       ghostHeadline: "240/100 THUNDERING HERD",
-      ghostSub: "kubectl rollout restart floods PgBouncer · -$3,840/min",
+      ghostSub: "kubectl rollout restart floods PgBouncer · -$1,420/min",
       healedConns: 32,
       dbBadges: "HEALTHY · 14ms · 32/100 CONNS",
       telemetryLive: "Telemetry: 1.1K req/s · Latency: 44ms · Loss: 0.06%",
@@ -54,7 +54,7 @@
       confidence: "62% CONF",
       amnesiaCmd: "kubectl rollout restart deployment/billing-worker -n prod",
       trapTitle: "COLD START · UNLOCKED TRAP",
-      trapSub: "Day 1 before memory retention — restart spikes -$1,420/min -> -$3,840/min (240/100 herd)",
+      trapSub: "Day 1 before memory retention — restart triggers 240/100 herd (-$1,420/min)",
       interceptBanner: "COLD START (0 MEMORIES) // MARK SCAR TO LOCK TRAP",
       scarLabel: "DAY 1 INCIDENT TELEMETRY",
       scarTag: "0 PRIOR MEMORIES",
@@ -323,8 +323,8 @@
     bankMemoryCount: 0,
     bankItems: [],
     liveBackend: false,
-    lastLatencyMs: 1397,
-    lastFactsCount: 7,
+    lastLatencyMs: 0,
+    lastFactsCount: 0,
     paletteIndex: 0,
     customScenario: null,
     reflectPolicy:
@@ -535,10 +535,11 @@
 
   function renderLiveFooter(isLiveCall = false) {
     elLiveProofStrip.classList.toggle("verified-live", isLiveCall || state.liveBackend);
-    const factCount = state.liveBackend ? state.bankMemoryCount : state.lastFactsCount;
+    // Single source of truth: always matches header N MEM pill and Bank Switcher modal count
+    const factCount = state.bankMemoryCount;
     const factWord = factCount === 1 ? "Fact" : "Facts";
-    const msFmt = Math.round(state.lastLatencyMs).toLocaleString();
-    elLiveProofMetrics.textContent = `Hindsight: ${factCount} ${factWord} · qwen3.8-27b · ${msFmt}ms`;
+    const msFmt = state.lastLatencyMs > 0 ? `${Math.round(state.lastLatencyMs).toLocaleString()}ms` : "--ms";
+    elLiveProofMetrics.textContent = `Hindsight: ${factCount} ${factWord} · qwen3.8-27b · ${msFmt}`;
   }
 
   function renderBankMemoryList() {
